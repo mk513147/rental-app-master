@@ -1,0 +1,133 @@
+/* Light only: the app always opens in light mode, whatever the phone's setting. */
+:root {
+  color-scheme: light;
+
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-hover: #f9fafb;
+  --surface-sunken: #eef1f4;
+  --line: #e6e9ee;
+  --line-soft: #f0f2f5;
+  --line-strong: #d4d9e0;
+  --line-dashed: #d8dde4;
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --ink-3: #8a94a6;
+
+  --primary: #1985d3;
+  --primary-hover: #1474ba;
+  --primary-soft: #eaf4fc;
+  --primary-tint: #e3f0fa;
+  --on-primary: #ffffff;
+
+  /* Money states: paid = green, pending = calm amber, late = red (used sparingly). */
+  --paid: #15803d;
+  --paid-bg: #ecfdf3;
+  --pending: #b45309;
+  --pending-bg: #fff7ed;
+  --due: #c0262d;
+  --due-bg: #fef2f2;
+  --due-strong: #991b1b;
+  --due-border: #fecaca;
+  --neutral: #475569;
+  --neutral-bg: #f1f5f9;
+  --warn: #b45309;
+  --warn-bg: #fff7ed;
+  --whatsapp: #128c4b;
+
+  --overlay: rgba(15, 23, 42, 0.38);
+  --toast-bg: #0f172a;
+  --toast-ink: #ffffff;
+  --toast-warn: #9fd3f7;
+  --skeleton: #e9edf1;
+
+  --radius-lg: 20px;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-float: 0 8px 24px rgba(15, 23, 42, 0.14);
+  --shadow-sheet: 0 -8px 30px rgba(15, 23, 42, 0.1);
+  --font: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", Helvetica, Arial, sans-serif;
+
+  --tabbar-height: 64px;
+  --content-max: 720px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --touch: 44px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+body.sheet-open {
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vertical rhythm between cards on a page. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Gentle entrance for page content; off for people who prefer less motion. */
+.enter {
+  animation: enter 0.28s var(--ease) both;
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter { animation: none; }
+}

@@ -1,0 +1,7 @@
+node_modules
+dist
+*.tsbuildinfo
+.DS_Store
+# Real tenant data (Aadhaar, phones) must never be committed
+*.xlsx
+*.csv

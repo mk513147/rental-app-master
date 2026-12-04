@@ -1,0 +1,372 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.page > section + section {
+  margin-top: 0;
+}
+
+/* Month switcher: its own card above the summary. */
+.monthSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.monthLabel {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.monthArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: none;
+  border-radius: 10px;
+  background: var(--surface-sunken);
+  font-size: 20px;
+  color: var(--ink-2);
+}
+
+.monthArrow:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.monthArrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Collection summary */
+.hero {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.heroTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.heroLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.heroTotal {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 16px;
+}
+
+.track {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--pending-bg);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--paid);
+  transform-origin: left center;
+  transition: transform 0.7s var(--ease);
+}
+
+.percent {
+  flex: none;
+  min-width: 40px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+
+.tileIn {
+  background: var(--paid-bg);
+}
+
+.tileLeft {
+  background: var(--pending-bg);
+}
+
+.tileLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+
+.dotIn,
+.dotLeft {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dotIn {
+  background: var(--paid);
+}
+
+.dotLeft {
+  background: var(--pending);
+}
+
+.tileAmount {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.older {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pending);
+}
+
+/* Owes rows inside their group */
+.card {
+  padding: 16px;
+}
+
+.card + .card {
+  border-top: 1px solid var(--line);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cardText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cardTitle {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.cardAmount {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--pending-bg);
+  color: var(--pending);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.tagLate {
+  background: var(--due-bg);
+  color: var(--due);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.iconAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  color: var(--primary);
+  font-size: 19px;
+  transition: background 0.15s ease;
+}
+
+.iconAction:active {
+  background: var(--surface-sunken);
+}
+
+.whatsapp {
+  color: var(--whatsapp);
+  font-size: 21px;
+}
+
+.disabled {
+  color: var(--ink-3);
+  opacity: 0.5;
+}
+
+.receive {
+  flex: 1;
+}
+
+/* Compact rows inside their group */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li + li {
+  border-top: 1px solid var(--line-soft);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 14px 10px 16px;
+}
+
+a.row:active {
+  background: var(--surface-hover);
+}
+
+.rowMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rowTitle {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.rowSub {
+  font-size: 13px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.paidAmount {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--paid);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.billItem {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 12px;
+}
+
+/* Nothing owed */
+.allClear {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--paid-bg);
+}
+
+.allClearIcon {
+  flex: none;
+  font-size: 26px;
+  color: var(--paid);
+}
+
+.allClearTitle {
+  margin: 0;
+  font-weight: 700;
+  color: var(--paid);
+}
+
+.allClearText {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.viewOnly {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: center;
+}

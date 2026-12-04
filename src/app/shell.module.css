@@ -1,0 +1,180 @@
+.shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top-level screens: the title sits in a white bar, never on the bare page. */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding-top: var(--safe-top);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.topInner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: var(--content-max);
+  min-height: 60px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.pageTitle {
+  flex: 1;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+/* Inner screens: compact sticky bar with a back arrow. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding-top: var(--safe-top);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.barInner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: var(--content-max);
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 0 8px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: 12px;
+  font-size: 21px;
+  transition: background 0.15s ease;
+}
+
+.back:active {
+  background: var(--surface-sunken);
+}
+
+/* Inner pages show their own large heading; the bar keeps the title for screen readers. */
+.barTitle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  font-size: 1px;
+  color: transparent;
+}
+
+.action {
+  display: flex;
+  justify-content: flex-end;
+  min-width: var(--touch);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 14px 16px calc(var(--tabbar-height) + var(--safe-bottom) + 28px);
+}
+
+.topTabs {
+  display: none;
+}
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: calc(var(--tabbar-height) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.04);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  transition: color 0.15s ease;
+}
+
+.tabIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 28px;
+  border-radius: 999px;
+  font-size: 20px;
+  transition: background 0.2s var(--ease);
+}
+
+.tab.active {
+  color: var(--primary);
+}
+
+.tab.active .tabIcon {
+  background: var(--primary-soft);
+}
+
+@media (min-width: 768px) {
+  .tabbar {
+    display: none;
+  }
+
+  .main {
+    padding-bottom: 48px;
+  }
+
+  .topTabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .topTab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .topTab:hover {
+    background: var(--surface-sunken);
+  }
+
+  .topTab.active {
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+}

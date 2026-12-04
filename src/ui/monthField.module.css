@@ -1,0 +1,71 @@
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.icon {
+  flex: none;
+  font-size: 18px;
+  color: var(--primary);
+}
+
+.yearRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.year {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.yearArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: none;
+  border-radius: 12px;
+  background: var(--surface-sunken);
+  font-size: 20px;
+  color: var(--ink-2);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.month {
+  min-height: 52px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: var(--surface-sunken);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.month:active {
+  transform: scale(0.97);
+}
+
+.today {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.selected {
+  background: var(--primary);
+  color: var(--on-primary);
+}

@@ -1,0 +1,217 @@
+.headCard {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.headText {
+  flex: 1;
+  min-width: 0;
+}
+
+.roomName {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.headSub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: 12px;
+}
+
+.statLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.statValue {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dueBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  border-radius: var(--radius);
+  background: var(--pending-bg);
+}
+
+.dueLabel {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--pending);
+}
+
+.dueAmount {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.cta {
+  min-height: 52px;
+  border-radius: 14px;
+  font-size: 15.5px;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--touch);
+  margin: 22px 0 8px 2px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+
+
+
+
+.message {
+  margin: 4px 2px 16px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+
+
+.dangerZone {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.dangerTitle {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Add tenants */
+.person {
+  margin-top: 6px;
+  margin-bottom: 14px;
+  padding: 14px 14px 4px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.personHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.personTitle {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: 17px;
+}
+
+.moreToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% + 28px);
+  min-height: var(--touch);
+  margin: 2px -14px 0;
+  padding: 0 14px;
+  border: none;
+  border-top: 1px solid var(--line-soft);
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.addPerson {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 16px;
+  background: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+}

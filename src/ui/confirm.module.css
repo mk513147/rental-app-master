@@ -1,0 +1,94 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 6px 0 calc(4px + var(--safe-bottom));
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  font-size: 22px;
+}
+
+.iconOk {
+  background: var(--paid-bg);
+  color: var(--paid);
+}
+
+.iconDanger {
+  background: var(--due-bg);
+  color: var(--due);
+}
+
+.headText {
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.message {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* Receipt */
+.receipt {
+  padding: 4px 16px;
+  border-radius: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.line,
+.total {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  font-size: 14.5px;
+}
+
+.line {
+  color: var(--ink-2);
+}
+
+.line + .line {
+  border-top: 1px solid var(--line);
+}
+
+.total {
+  border-top: 1.5px dashed var(--line-strong);
+  font-size: 18px;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+}
+
+.action {
+  min-height: 50px;
+  font-size: 15px;
+}
