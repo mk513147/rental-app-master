@@ -9,8 +9,16 @@ open the Sheet and work in it like Excel.
   (same rule as the Sheet's formulas). Mark rent and electricity Paid / Due / N/A.
 - **Move to History**: when tenants leave, their details and every bill move to the
   History tabs, and the room shows as empty, ready for new tenants.
-- **Language**: English / हिन्दी, switch in Settings (or on the first screen).
-- **Privacy**: a PIN on each device, and every call to the Sheet needs a secret access key.
+- **Income**: collected rent and electricity per month and per room, for Jan–Dec or the
+  Apr–Mar financial year (tenants who left included).
+- **People and logins**: everyone logs in with their own username and password. Roles:
+  **Owner** (everything, manages people), **Editor** (bills, tenants, rooms), **Viewer** (reads
+  only). Each row records who changed it last ("Updated by", "Updated at").
+- **Receipts and deposits**: send a payment receipt on WhatsApp; keep each stay's security
+  deposit and whether it was returned.
+- **Look**: light, dark or automatic theme, five accent colours, English / हिन्दी.
+- **Privacy**: passwords are stored only as salted hashes, an optional PIN on each device,
+  and the Sheet answers nothing without a login or the owner's access key.
 
 ## Google Sheet layout
 
@@ -21,9 +29,12 @@ open the Sheet and work in it like Excel.
 | Tenants | person in a current stay (phone, Aadhaar, parents…) |
 | Bills | month of a current stay (rent, meter reading, Paid / Due) |
 | History_Stays / History_Tenants / History_Bills | the same, for people who have left |
+| Users | person who can log in (username, role, Active, password hash — never the password) |
 
 In the bill tabs, **Units, Electric charge and Total are formulas** the script writes.
 Don't rename or reorder the header row: the script refuses to write if the headers change.
+New columns from a newer script version are added to the right automatically.
+To lock someone out at once, set their **Active** cell in the Users tab to `No`.
 
 ## Google Sheet backend (one-time setup)
 
@@ -33,12 +44,21 @@ Don't rename or reorder the header row: the script refuses to write if the heade
    Open **Execution log** and copy the key it printed. Keep it private.
 4. **Deploy → New deployment → Web app**: *Execute as* **Me**, *Who has access* **Anyone** → Deploy.
    Copy the web app URL (ends in `/exec`).
-5. Open the app, paste the URL and the access key, choose a PIN.
+5. Open the app, tap **Owner? Use the access key**, and paste the key.
+6. **Settings → People → Add person**: add yourself as **Owner** with a password, then log out
+   and log in with it (so your changes show your name). Add family members the same way and
+   use **Share login link** to send them the link with their username; tell them the
+   password yourself.
+7. Optional, recommended: choose **setUpWeeklyBackup** → **Run** in the Apps Script editor.
+   It copies the spreadsheet every Sunday into the Drive folder "RentBook backups" (newest 8 kept).
 
 After changing `Code.gs` later: **Deploy → Manage deployments → Edit → New version** (the URL stays the same).
-To change the access key, run `createAccessKey` again and reconnect each device.
+If Google asks for new permissions, run `setUpWeeklyBackup` once from the editor and allow them.
+Don't run `createAccessKey` again unless you want a new master key (it replaces the old one).
 
-"Anyone" only means the URL is reachable; without the access key the script returns nothing.
+"Anyone" only means the URL is reachable; without a login or the access key the script returns nothing.
+Five wrong passwords lock that username for 15 minutes. Changing a password, switching a
+person off, or "Log out their devices" ends their sessions on every device.
 
 ## Develop
 
@@ -50,8 +70,9 @@ npm run build
 ```
 
 The dev server runs the real `apps-script/Code.gs` against an in-memory spreadsheet filled
-with made-up tenants. To connect, open
-`http://localhost:8797/connect#url=http://localhost:8798/exec&key=dev-access-key`.
+with made-up tenants. To log in, open `http://localhost:8797/connect#url=http://localhost:8798/exec`
+and use `owner` / `owner123` (or `editor` / `editor123`, `viewer` / `viewer123`), or the
+access key `dev-access-key`.
 
 **Never commit real tenant data** (the Excel export, CSVs): `.xlsx` and `.csv` are git-ignored.
 

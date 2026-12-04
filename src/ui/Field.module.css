@@ -19,15 +19,19 @@
 
 .input {
   width: 100%;
-  min-height: 48px;
-  padding: 11px 14px;
+  min-height: 50px;
+  padding: 12px 14px;
   border: 1.5px solid transparent;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--surface-sunken);
   font-size: 16px; /* 16px stops iOS zooming into the field */
   color: var(--ink);
   outline: none;
-  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  transition: border-color 0.15s ease, box-shadow 0.2s ease, background 0.15s ease;
+}
+
+.input:hover:not(:focus):not([readonly]) {
+  border-color: var(--line);
 }
 
 .input::placeholder {
@@ -37,7 +41,7 @@
 .input:focus {
   border-color: var(--primary);
   background: var(--surface);
-  box-shadow: 0 0 0 4px var(--primary-soft);
+  box-shadow: 0 0 0 4px var(--primary-ring);
 }
 
 .input[readonly] {
@@ -91,6 +95,27 @@ textarea.input {
   pointer-events: none;
 }
 
-.prefixWrap .input {
+.prefixWrap .prefix + .input {
   padding-left: 28px;
+}
+
+.withEnd {
+  padding-right: 52px;
+}
+
+.end {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  transform: translateY(-50%);
+}
+
+.error {
+  animation: errorIn 0.25s var(--ease) both;
+}
+
+@keyframes errorIn {
+  from { opacity: 0; transform: translateY(-3px); }
 }

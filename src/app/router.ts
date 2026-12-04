@@ -4,6 +4,7 @@
  * Internal <a href> clicks are handled here, so links don't reload the page.
  */
 import { useMemo, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { afterClosingSheets } from "./sheetHistory";
 import { parseRoute, routePath, type Route } from "./routes";
 
@@ -11,16 +12,31 @@ const BASE = import.meta.env.BASE_URL; // "/" locally, "/<repo>/" on GitHub Page
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 
+/** Swaps the screen inside a View Transition where the browser has one (a short cross-fade,
+ * see global.css); otherwise, or with reduced motion, straight away. */
+function withTransition(update: () => void): void {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return update();
+  doc.startViewTransition(() => flushSync(update));
+}
+
+/** Goes to a new path: new screens start at the top. */
+function go(path: string, replace: boolean): void {
+  if (path === location.pathname) return;
+  withTransition(() => {
+    if (replace) history.replaceState(null, "", path);
+    else history.pushState(null, "", path);
+    window.scrollTo(0, 0);
+    notify();
+  });
+}
+
 export function href(route: Route): string {
   return BASE + routePath(route);
 }
 
 export function navigate(route: Route, options: { replace?: boolean } = {}): void {
-  afterClosingSheets(() => {
-    if (options.replace) history.replaceState(null, "", href(route));
-    else history.pushState(null, "", href(route));
-    notify();
-  });
+  afterClosingSheets(() => go(href(route), Boolean(options.replace)));
 }
 
 export function useRoute(): Route {
@@ -31,7 +47,13 @@ export function useRoute(): Route {
   return useMemo(() => parseRoute(path, BASE), [path]);
 }
 
-window.addEventListener("popstate", notify);
+let shownPath = location.pathname;
+window.addEventListener("popstate", () => {
+  // Closing a sheet with Back also fires popstate; only a real page change animates.
+  if (location.pathname !== shownPath) withTransition(notify);
+  else notify();
+});
+listeners.add(() => (shownPath = location.pathname));
 
 document.addEventListener("click", (e) => {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -40,8 +62,5 @@ document.addEventListener("click", (e) => {
   const url = new URL(anchor.href, location.href);
   if (url.origin !== location.origin || !url.pathname.startsWith(BASE)) return;
   e.preventDefault();
-  afterClosingSheets(() => {
-    history.pushState(null, "", url.pathname);
-    notify();
-  });
+  afterClosingSheets(() => go(url.pathname, false));
 });

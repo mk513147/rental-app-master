@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { FiArrowLeft, FiClock, FiGrid, FiHome, FiSettings } from "react-icons/fi";
+import { FiArrowLeft, FiBarChart2, FiClock, FiGrid, FiHome, FiSettings } from "react-icons/fi";
+import { useStore } from "../data/store";
 import { useI18n } from "../i18n/language";
 import type { Strings } from "../i18n/strings";
 import { cx } from "../lib/cx";
@@ -10,6 +11,7 @@ import styles from "./shell.module.css";
 const TABS: { route: Route; label: keyof Strings["nav"]; icon: ReactNode; matches: Route["name"][] }[] = [
   { route: { name: "home" }, label: "home", icon: <FiHome />, matches: ["home"] },
   { route: { name: "rooms" }, label: "rooms", icon: <FiGrid />, matches: ["rooms", "room"] },
+  { route: { name: "income" }, label: "income", icon: <FiBarChart2 />, matches: ["income"] },
   { route: { name: "history" }, label: "history", icon: <FiClock />, matches: ["history", "historyStay"] },
   { route: { name: "settings" }, label: "settings", icon: <FiSettings />, matches: ["settings"] },
 ];
@@ -17,6 +19,8 @@ const TABS: { route: Route; label: keyof Strings["nav"]; icon: ReactNode; matche
 interface ShellProps {
   route: Route;
   title: string;
+  /** Small line above a top-level title, e.g. "Hello, Priya". */
+  eyebrow?: string;
   /** Where the back arrow goes; top-level screens have none and show a large title instead. */
   back?: Route;
   /** Shown at the right of the title row. */
@@ -24,8 +28,9 @@ interface ShellProps {
   children: ReactNode;
 }
 
-export function Shell({ route, title, back, action, children }: ShellProps) {
+export function Shell({ route, title, eyebrow, back, action, children }: ShellProps) {
   const { t } = useI18n();
+  const { syncing } = useStore();
   const tabs = TABS.map((tab) => ({ ...tab, label: t.nav[tab.label], active: tab.matches.includes(route.name) }));
   return (
     <div className={styles.shell}>
@@ -37,14 +42,19 @@ export function Shell({ route, title, back, action, children }: ShellProps) {
             <TopTabs tabs={tabs} />
             <div className={styles.action}>{action}</div>
           </div>
+          <SyncLine active={syncing} />
         </header>
       ) : (
         <header className={styles.top}>
           <div className={styles.topInner}>
-            <h1 className={styles.pageTitle}>{title}</h1>
+            <div className={styles.titleBlock}>
+              {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
+              <h1 className={styles.pageTitle}>{title}</h1>
+            </div>
             <TopTabs tabs={tabs} />
             {action && <div className={styles.action}>{action}</div>}
           </div>
+          <SyncLine active={syncing} />
         </header>
       )}
       <main className={styles.main}>{children}</main>
@@ -52,12 +62,17 @@ export function Shell({ route, title, back, action, children }: ShellProps) {
         {tabs.map((tab) => (
           <a key={tab.label} href={href(tab.route)} className={cx(styles.tab, tab.active && styles.active)} aria-current={tab.active ? "page" : undefined}>
             <span className={styles.tabIcon} aria-hidden>{tab.icon}</span>
-            <span>{tab.label}</span>
+            <span className={styles.tabLabel}>{tab.label}</span>
           </a>
         ))}
       </nav>
     </div>
   );
+}
+
+/** A thin moving line under the header while the Sheet is being read or saved. */
+function SyncLine({ active }: { active: boolean }) {
+  return <div className={cx(styles.sync, active && styles.syncOn)} aria-hidden />;
 }
 
 /** Tabs in the header bar on tablets and computers (phones use the bottom bar). */

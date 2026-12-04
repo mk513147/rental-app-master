@@ -54,11 +54,16 @@ export function HistoryStayPage({ stayId }: { stayId: string }) {
   if (!view) return <EmptyState icon={<FiArchive />} title={t.history.notFound} />;
   const { stay, tenants, bills, due } = view;
   return (
-    <div className="enter stack">
+    <div className="stagger stack">
       <section className={styles.head}>
         <h2 className={styles.title}>{stay.Room}</h2>
         <p className={styles.facts}>{t.history.range(month(stay["Start month"]), month(stay["End month"]))}</p>
         <p className={styles.readOnly}><FiClock aria-hidden /> {t.history.readOnly}</p>
+        {stay.Deposit ? (
+          <p className={styles.facts}>
+            {t.deposit.label}: {formatMoney(stay.Deposit)}{stay["Deposit status"] ? ` · ${t.deposit.status[stay["Deposit status"]]}` : ""}
+          </p>
+        ) : null}
         {stay.Note && <p className={styles.note}>{stay.Note}</p>}
         {due > 0 && <Chip tone="due">{t.rooms.dueAmount(formatMoney(due))}</Chip>}
       </section>

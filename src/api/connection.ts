@@ -1,15 +1,19 @@
-/* Where the Sheet backend lives (Apps Script /exec URL) and the access key it requires.
- * The URL of the live Sheet is built in (it returns nothing without the key); the key is
- * typed once per device and kept in localStorage there, never in the code or the repo.
- * A setup link (/connect#url=...&key=...) can fill both in one tap; the values sit in the
- * #fragment, which browsers never send to any server.
+/* Where the Sheet backend lives (Apps Script /exec URL) and how this device proves who it
+ * is: a login token (after a username + password login) or the owner's master access key.
+ * The URL of the live Sheet is built in (it returns nothing without a token or key); the
+ * token or key is kept in localStorage on this device only, never in the code or the repo.
+ * Setup links put values in the #fragment (e.g. /connect#u=priya), which browsers never
+ * send to any server.
  */
 import { useSyncExternalStore } from "react";
-import { clearCachedData } from "../data/cache";
+import { clearCachedData, writeCachedData, type Cached } from "../data/cache";
 
 export interface Connection {
   url: string;
-  key: string;
+  /** The owner's master access key (first setup, or when every password is forgotten). */
+  key?: string;
+  /** A login session from the Users tab. */
+  token?: string;
 }
 
 /** The live Sheet's web app. Dev builds leave it out so they talk to the local mock instead. */
@@ -52,18 +56,26 @@ export function getConnection(): Connection | null {
     // The live app always uses its built-in URL, so a device saved with an older deployment's
     // URL moves to the current one by itself. Only dev builds use a saved URL.
     const url = BUILT_IN_API_URL || parsed?.url || "";
-    cached = parsed && isValidApiUrl(url) && isValidKey(parsed.key ?? "") ? { url, key: parsed.key! } : null;
+    const token = typeof parsed?.token === "string" && parsed.token ? parsed.token : undefined;
+    const key = !token && isValidKey(parsed?.key ?? "") ? parsed!.key!.trim() : undefined;
+    cached = parsed && isValidApiUrl(url) && (token || key) ? { url, ...(token ? { token } : { key }) } : null;
   } catch {
     cached = null;
   }
   return cached;
 }
 
-export function setConnection(connection: Connection | null): void {
+/** Saves (or forgets) this device's connection. `seed` is the data a login already brought,
+ * so the app opens with it instead of loading again. */
+export function setConnection(connection: Connection | null, seed?: Omit<Cached, "url">): void {
   // A different (or no) connection must never show the previous one's data.
   clearCachedData();
+  if (connection && seed) writeCachedData(connection.url.trim(), seed);
   try {
-    if (connection) localStorage.setItem(STORAGE_KEY, JSON.stringify({ url: connection.url.trim(), key: connection.key.trim() }));
+    if (connection) {
+      const saved = connection.token ? { url: connection.url.trim(), token: connection.token } : { url: connection.url.trim(), key: connection.key?.trim() };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    }
     else localStorage.removeItem(STORAGE_KEY);
   } catch {
     // Storage blocked (private mode): the app will ask again next time.
@@ -78,8 +90,13 @@ export function useConnection(): Connection | null {
   }, getConnection);
 }
 
-/** Reads url/key from a setup link's #fragment, if present. */
-export function connectionFromHash(hash: string): Partial<Connection> {
+/** Reads url / key / username from a setup or login link's #fragment, if present. */
+export function connectionFromHash(hash: string): { url?: string; key?: string; username?: string } {
   const params = new URLSearchParams(hash.replace(/^#/, ""));
-  return { url: params.get("url") ?? undefined, key: params.get("key") ?? undefined };
+  return { url: params.get("url") ?? undefined, key: params.get("key") ?? undefined, username: params.get("u") ?? undefined };
+}
+
+/** A link that opens the login screen with the username filled in (never a password). */
+export function loginLink(username: string): string {
+  return `${location.origin}${import.meta.env.BASE_URL}connect#u=${encodeURIComponent(username)}`;
 }

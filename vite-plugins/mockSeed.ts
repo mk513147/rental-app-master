@@ -50,25 +50,33 @@ function phone(seed: number): string {
   return "9" + String(100000000 + seed * 7919).slice(0, 9);
 }
 
+/** Dev logins (made-up, local only): username / password. */
+export const DEV_USERS = [
+  { Username: "owner", Password: "owner123", Name: "Dev Owner", Role: "Owner" },
+  { Username: "editor", Password: "editor123", Name: "Dev Editor", Role: "Editor" },
+  { Username: "viewer", Password: "viewer123", Name: "Dev Viewer", Role: "Viewer" },
+];
+
 export function seedMockSheet(call: Call): void {
+  DEV_USERS.forEach((user) => must(call("saveUser", { user })));
   ROOMS.forEach((room) => must(call("saveRoom", { room: { ...room, Status: "Vacant", Notes: "" } })));
   const stayOf = (roomId: string) => must(call("load", {})).stays.find((s) => s.RoomId === roomId)!.StayId;
-  const start = (roomIndex: number, people: string[], months: string[]) =>
+  const start = (roomIndex: number, people: string[], months: string[], deposit: number | null = null) =>
     must(call("startStay", {
-      stay: { RoomId: `R${roomIndex + 1}`, "Due day": ROOMS[roomIndex]["Due day"], "Start month": months[0] },
+      stay: { RoomId: `R${roomIndex + 1}`, "Due day": ROOMS[roomIndex]["Due day"], "Start month": months[0], Deposit: deposit },
       tenants: people.map((Name, i) => ({ Name, Phone: phone(roomIndex * 10 + i), City: "Ranchi, Jharkhand", Purpose: "Study" })),
     }));
 
   // Past stay in Back Floor-2, then moved to History.
   const old = monthsBack(14).slice(0, 6);
-  start(4, PEOPLE[4], old);
+  start(4, PEOPLE[4], old, 10000);
   addBills(call, stayOf("R5"), old, 6000, 8, 3040, false);
-  must(call("moveToHistory", { stayId: stayOf("R5"), endMonth: old[old.length - 1] }));
+  must(call("moveToHistory", { stayId: stayOf("R5"), endMonth: old[old.length - 1], depositStatus: "Returned" }));
 
   const recent = monthsBack(6);
   [0, 1, 2, 3].forEach((i) => {
     const months = recent.slice(i === 1 ? 3 : 0);
-    start(i, PEOPLE[i], months);
+    start(i, PEOPLE[i], months, [12000, 6000, null, 13000][i]);
     addBills(call, stayOf(`R${i + 1}`), months, [6000, 6000, 3800, 6500][i], ROOMS[i]["Electric rate"], 400 + i * 900, i !== 2);
   });
 }

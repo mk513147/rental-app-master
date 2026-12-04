@@ -42,7 +42,9 @@ export class FakeSheet {
     return 0;
   }
   getMaxRows(): number { return this.maxRows; }
+  getMaxColumns(): number { return this.maxColumns; }
   insertRowsAfter(_after: number, count: number): void { this.maxRows += count; }
+  insertColumnsAfter(_after: number, count: number): void { this.maxColumns += count; }
   deleteRow(row: number): void { this.cells.splice(row - 1, 1); }
   getRange(row: number, column: number, numRows = 1, numColumns = 1): FakeRange { return new FakeRange(this, row, column, numRows, numColumns); }
   setFrozenRows(): void {}

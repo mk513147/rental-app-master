@@ -1,18 +1,19 @@
-/* Holds the data from the Sheet.
+/* Holds the data from the Sheet, and who is using the app.
  *
- * Fast start: the last data the Sheet sent is kept on this device, so the app shows it at
+ * Fast start: the last reply the Sheet sent is kept on this device, so the app shows it at
  * once and refreshes in the background.
  * Instant changes: an action can carry `apply`, a guess of its result. The screen shows
  * the guess straight away while the Sheet saves; when the Sheet answers, its data replaces
  * the guess (with any still-pending guesses re-applied on top). If the Sheet refuses, the
  * guess is dropped and the error is thrown to the caller.
+ * Signed out (password reset, switched off, logged out elsewhere): the device forgets its
+ * login and shows the login screen.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { callApi, errorCode, type Action, type ApiReply } from "../api/client";
-import type { Connection } from "../api/connection";
-import { useViewOnly } from "../app/viewOnly";
+import { setConnection, type Connection } from "../api/connection";
 import { clearCachedData, readCachedData, writeCachedData } from "./cache";
-import type { RentalData } from "./types";
+import type { AppUser, Me, RentalData } from "./types";
 
 type LoadState =
   | { status: "loading" }
@@ -24,6 +25,10 @@ type WriteAction = Exclude<Action, { action: "load" }>;
 
 interface Store {
   state: LoadState;
+  /** Who is logged in; null until the Sheet has said (only on the very first open). */
+  me: Me | null;
+  /** People who can log in (owners only). */
+  users: AppUser[];
   /** A background refresh or save is in flight. */
   syncing: boolean;
   reload: () => void;
@@ -32,10 +37,13 @@ interface Store {
 }
 
 const StoreContext = createContext<Store | null>(null);
+const SIGNED_OUT = "signed_out";
 
 export function StoreProvider({ connection, children }: { connection: Connection; children: ReactNode }) {
   const cached = useMemo(() => readCachedData(connection.url), [connection.url]);
   const [server, setServer] = useState<RentalData | null>(cached?.data ?? null);
+  const [me, setMe] = useState<Me | null>(cached?.me ?? null);
+  const [users, setUsers] = useState<AppUser[]>(cached?.users ?? []);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [pending, setPending] = useState<{ id: number; apply: Change }[]>([]);
   const [inFlight, setInFlight] = useState(0);
@@ -45,9 +53,20 @@ export function StoreProvider({ connection, children }: { connection: Connection
 
   const accept = useCallback((reply: ApiReply) => {
     setServer(reply.data);
+    if (reply.me) setMe(reply.me);
+    setUsers(reply.users ?? []);
     setLoadError(null);
-    writeCachedData(connection.url, reply.data);
+    writeCachedData(connection.url, reply);
   }, [connection.url]);
+
+  /** Lost access: never keep showing the old copy. A lost login goes back to the login screen. */
+  const lostAccess = useCallback((code: string) => {
+    if (code === SIGNED_OUT) setConnection(null);
+    else if (code === "wrong_key") {
+      clearCachedData();
+      setServer(null);
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -57,18 +76,25 @@ export function StoreProvider({ connection, children }: { connection: Connection
       .catch((err: unknown) => {
         if (cancelled) return;
         const code = errorCode(err);
-        // A wrong key means this device lost access: never keep showing its old copy.
-        if (code === "wrong_key") {
-          clearCachedData();
-          setServer(null);
-        }
+        lostAccess(code);
         setLoadError(code);
       })
       .finally(() => setInFlight((n) => n - 1));
     return () => {
       cancelled = true;
     };
-  }, [connection, attempt, accept]);
+  }, [connection, attempt, accept, lostAccess]);
+
+  // Coming back to the app after a while: quietly fetch what others changed meanwhile.
+  useEffect(() => {
+    let hiddenAt = 0;
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > REFRESH_AFTER_MS) setAttempt((n) => n + 1);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -82,13 +108,17 @@ export function StoreProvider({ connection, children }: { connection: Connection
         accept(reply);
         return reply;
       },
+      (err: unknown) => {
+        lostAccess(errorCode(err));
+        throw err;
+      },
     ).finally(() => {
       setPending((list) => list.filter((p) => p.id !== id));
       setInFlight((n) => n - 1);
     });
     queue.current = result.catch(() => undefined);
     return result;
-  }, [connection, accept]);
+  }, [connection, accept, lostAccess]);
 
   const state = useMemo<LoadState>(() => {
     if (server) return { status: "ready", data: pending.reduce((data, p) => p.apply(data), server) };
@@ -96,9 +126,12 @@ export function StoreProvider({ connection, children }: { connection: Connection
     return { status: "loading" };
   }, [server, pending, loadError]);
 
-  const value = useMemo(() => ({ state, syncing: inFlight > 0, reload, run }), [state, inFlight, reload, run]);
+  const value = useMemo(() => ({ state, me, users, syncing: inFlight > 0, reload, run }), [state, me, users, inFlight, reload, run]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
+
+/** After this long in the background, opening the app again refreshes the data. */
+const REFRESH_AFTER_MS = 60 * 1000;
 
 export function useStore(): Store {
   const store = useContext(StoreContext);
@@ -106,7 +139,11 @@ export function useStore(): Store {
   return store;
 }
 
-/** False while this phone's "View only" switch (Settings) is on. */
+/** False for Viewers. The Sheet checks it too; this only hides buttons that would fail. */
 export function useCanEdit(): boolean {
-  return !useViewOnly();
+  return useStore().me?.Role !== "Viewer";
+}
+
+export function useIsOwner(): boolean {
+  return useStore().me?.Role === "Owner";
 }

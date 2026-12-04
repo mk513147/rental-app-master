@@ -1,25 +1,49 @@
-/* Talks to apps-script/Code.gs. Every action returns the full, fresh data set, so the app
- * never drifts from the Sheet. POST with a text/plain body: a
- * "simple" request, which Apps Script accepts without a CORS preflight.
+/* Talks to apps-script/Code.gs. Every data action returns the full, fresh data set, so the
+ * app never drifts from the Sheet. POST with a text/plain body: a "simple" request, which
+ * Apps Script accepts without a CORS preflight.
  * Errors carry a code (not text), so the screen can show them in the chosen language.
  */
-import type { Bill, RentalData, Room, Stay, Tenant, TenantDraft } from "../data/types";
+import type { AppUser, Bill, DepositStatus, Me, RentalData, Role, Room, Stay, Tenant, TenantDraft } from "../data/types";
 import type { Connection } from "./connection";
 
 const TIMEOUT_MS = 30000;
 
+export interface UserInput {
+  UserId?: string;
+  Username?: string;
+  Name?: string;
+  Role?: Role;
+  Active?: boolean;
+  /** Only when setting or resetting it. */
+  Password?: string;
+}
+
 export type Action =
   | { action: "load" }
   | { action: "saveRoom"; room: Partial<Room> }
+  | { action: "saveStay"; stay: Pick<Stay, "StayId"> & Partial<Pick<Stay, "Deposit" | "Deposit status" | "Note">> }
   | { action: "saveTenant"; tenant: Partial<Tenant> }
   | { action: "saveBill"; bill: Partial<Bill> }
   | { action: "saveBills"; bills: Partial<Bill>[] }
   | { action: "deleteBill"; billId: string }
-  | { action: "startStay"; stay: Pick<Stay, "RoomId" | "Due day" | "Start month">; tenants: TenantDraft[] }
-  | { action: "moveToHistory"; stayId: string; endMonth: string };
+  | { action: "startStay"; stay: Pick<Stay, "RoomId" | "Due day" | "Start month"> & { Deposit?: number | null }; tenants: TenantDraft[] }
+  | { action: "moveToHistory"; stayId: string; endMonth: string; depositStatus?: DepositStatus }
+  | { action: "saveUser"; user: UserInput }
+  | { action: "logoutUser"; userId: string }
+  | { action: "changePassword"; current: string; next: string };
+
+/** Actions that end a session: the script answers with no data. */
+export type SessionAction = { action: "logout" } | { action: "logoutEverywhere" };
 
 export interface ApiReply {
   data: RentalData;
+  me?: Me;
+  /** Only for owners. */
+  users?: AppUser[];
+}
+
+export interface LoginReply extends ApiReply {
+  token: string;
 }
 
 export class ApiError extends Error {
@@ -33,32 +57,51 @@ export function errorCode(err: unknown): string {
   return err instanceof ApiError ? err.code : "unknown";
 }
 
-interface RawReply {
+interface RawReply extends Partial<LoginReply> {
   ok: boolean;
   code?: string;
-  data?: RentalData;
 }
 
-export async function callApi(connection: Connection, body: Action): Promise<ApiReply> {
+async function post(url: string, body: object): Promise<RawReply> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
-  let reply: RawReply;
   try {
-    const res = await fetch(connection.url, {
+    const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ key: connection.key, ...body }),
+      body: JSON.stringify(body),
       signal: controller.signal,
       redirect: "follow",
     });
     if (!res.ok) throw new ApiError("http");
-    reply = (await res.json()) as RawReply;
+    const reply = (await res.json()) as RawReply;
+    if (!reply.ok) throw new ApiError(reply.code || "unknown");
+    return reply;
   } catch (err) {
     if (err instanceof ApiError) throw err;
     throw new ApiError(controller.signal.aborted ? "timeout" : "network");
   } finally {
     window.clearTimeout(timer);
   }
-  if (!reply.ok || !reply.data) throw new ApiError(reply.code || "unknown");
-  return { data: reply.data };
+}
+
+function credentials(connection: Connection): { token: string } | { key: string } {
+  return connection.token ? { token: connection.token } : { key: connection.key ?? "" };
+}
+
+export async function callApi(connection: Connection, body: Action): Promise<ApiReply> {
+  const reply = await post(connection.url, { ...credentials(connection), ...body });
+  if (!reply.data) throw new ApiError("unknown");
+  return { data: reply.data, me: reply.me, users: reply.users };
+}
+
+/** Ends this device's session (or every session of this person). */
+export async function endSession(connection: Connection, body: SessionAction): Promise<void> {
+  await post(connection.url, { ...credentials(connection), ...body });
+}
+
+export async function login(url: string, username: string, password: string): Promise<LoginReply> {
+  const reply = await post(url, { action: "login", username, password });
+  if (!reply.token || !reply.data) throw new ApiError("unknown");
+  return { token: reply.token, data: reply.data, me: reply.me, users: reply.users };
 }

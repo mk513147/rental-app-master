@@ -1,16 +1,18 @@
-/* The room-level forms: add tenants to an empty room, move the current tenants to
- * History, and the room's own settings. */
+/* The room-level forms: add tenants to an empty room, the current stay's deposit and note,
+ * move the current tenants to History, and the room's own settings. */
 import { useState, type FormEvent } from "react";
 import { FiArchive, FiChevronDown, FiChevronUp, FiPlus, FiX } from "react-icons/fi";
 import { addMonths, currentMonth, isMonthKey } from "../../data/months";
 import { tenantNames, type StayView } from "../../data/selectors";
-import type { Room, TenantDraft, TenantField } from "../../data/types";
+import type { DepositStatus, Room, Stay, TenantDraft, TenantField } from "../../data/types";
 import { useI18n } from "../../i18n/language";
-import { numberToInput, parseNumberInput } from "../../lib/format";
+import { formatMoney, numberToInput, parseNumberInput } from "../../lib/format";
 import { Button } from "../../ui/Button";
 import { TextAreaField, TextField } from "../../ui/Field";
 import { MonthField } from "../../ui/MonthField";
+import { Segmented } from "../../ui/Segmented";
 import { Sheet } from "../../ui/Sheet";
+import { AuditLine } from "../common/AuditLine";
 import { useSave } from "../common/useSave";
 import { fieldInputProps } from "../tenants/TenantSheet";
 import styles from "./room.module.css";
@@ -21,12 +23,15 @@ const QUICK_FIELDS: TenantField[] = ["Name", "Phone"];
 const MORE_FIELDS: TenantField[] = ["Aadhaar", "Address", "College"];
 
 const isDueDay = (n: number | null) => n !== null && Number.isInteger(n) && n >= 1 && n <= 31;
+/** Empty, or a number of 0 or more. */
+const validAmount = (n: number | null) => n === null || (Number.isFinite(n) && n >= 0);
 
 export function StartStaySheet({ room, onClose }: { room: Room; onClose: () => void }) {
   const { t } = useI18n();
   const { save, busy } = useSave();
   const [startMonth, setStartMonth] = useState(currentMonth());
   const [dueDay, setDueDay] = useState(numberToInput(room["Due day"]));
+  const [deposit, setDeposit] = useState("");
   const [people, setPeople] = useState<TenantDraft[]>([{}]);
   const [more, setMore] = useState<boolean[]>([false]);
   const [tried, setTried] = useState(false);
@@ -36,6 +41,7 @@ export function StartStaySheet({ room, onClose }: { room: Room; onClose: () => v
     month: !isMonthKey(startMonth) ? t.validation.month : undefined,
     dueDay: !isDueDay(parseNumberInput(dueDay)) ? t.validation.dueDay : undefined,
     people: named.length ? undefined : t.startStay.needOne,
+    deposit: validAmount(parseNumberInput(deposit)) ? undefined : t.validation.number,
   };
 
   const setPerson = (i: number, field: TenantField, value: string) => setPeople((list) => list.map((p, j) => (j === i ? { ...p, [field]: value } : p)));
@@ -52,7 +58,8 @@ export function StartStaySheet({ room, onClose }: { room: Room; onClose: () => v
     e.preventDefault();
     setTried(true);
     if (Object.values(errors).some(Boolean)) return;
-    const ok = await save({ action: "startStay", stay: { RoomId: room.RoomId, "Start month": startMonth, "Due day": parseNumberInput(dueDay) }, tenants: named }, t.startStay.started);
+    const stay = { RoomId: room.RoomId, "Start month": startMonth, "Due day": parseNumberInput(dueDay), Deposit: parseNumberInput(deposit) };
+    const ok = await save({ action: "startStay", stay, tenants: named }, t.startStay.started);
     if (ok) onClose();
   };
 
@@ -64,6 +71,7 @@ export function StartStaySheet({ room, onClose }: { room: Room; onClose: () => v
           <MonthField label={t.startStay.startMonth} value={startMonth} onChange={setStartMonth} error={tried ? errors.month : undefined} />
           <TextField label={t.startStay.dueDay} inputMode="numeric" value={dueDay} onChange={setDueDay} error={tried ? errors.dueDay : undefined} />
         </div>
+        <TextField label={t.deposit.amount} optional prefix="₹" inputMode="numeric" value={deposit} onChange={setDeposit} error={tried ? errors.deposit : undefined} />
 
         {people.map((person, i) => (
           <section key={i} className={styles.person} aria-label={t.startStay.tenantN(i + 1)}>
@@ -99,6 +107,8 @@ export function MoveToHistorySheet({ room, active, onClose }: { room: Room; acti
   const { save, busy } = useSave();
   const lastBill = active.bills[active.bills.length - 1];
   const [endMonth, setEndMonth] = useState(lastBill?.Month ?? addMonths(currentMonth(), -1));
+  const hasDeposit = Boolean(active.stay.Deposit);
+  const [depositStatus, setDepositStatus] = useState<"Held" | "Returned">("Returned");
   const [tried, setTried] = useState(false);
   const error = tried && !isMonthKey(endMonth) ? t.validation.month : undefined;
 
@@ -106,7 +116,8 @@ export function MoveToHistorySheet({ room, active, onClose }: { room: Room; acti
     e.preventDefault();
     setTried(true);
     if (!isMonthKey(endMonth)) return;
-    if (await save({ action: "moveToHistory", stayId: active.stay.StayId, endMonth }, t.move.moved)) onClose();
+    const action = { action: "moveToHistory" as const, stayId: active.stay.StayId, endMonth, ...(hasDeposit ? { depositStatus } : {}) };
+    if (await save(action, t.move.moved)) onClose();
   };
 
   return (
@@ -120,6 +131,13 @@ export function MoveToHistorySheet({ room, active, onClose }: { room: Room; acti
       <form id="move-form" onSubmit={submit} noValidate>
         <p className={styles.message}>{t.move.message(tenantNames(active.tenants))}</p>
         <MonthField label={t.move.endMonth} value={endMonth} onChange={setEndMonth} error={error} />
+        {hasDeposit && (
+          <div className={styles.depositChoice}>
+            <span className={styles.choiceLabel}>{t.deposit.onLeave} · {formatMoney(active.stay.Deposit ?? 0)}</span>
+            <Segmented label={t.deposit.onLeave} value={depositStatus} onChange={setDepositStatus}
+              options={[{ value: "Returned", label: t.deposit.returned }, { value: "Held", label: t.deposit.kept }]} />
+          </div>
+        )}
       </form>
     </Sheet>
   );
@@ -170,6 +188,46 @@ export function RoomSettingsSheet({ room, onClose, onMoveToHistory }: { room?: R
           <Button variant="danger" block icon={<FiArchive />} onClick={onMoveToHistory}>{t.room.moveToHistory}</Button>
         </section>
       )}
+    </Sheet>
+  );
+}
+
+/** The current stay's security deposit (amount, held or returned) and a note. */
+export function StaySheet({ room, stay, onClose }: { room: Room; stay: Stay; onClose: () => void }) {
+  const { t } = useI18n();
+  const { save, busy } = useSave();
+  const [deposit, setDeposit] = useState(numberToInput(stay.Deposit));
+  const [status, setStatus] = useState<"Held" | "Returned">(stay["Deposit status"] === "Returned" ? "Returned" : "Held");
+  const [note, setNote] = useState(stay.Note ?? "");
+  const [tried, setTried] = useState(false);
+  const amount = parseNumberInput(deposit);
+  const error = tried && !validAmount(amount) ? t.validation.number : undefined;
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setTried(true);
+    if (!validAmount(amount)) return;
+    const depositStatus: DepositStatus = amount ? status : "";
+    const ok = await save({ action: "saveStay", stay: { StayId: stay.StayId, Deposit: amount, "Deposit status": depositStatus, Note: note } }, t.deposit.saved,
+      (data) => ({ ...data, stays: data.stays.map((s) => (s.StayId === stay.StayId ? { ...s, Deposit: amount, "Deposit status": depositStatus, Note: note } : s)) }));
+    if (ok) onClose();
+  };
+
+  return (
+    <Sheet open onClose={onClose} title={t.deposit.edit} subtitle={room.Room}
+      footer={<Button variant="primary" block type="submit" form="stay-details-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>}>
+      <form id="stay-details-form" onSubmit={submit} noValidate>
+        <TextField label={t.deposit.amount} prefix="₹" inputMode="numeric" value={deposit} onChange={setDeposit} error={error} autoFocus />
+        {Boolean(amount) && (
+          <div className={styles.depositChoice}>
+            <span className={styles.choiceLabel}>{t.deposit.label}</span>
+            <Segmented label={t.deposit.label} value={status} onChange={setStatus}
+              options={[{ value: "Held", label: t.deposit.status.Held }, { value: "Returned", label: t.deposit.status.Returned }]} />
+          </div>
+        )}
+        <TextAreaField label={t.deposit.stayNote} optional value={note} onChange={setNote} />
+        <AuditLine record={stay} />
+      </form>
     </Sheet>
   );
 }

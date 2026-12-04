@@ -3,7 +3,8 @@
  * Values stored in the Sheet (Paid/Due/N/A, Occupied/Vacant, column names) stay English;
  * only their on-screen labels are translated here.
  */
-import type { PaymentStatus, RoomStatus, TenantField } from "../data/types";
+import type { Accent, ThemeMode } from "../app/theme";
+import type { PaymentStatus, Role, RoomStatus, TenantField } from "../data/types";
 
 type Text = string;
 type Fn<A extends unknown[]> = (...args: A) => string;
@@ -11,16 +12,15 @@ type Fn<A extends unknown[]> = (...args: A) => string;
 export interface Strings {
   monthNames: string[];
   common: { save: Text; cancel: Text; saving: Text; retry: Text; edit: Text; delete: Text; call: Text; optional: Text; loadErrorTitle: Text };
-  nav: { home: Text; rooms: Text; history: Text; settings: Text };
+  nav: { home: Text; rooms: Text; income: Text; history: Text; settings: Text };
   home: {
     title: Text; monthTotal: Text; left: Text; older: Fn<[string]>; collected: Text; of: Fn<[string]>; toCollect: Text; percent: Fn<[number]>; prevMonth: Text; nextMonth: Text;
     owes: Text; needsBill: Text; paid: Text; vacant: Text; allCollected: Text; allCollectedText: Text;
     daysLate: Fn<[number]>; dueBy: Fn<[string]>; months: Fn<[number]>; whatsapp: Text; markPaid: Text; makeBill: Text;
     reminder: Fn<[string, string, string]>; confirmTitle: Text; confirmYes: Text; received: Text;
-    paidUp: Text; noPhone: Text;
+    paidUp: Text; noPhone: Text; viewOnly: Text; greeting: Fn<[string]>;
   };
   roomsList: { subtitle: Fn<[number, number]>; perMonth: Fn<[string]> };
-  viewOnly: { badge: Text; title: Text; textOff: Text; textOn: Text; turnOn: Text; turnOff: Text; turnedOn: Text; turnedOff: Text };
   newRoom: { add: Text; title: Text; added: Text };
   install: { title: Fn<[string]>; text: Text; button: Text; iosSteps: Text; installed: Text; installedText: Text; notNow: Text };
   quickBill: {
@@ -33,6 +33,8 @@ export interface Strings {
     connectTitle: Text; connectText: Text; keyOnlyText: Text; urlLabel: Text; urlError: Text; keyLabel: Text; keyError: Text; connect: Text;
     chooseTitle: Text; enterTitle: Text; enterText: Text; pinLabel: Text; pinAgain: Text;
     pinDigits: Fn<[number]>; pinMismatch: Text; wrongPin: Text; savePin: Text; unlock: Text; forgotPin: Text;
+    loginTitle: Text; loginText: Text; username: Text; password: Text; logIn: Text; loggingIn: Text; useKey: Text; useLogin: Text;
+    keyTitle: Text; showPassword: Text; hidePassword: Text; fillBoth: Text;
   };
   payment: Record<PaymentStatus, Text>;
   roomStatus: Record<RoomStatus, Text>;
@@ -63,21 +65,43 @@ export interface Strings {
   roomSettings: { title: Text; roomName: Text; electricRate: Text; dueDay: Text; notes: Text; saved: Text };
   history: { emptyTitle: Text; emptyText: Text; range: Fn<[string, string]>; billsCount: Fn<[number]>; notFound: Text; readOnly: Text };
   settings: {
-    language: Text; security: Text; lockNow: Text; pinOffText: Text; pinOnText: Text; setPin: Text; removePin: Text; pinSet: Text; pinRemoved: Text; connection: Text; connected: Text; disconnect: Text;
-    disconnectTitle: Text; disconnectMessage: Text; openSheet: Text; reload: Text; reloaded: Text;
+    language: Text; security: Text; lockNow: Text; pinOffText: Text; pinOnText: Text; setPin: Text; removePin: Text; pinSet: Text; pinRemoved: Text;
+    connection: Text; connected: Text; reload: Text; reloaded: Text; syncing: Text; backupHint: Text;
   };
+  account: {
+    title: Text; roles: Record<Role, Text>; roleText: Record<Role, Text>; ownerKey: Text; ownerKeyHint: Text;
+    logout: Text; logoutTitle: Text; logoutMessage: Text; logoutEverywhere: Text; logoutEverywhereTitle: Text; logoutEverywhereMessage: Text;
+    changePassword: Text; currentPassword: Text; newPassword: Text; newPasswordAgain: Text; passwordChanged: Text; passwordMismatch: Text; passwordShort: Fn<[number]>;
+  };
+  people: {
+    title: Text; text: Text; add: Text; edit: Text; name: Text; username: Text; usernameHint: Text; role: Text; password: Text;
+    newPassword: Text; newPasswordHint: Text; active: Text; activeOn: Text; activeOff: Text; saved: Text; added: Text;
+    shareLink: Text; linkCopied: Text; shareText: Fn<[string, string, string]>; lastLogin: Fn<[string]>; never: Text; off: Text; you: Text;
+    logoutDevices: Text; loggedOutDevices: Text; empty: Text; startHere: Text;
+  };
+  appearance: { title: Text; theme: Text; modes: Record<ThemeMode, Text>; accent: Text; accents: Record<Accent, Text> };
+  income: {
+    title: Text; calendar: Text; financial: Text; fy: Fn<[number]>; prevYear: Text; nextYear: Text; collected: Text; rent: Text; electricity: Text;
+    stillDue: Text; average: Text; byMonth: Text; byRoom: Text; empty: Text; note: Text; ofExpected: Fn<[string]>;
+  };
+  receipt: { send: Text; title: Text; total: Text; thanks: Text };
+  deposit: {
+    label: Text; amount: Text; status: Record<"Held" | "Returned", Text>; none: Text; edit: Text; saved: Text; onLeave: Text; returned: Text; kept: Text; stayNote: Text;
+  };
+  audit: { changed: Fn<[string, string]> };
   validation: { required: Text; number: Text; dueDay: Text; month: Text };
 }
 
 export type ErrorCode =
   | "unknown" | "unknown_action" | "no_key" | "wrong_key" | "not_found" | "headers_changed" | "room_occupied" | "no_tenants"
   | "duplicate_month" | "invalid_month" | "invalid_number" | "invalid_status" | "invalid_due_day" | "required"
+  | "signed_out" | "bad_login" | "locked_out" | "not_allowed" | "invalid_username" | "username_taken" | "weak_password" | "invalid_role" | "cant_change_self"
   | "network" | "timeout" | "http";
 
 export const en: Strings = {
   monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   common: { save: "Save", cancel: "Cancel", saving: "Saving…", retry: "Try again", edit: "Edit", delete: "Delete", call: "Call", optional: "optional", loadErrorTitle: "Couldn't load your data" },
-  nav: { home: "Home", rooms: "Rooms", history: "History", settings: "Settings" },
+  nav: { home: "Home", rooms: "Rooms", income: "Income", history: "History", settings: "Settings" },
   home: {
     title: "Collection", monthTotal: "This month's total", left: "Still due", older: (a) => `Also ${a} due from earlier months`, collected: "Collected", of: (a) => `of ${a}`, toCollect: "Still to collect", percent: (p) => `${p}% collected`,
     prevMonth: "Previous month", nextMonth: "Next month",
@@ -88,14 +112,9 @@ export const en: Strings = {
     reminder: (name, amount, month) => `Hello ${name}, your rent of ${amount} for ${month} is pending. Please pay when you can. Thank you.`,
     confirmTitle: "Mark as received?", confirmYes: "Yes, received",
     received: "Marked as received", paidUp: "Paid", noPhone: "No phone number saved",
+    viewOnly: "View only: you can see everything but not change it", greeting: (name) => `Hello, ${name}`,
   },
   roomsList: { subtitle: (o, t) => `${o} of ${t} occupied`, perMonth: (a) => `${a} / month` },
-  viewOnly: {
-    badge: "View only", title: "View only",
-    textOff: "Turn on to make this phone view-only: it shows everything, but nothing can be changed.",
-    textOn: "This phone is view-only. Turn it off to make changes.",
-    turnOn: "Turn on view only", turnOff: "Turn off view only", turnedOn: "This phone is now view-only", turnedOff: "Changes are allowed on this phone",
-  },
   newRoom: { add: "Add room", title: "New room", added: "Room added" },
   install: {
     title: (name) => `Install ${name}`, text: "Opens from your home screen like an app, full screen.", button: "Install",
@@ -126,6 +145,15 @@ export const en: Strings = {
     network: "Couldn't reach the Sheet. Check the internet and try again.",
     timeout: "The Sheet took too long to answer. Try again.",
     http: "The Sheet didn't answer. Try again.",
+    signed_out: "You were logged out. Log in again.",
+    bad_login: "Wrong username or password.",
+    locked_out: "Too many wrong tries. Wait 15 minutes and try again.",
+    not_allowed: "You don't have permission to do this.",
+    invalid_username: "Username: 3 to 24 small letters or numbers (dot, dash and underscore are fine).",
+    username_taken: "That username is already used.",
+    weak_password: "Password must have at least 6 characters.",
+    invalid_role: "Choose Owner, Editor or Viewer.",
+    cant_change_self: "You can't remove your own Owner role or switch yourself off.",
   },
   gate: {
     connectTitle: "Connect your Google Sheet", connectText: "Both values come from the Apps Script setup (see the README). They stay on this device only.",
@@ -134,7 +162,10 @@ export const en: Strings = {
     chooseTitle: "Choose a PIN",
     enterTitle: "Enter your PIN", enterText: "Tenant details are locked.", pinLabel: "PIN", pinAgain: "PIN again",
     pinDigits: (n) => `Enter ${n} digits`, pinMismatch: "The two PINs don't match", wrongPin: "Wrong PIN", savePin: "Save PIN", unlock: "Unlock",
-    forgotPin: "Forgot PIN? Reconnect with the access key",
+    forgotPin: "Forgot PIN? Log in again",
+    loginTitle: "Welcome back", loginText: "Log in with the username and password the owner gave you.", username: "Username", password: "Password",
+    logIn: "Log in", loggingIn: "Logging in…", useKey: "Owner? Use the access key", useLogin: "Log in with a username instead",
+    keyTitle: "Owner access key", showPassword: "Show password", hidePassword: "Hide password", fillBoth: "Enter your username and password",
   },
   payment: { Paid: "Paid", Due: "Due", "N/A": "N/A" },
   roomStatus: { Occupied: "Occupied", Vacant: "Vacant" },
@@ -185,17 +216,53 @@ export const en: Strings = {
   },
   settings: {
     language: "Language", security: "PIN lock", lockNow: "Lock now", pinOffText: "Off. The app opens without a PIN on this device.",
-    pinOnText: "On. The PIN is asked when the app opens.", setPin: "Set a PIN", removePin: "Turn off PIN", pinSet: "PIN turned on", pinRemoved: "PIN turned off", connection: "Google Sheet", connected: "Connected", disconnect: "Disconnect this device",
-    disconnectTitle: "Disconnect this device?", disconnectMessage: "Your data stays in the Sheet. You'll need the web app URL and access key to connect again.",
-    openSheet: "Open the Sheet", reload: "Reload data", reloaded: "Data reloaded",
+    pinOnText: "On. The PIN is asked when the app opens.", setPin: "Set a PIN", removePin: "Turn off PIN", pinSet: "PIN turned on", pinRemoved: "PIN turned off",
+    connection: "Google Sheet", connected: "Connected", reload: "Reload data", reloaded: "Data reloaded", syncing: "Syncing…",
+    backupHint: "Weekly backups: in Apps Script, run setUpWeeklyBackup once.",
   },
+  account: {
+    title: "Account", roles: { Owner: "Owner", Editor: "Editor", Viewer: "Viewer" },
+    roleText: { Owner: "Can change everything and manage people", Editor: "Can add bills, tenants and rooms", Viewer: "Can see everything but not change it" },
+    ownerKey: "Logged in with the owner access key", ownerKeyHint: "Add yourself under People and log in with a password, so your changes show your name.",
+    logout: "Log out", logoutTitle: "Log out of this device?", logoutMessage: "Your data stays in the Sheet. Log in again with your username and password.",
+    logoutEverywhere: "Log out on all my devices", logoutEverywhereTitle: "Log out everywhere?", logoutEverywhereMessage: "Every phone and computer logged in as you will need the password again, this one too.",
+    changePassword: "Change password", currentPassword: "Current password", newPassword: "New password", newPasswordAgain: "New password again",
+    passwordChanged: "Password changed. Your other devices were logged out.", passwordMismatch: "The two passwords don't match", passwordShort: (n) => `At least ${n} characters`,
+  },
+  people: {
+    title: "People", text: "Who can open the app, and what they can do.", add: "Add person", edit: "Edit person", name: "Name",
+    username: "Username", usernameHint: "Small letters and numbers, like priya", role: "Role", password: "Password",
+    newPassword: "New password", newPasswordHint: "Leave empty to keep their current password", active: "Can log in",
+    activeOn: "Yes", activeOff: "Switched off", saved: "Saved", added: "Person added",
+    shareLink: "Share login link", linkCopied: "Login link copied",
+    shareText: (name, link, username) => `Hi ${name}, open RentBook here: ${link}\nUsername: ${username}\nI'll tell you the password separately.`,
+    lastLogin: (d) => `Last login ${d}`, never: "Not logged in yet", off: "Switched off", you: "You",
+    logoutDevices: "Log out their devices", loggedOutDevices: "Logged out of all their devices",
+    empty: "Nobody added yet.", startHere: "Add yourself first as Owner, then log in with your own password.",
+  },
+  appearance: {
+    title: "Appearance", theme: "Theme", modes: { system: "Auto", light: "Light", dark: "Dark" }, accent: "Accent colour",
+    accents: { indigo: "Indigo", ocean: "Ocean", emerald: "Emerald", plum: "Plum", graphite: "Graphite" },
+  },
+  income: {
+    title: "Income", calendar: "Jan–Dec", financial: "Apr–Mar", fy: (y) => `FY ${y}–${String(y + 1).slice(2)}`, prevYear: "Previous year", nextYear: "Next year",
+    collected: "Collected", rent: "Rent", electricity: "Electricity", stillDue: "Still due", average: "Avg / month",
+    byMonth: "Month by month", byRoom: "By room", empty: "No bills in this period yet.",
+    note: "Counted by bill month, including tenants who have left.", ofExpected: (a) => `of ${a} billed`,
+  },
+  receipt: { send: "Send receipt", title: "Payment received", total: "Total received", thanks: "Thank you!" },
+  deposit: {
+    label: "Deposit", amount: "Security deposit", status: { Held: "Held", Returned: "Returned" }, none: "None", edit: "Stay details", saved: "Saved",
+    onLeave: "Deposit", returned: "Returned", kept: "Not returned yet", stayNote: "Note",
+  },
+  audit: { changed: (name, when) => `Last changed by ${name} · ${when}` },
   validation: { required: "Required", number: "Enter a number", dueDay: "1 to 31", month: "Choose a month" },
 };
 
 export const hi: Strings = {
   monthNames: ["जन", "फ़र", "मार्च", "अप्रै", "मई", "जून", "जुला", "अग", "सित", "अक्टू", "नव", "दिस"],
   common: { save: "सेव करें", cancel: "रद्द करें", saving: "सेव हो रहा है…", retry: "फिर से कोशिश करें", edit: "बदलें", delete: "हटाएँ", call: "कॉल करें", optional: "ज़रूरी नहीं", loadErrorTitle: "डेटा लोड नहीं हो सका" },
-  nav: { home: "होम", rooms: "कमरे", history: "पुराने", settings: "सेटिंग्स" },
+  nav: { home: "होम", rooms: "कमरे", income: "आमदनी", history: "पुराने", settings: "सेटिंग्स" },
   home: {
     title: "वसूली", monthTotal: "इस महीने का कुल", left: "बाकी", older: (a) => `पिछले महीनों का ${a} भी बाकी`, collected: "आया", of: (a) => `${a} में से`, toCollect: "वसूलना बाकी", percent: (p) => `${p}% आ गया`,
     prevMonth: "पिछला महीना", nextMonth: "अगला महीना",
@@ -206,14 +273,9 @@ export const hi: Strings = {
     reminder: (name, amount, month) => `नमस्ते ${name}, ${month} का किराया ${amount} बाकी है। कृपया जल्दी जमा कर दें। धन्यवाद।`,
     confirmTitle: "पैसा मिल गया?", confirmYes: "हाँ, मिल गया",
     received: "जमा हो गया", paidUp: "जमा", noPhone: "फ़ोन नंबर सेव नहीं है",
+    viewOnly: "सिर्फ़ देखने के लिए: आप सब देख सकते हैं, बदल नहीं सकते", greeting: (name) => `नमस्ते, ${name}`,
   },
   roomsList: { subtitle: (o, t) => `${t} में से ${o} भरे हैं`, perMonth: (a) => `${a} / महीना` },
-  viewOnly: {
-    badge: "सिर्फ़ देखने के लिए", title: "सिर्फ़ देखने वाला मोड",
-    textOff: "चालू करने पर यह फ़ोन सब कुछ दिखाएगा, पर कुछ बदला नहीं जा सकेगा।",
-    textOn: "यह फ़ोन सिर्फ़ देखने के लिए है। बदलाव करने के लिए इसे बंद करें।",
-    turnOn: "सिर्फ़ देखने वाला मोड चालू करें", turnOff: "सिर्फ़ देखने वाला मोड बंद करें", turnedOn: "अब यह फ़ोन सिर्फ़ देखने के लिए है", turnedOff: "इस फ़ोन पर बदलाव फिर से हो सकते हैं",
-  },
   newRoom: { add: "कमरा जोड़ें", title: "नया कमरा", added: "कमरा जुड़ गया" },
   install: {
     title: (name) => `${name} इंस्टॉल करें`, text: "होम स्क्रीन से ऐप की तरह, पूरी स्क्रीन पर खुलेगा।", button: "इंस्टॉल",
@@ -244,6 +306,15 @@ export const hi: Strings = {
     network: "शीट से जुड़ नहीं सके। इंटरनेट देखें और फिर कोशिश करें।",
     timeout: "शीट ने जवाब देने में बहुत देर लगाई। फिर कोशिश करें।",
     http: "शीट ने जवाब नहीं दिया। फिर कोशिश करें।",
+    signed_out: "आप लॉग आउट हो गए। फिर से लॉग इन करें।",
+    bad_login: "यूज़रनेम या पासवर्ड गलत है।",
+    locked_out: "बहुत बार गलत कोशिश हुई। 15 मिनट बाद फिर कोशिश करें।",
+    not_allowed: "आपको यह करने की अनुमति नहीं है।",
+    invalid_username: "यूज़रनेम: 3 से 24 छोटे अक्षर या अंक (डॉट, डैश और अंडरस्कोर चलेंगे)।",
+    username_taken: "यह यूज़रनेम पहले से लिया हुआ है।",
+    weak_password: "पासवर्ड कम से कम 6 अक्षर का होना चाहिए।",
+    invalid_role: "मालिक, एडिटर या व्यूअर चुनें।",
+    cant_change_self: "आप अपना मालिक का रोल नहीं हटा सकते, न खुद को बंद कर सकते हैं।",
   },
   gate: {
     connectTitle: "अपनी Google शीट जोड़ें", connectText: "दोनों जानकारी Apps Script सेटअप से मिलेगी (README देखें)। ये सिर्फ़ इसी फ़ोन में रहेंगी।",
@@ -252,7 +323,10 @@ export const hi: Strings = {
     chooseTitle: "PIN चुनें",
     enterTitle: "अपना PIN डालें", enterText: "किरायेदारों की जानकारी लॉक है।", pinLabel: "PIN", pinAgain: "PIN दोबारा",
     pinDigits: (n) => `${n} अंक डालें`, pinMismatch: "दोनों PIN एक जैसे नहीं हैं", wrongPin: "गलत PIN", savePin: "PIN सेव करें", unlock: "खोलें",
-    forgotPin: "PIN भूल गए? एक्सेस की से फिर से जोड़ें",
+    forgotPin: "PIN भूल गए? फिर से लॉग इन करें",
+    loginTitle: "फिर से स्वागत है", loginText: "मालिक ने जो यूज़रनेम और पासवर्ड दिया है, उससे लॉग इन करें।", username: "यूज़रनेम", password: "पासवर्ड",
+    logIn: "लॉग इन", loggingIn: "लॉग इन हो रहा है…", useKey: "मालिक हैं? एक्सेस की से खोलें", useLogin: "यूज़रनेम से लॉग इन करें",
+    keyTitle: "मालिक की एक्सेस की", showPassword: "पासवर्ड दिखाएँ", hidePassword: "पासवर्ड छिपाएँ", fillBoth: "यूज़रनेम और पासवर्ड डालें",
   },
   payment: { Paid: "जमा", Due: "बाकी", "N/A": "लागू नहीं" },
   roomStatus: { Occupied: "भरा हुआ", Vacant: "खाली" },
@@ -303,9 +377,45 @@ export const hi: Strings = {
   },
   settings: {
     language: "भाषा", security: "PIN लॉक", lockNow: "अभी लॉक करें", pinOffText: "बंद है। इस फ़ोन पर ऐप बिना PIN के खुलता है।",
-    pinOnText: "चालू है। ऐप खोलते समय PIN पूछा जाएगा।", setPin: "PIN लगाएँ", removePin: "PIN हटाएँ", pinSet: "PIN चालू हो गया", pinRemoved: "PIN हटा दिया", connection: "Google शीट", connected: "जुड़ा हुआ है", disconnect: "इस फ़ोन से हटाएँ",
-    disconnectTitle: "इस फ़ोन से हटाएँ?", disconnectMessage: "आपका डेटा शीट में ही रहेगा। फिर से जोड़ने के लिए वेब ऐप URL और एक्सेस की चाहिए होगी।",
-    openSheet: "शीट खोलें", reload: "डेटा रीलोड करें", reloaded: "डेटा रीलोड हो गया",
+    pinOnText: "चालू है। ऐप खोलते समय PIN पूछा जाएगा।", setPin: "PIN लगाएँ", removePin: "PIN हटाएँ", pinSet: "PIN चालू हो गया", pinRemoved: "PIN हटा दिया",
+    connection: "Google शीट", connected: "जुड़ा हुआ है", reload: "डेटा रीलोड करें", reloaded: "डेटा रीलोड हो गया", syncing: "सिंक हो रहा है…",
+    backupHint: "हर हफ़्ते बैकअप: Apps Script में एक बार setUpWeeklyBackup चलाएँ।",
   },
+  account: {
+    title: "खाता", roles: { Owner: "मालिक", Editor: "एडिटर", Viewer: "व्यूअर" },
+    roleText: { Owner: "सब कुछ बदल सकते हैं और लोगों को जोड़ सकते हैं", Editor: "बिल, किरायेदार और कमरे जोड़ सकते हैं", Viewer: "सब देख सकते हैं, बदल नहीं सकते" },
+    ownerKey: "मालिक की एक्सेस की से लॉग इन", ownerKeyHint: "'लोग' में खुद को जोड़ें और पासवर्ड से लॉग इन करें, ताकि आपके बदलाव आपके नाम से दिखें।",
+    logout: "लॉग आउट", logoutTitle: "इस फ़ोन से लॉग आउट करें?", logoutMessage: "आपका डेटा शीट में ही रहेगा। अपने यूज़रनेम और पासवर्ड से फिर लॉग इन करें।",
+    logoutEverywhere: "मेरे सभी फ़ोन से लॉग आउट", logoutEverywhereTitle: "हर जगह से लॉग आउट करें?", logoutEverywhereMessage: "आपके नाम से लॉग इन हर फ़ोन और कंप्यूटर को फिर से पासवर्ड चाहिए होगा, इसे भी।",
+    changePassword: "पासवर्ड बदलें", currentPassword: "अभी का पासवर्ड", newPassword: "नया पासवर्ड", newPasswordAgain: "नया पासवर्ड दोबारा",
+    passwordChanged: "पासवर्ड बदल गया। आपके बाकी फ़ोन लॉग आउट हो गए।", passwordMismatch: "दोनों पासवर्ड एक जैसे नहीं हैं", passwordShort: (n) => `कम से कम ${n} अक्षर`,
+  },
+  people: {
+    title: "लोग", text: "कौन ऐप खोल सकता है, और क्या कर सकता है।", add: "व्यक्ति जोड़ें", edit: "व्यक्ति बदलें", name: "नाम",
+    username: "यूज़रनेम", usernameHint: "छोटे अक्षर और अंक, जैसे priya", role: "रोल", password: "पासवर्ड",
+    newPassword: "नया पासवर्ड", newPasswordHint: "पुराना पासवर्ड रखने के लिए खाली छोड़ें", active: "लॉग इन कर सकते हैं",
+    activeOn: "हाँ", activeOff: "बंद", saved: "सेव हो गया", added: "व्यक्ति जुड़ गया",
+    shareLink: "लॉग इन लिंक भेजें", linkCopied: "लॉग इन लिंक कॉपी हो गया",
+    shareText: (name, link, username) => `नमस्ते ${name}, RentBook यहाँ खोलें: ${link}\nयूज़रनेम: ${username}\nपासवर्ड मैं अलग से बताऊँगा।`,
+    lastLogin: (d) => `आखिरी लॉग इन ${d}`, never: "अभी तक लॉग इन नहीं किया", off: "बंद", you: "आप",
+    logoutDevices: "इनके सभी फ़ोन से लॉग आउट", loggedOutDevices: "सभी फ़ोन से लॉग आउट कर दिया",
+    empty: "अभी कोई नहीं जोड़ा।", startHere: "पहले खुद को मालिक के रूप में जोड़ें, फिर अपने पासवर्ड से लॉग इन करें।",
+  },
+  appearance: {
+    title: "रूप-रंग", theme: "थीम", modes: { system: "ऑटो", light: "लाइट", dark: "डार्क" }, accent: "रंग",
+    accents: { indigo: "इंडिगो", ocean: "नीला", emerald: "हरा", plum: "बैंगनी", graphite: "ग्रेफ़ाइट" },
+  },
+  income: {
+    title: "आमदनी", calendar: "जन–दिस", financial: "अप्रै–मार्च", fy: (y) => `वित्त वर्ष ${y}–${String(y + 1).slice(2)}`, prevYear: "पिछला साल", nextYear: "अगला साल",
+    collected: "आया", rent: "किराया", electricity: "बिजली", stillDue: "बाकी", average: "औसत / महीना",
+    byMonth: "महीने के हिसाब से", byRoom: "कमरे के हिसाब से", empty: "इस समय के कोई बिल नहीं हैं।",
+    note: "बिल के महीने के हिसाब से, गए हुए किरायेदारों समेत।", ofExpected: (a) => `${a} के बिल में से`,
+  },
+  receipt: { send: "रसीद भेजें", title: "पैसा मिल गया", total: "कुल मिला", thanks: "धन्यवाद!" },
+  deposit: {
+    label: "जमानत", amount: "जमानत राशि", status: { Held: "रखी है", Returned: "लौटा दी" }, none: "नहीं", edit: "किराये की जानकारी", saved: "सेव हो गया",
+    onLeave: "जमानत", returned: "लौटा दी", kept: "अभी नहीं लौटाई", stayNote: "नोट",
+  },
+  audit: { changed: (name, when) => `आखिरी बदलाव ${name} · ${when}` },
   validation: { required: "ज़रूरी है", number: "संख्या डालें", dueDay: "1 से 31", month: "महीना चुनें" },
 };

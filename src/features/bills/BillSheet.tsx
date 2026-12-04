@@ -9,13 +9,16 @@ import { isMonthKey } from "../../data/months";
 import type { Bill, PaymentStatus, Room } from "../../data/types";
 import { useI18n } from "../../i18n/language";
 import { formatMoney, numberToInput, parseNumberInput } from "../../lib/format";
-import { Button } from "../../ui/Button";
+import { Button, IconButton } from "../../ui/Button";
 import { useConfirm } from "../../ui/Confirm";
 import { TextAreaField, TextField } from "../../ui/Field";
 import { MonthField } from "../../ui/MonthField";
 import { Segmented } from "../../ui/Segmented";
 import { Sheet } from "../../ui/Sheet";
+import { AuditLine } from "../common/AuditLine";
+import { receiptHref, receiptLines } from "../common/receipt";
 import { useSave } from "../common/useSave";
+import { WhatsAppIcon } from "../common/WhatsAppIcon";
 import styles from "./bills.module.css";
 
 interface BillSheetProps {
@@ -24,6 +27,8 @@ interface BillSheetProps {
   stayBills: Bill[];
   /** The bill being edited; a new month when absent. */
   bill?: Bill;
+  /** The tenant's phone, for sending a receipt of a paid bill. */
+  phone?: string;
   onClose: () => void;
 }
 
@@ -48,7 +53,8 @@ const validNumber = (n: number | null) => n === null || (Number.isFinite(n) && n
 
 export function BillSheet(props: BillSheetProps) {
   const { bill, stayId, onClose } = props;
-  const { t, month } = useI18n();
+  const i18n = useI18n();
+  const { t, month } = i18n;
   const ask = useConfirm();
   const { save, busy } = useSave();
   const [form, setForm] = useState(() => initialForm(props));
@@ -98,11 +104,16 @@ export function BillSheet(props: BillSheetProps) {
   };
 
   const statusOptions = STATUSES.map((s) => ({ value: s, label: t.payment[s] }));
+  // A receipt for what this bill has already been paid (as saved, not as being edited).
+  const receipt = bill ? receiptHref(props.phone, props.room.Room, receiptLines([bill], "Paid", i18n), i18n) : null;
   return (
     <Sheet open onClose={onClose} size="full" title={isMonthKey(form.Month) ? t.quickBill.forMonth(month(form.Month)) : t.bill.newTitle} subtitle={props.room.Room}
       footer={
         <>
-          {bill && <Button variant="danger" icon={<FiTrash2 />} onClick={remove} disabled={busy} aria-label={t.common.delete}>{t.common.delete}</Button>}
+          {bill && <IconButton label={t.common.delete} icon={<FiTrash2 />} className={styles.deleteButton} onClick={remove} disabled={busy} />}
+          {receipt && (
+            <a className={styles.receiptButton} href={receipt} target="_blank" rel="noreferrer" aria-label={t.receipt.send} title={t.receipt.send}><WhatsAppIcon /></a>
+          )}
           <Button className={styles.saveButton} variant="primary" type="submit" form="bill-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>
         </>
       }>
@@ -162,6 +173,7 @@ export function BillSheet(props: BillSheetProps) {
             <TextAreaField label={t.bill.note} optional value={form.Note} onChange={set("Note")} />
           </div>
         )}
+        <AuditLine record={bill} />
       </form>
     </Sheet>
   );

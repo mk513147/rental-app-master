@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FiCheck, FiFileText, FiMoreHorizontal, FiPlus, FiUserPlus } from "react-icons/fi";
+import { FiCheck, FiChevronRight, FiFileText, FiMoreHorizontal, FiPlus, FiShield, FiUserPlus } from "react-icons/fi";
 import { currentMonth } from "../../data/months";
 import { roomView, tenantNames } from "../../data/selectors";
 import { useCanEdit, useStore } from "../../data/store";
@@ -17,7 +17,7 @@ import { useMarkReceived } from "../common/useMarkReceived";
 import { TenantList } from "../tenants/TenantList";
 import { TenantSheet } from "../tenants/TenantSheet";
 import styles from "./room.module.css";
-import { MoveToHistorySheet, RoomSettingsSheet, StartStaySheet } from "./RoomSheets";
+import { MoveToHistorySheet, RoomSettingsSheet, StartStaySheet, StaySheet } from "./RoomSheets";
 
 type Open =
   | { kind: "bill"; bill?: Bill }
@@ -25,6 +25,7 @@ type Open =
   | { kind: "start" }
   | { kind: "move" }
   | { kind: "settings" }
+  | { kind: "stay" }
   | null;
 
 export function RoomPage({ roomId }: { roomId: string }) {
@@ -43,9 +44,11 @@ export function RoomPage({ roomId }: { roomId: string }) {
   const { room, active } = view;
   const lastRent = active?.bills[active.bills.length - 1]?.Rent;
   const dueBills = active?.bills.filter((b) => b["Rent status"] === "Due" || b["Electric status"] === "Due") ?? [];
+  const phone = active?.tenants.find((p) => p.Phone)?.Phone;
+  const deposit = active?.stay.Deposit;
 
   return (
-    <div className="enter stack">
+    <div className="stagger stack">
       <section className={styles.headCard}>
         <div className={styles.head}>
           <div className={styles.headText}>
@@ -59,6 +62,16 @@ export function RoomPage({ roomId }: { roomId: string }) {
           <Stat label={t.room.statRate} value={room["Electric rate"] != null ? formatMoney(room["Electric rate"]) : "–"} />
           <Stat label={t.room.statDue} value={(active?.stay["Due day"] ?? room["Due day"]) ? t.room.dueValue((active?.stay["Due day"] ?? room["Due day"])!) : "–"} />
         </div>
+        {active && (
+          <button type="button" className={styles.depositRow} onClick={canEdit ? () => setOpen({ kind: "stay" }) : undefined} disabled={!canEdit}>
+            <span className={styles.depositLabel}><FiShield aria-hidden /> {t.deposit.label}</span>
+            <span className={styles.depositValue + " num"}>
+              {deposit ? formatMoney(deposit) : t.deposit.none}
+              {deposit && active.stay["Deposit status"] ? <span className={styles.depositStatus}>{t.deposit.status[active.stay["Deposit status"]]}</span> : null}
+            </span>
+            {canEdit && <FiChevronRight className={styles.depositChevron} aria-hidden />}
+          </button>
+        )}
       </section>
 
       {!active ? (
@@ -74,7 +87,7 @@ export function RoomPage({ roomId }: { roomId: string }) {
               </div>
               {canEdit && (
                 <Button variant="primary" icon={<FiCheck />} disabled={busyId === active.stay.StayId}
-                  onClick={() => markReceived(active.stay.StayId, dueBills, room.Room)}>
+                  onClick={() => markReceived(active.stay.StayId, dueBills, room.Room, room.Room, phone)}>
                   {busyId === active.stay.StayId ? t.common.saving : t.home.markPaid}
                 </Button>
               )}
@@ -97,7 +110,7 @@ export function RoomPage({ roomId }: { roomId: string }) {
               {/* A bill still being saved has no real id yet, so it opens once the Sheet has it. */}
               <BillList bills={active.bills} busyId={busyId}
                 onOpen={canEdit ? (bill) => !bill.BillId.startsWith("pending-") && setOpen({ kind: "bill", bill }) : undefined}
-                onMarkPaid={canEdit ? (bill) => markReceived(bill.BillId, [bill], `${room.Room}, ${month(bill.Month)}`) : undefined} />
+                onMarkPaid={canEdit ? (bill) => markReceived(bill.BillId, [bill], `${room.Room}, ${month(bill.Month)}`, room.Room, phone) : undefined} />
             </Group>
           ) : (
             <EmptyState icon={<FiFileText />} title={t.room.noBillsTitle} message={t.room.noBillsText} />
@@ -105,10 +118,11 @@ export function RoomPage({ roomId }: { roomId: string }) {
         </>
       )}
 
-      {open?.kind === "bill" && active && <BillSheet stayId={active.stay.StayId} room={room} stayBills={active.bills} bill={open.bill} onClose={close} />}
+      {open?.kind === "bill" && active && <BillSheet stayId={active.stay.StayId} room={room} stayBills={active.bills} bill={open.bill} phone={phone} onClose={close} />}
       {open?.kind === "tenant" && active && <TenantSheet tenant={open.tenant} stayId={active.stay.StayId} roomName={room.Room} readOnly={!canEdit} onClose={close} />}
       {open?.kind === "start" && <StartStaySheet room={room} onClose={close} />}
       {open?.kind === "move" && active && <MoveToHistorySheet room={room} active={active} onClose={close} />}
+      {open?.kind === "stay" && active && <StaySheet room={room} stay={active.stay} onClose={close} />}
       {open?.kind === "settings" && (
         <RoomSettingsSheet room={room} onClose={close} onMoveToHistory={active ? () => setOpen({ kind: "move" }) : undefined} />
       )}

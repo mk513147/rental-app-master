@@ -1,7 +1,7 @@
 /* Offline shell for RentBook. Pages: network first, falling back to the cached app.
  * Built files (hashed names, icons): cache first. Calls to the Google Sheet are never
  * cached: tenant data is only ever read live. */
-const CACHE = "kiraya-shell-v1";
+const CACHE = "kiraya-shell-v2";
 const SCOPE = new URL(self.registration.scope);
 
 self.addEventListener("install", (event) => {

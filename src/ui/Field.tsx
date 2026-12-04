@@ -35,14 +35,16 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & 
   error?: string;
   /** Shown inside the field, e.g. "₹". */
   prefix?: string;
+  /** A small control at the right end of the field, e.g. show/hide password. */
+  end?: ReactNode;
 };
 
-export function TextField({ label, value, onChange, optional, hint, error, prefix, className, ...rest }: TextFieldProps) {
+export function TextField({ label, value, onChange, optional, hint, error, prefix, end, className, ...rest }: TextFieldProps) {
   const id = useId();
   const input = (
     <input
       id={id}
-      className={cx(styles.input, error && styles.invalid, className)}
+      className={cx(styles.input, error && styles.invalid, end ? styles.withEnd : undefined, className)}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-invalid={error ? true : undefined}
@@ -51,7 +53,13 @@ export function TextField({ label, value, onChange, optional, hint, error, prefi
   );
   return (
     <Field label={label} htmlFor={id} optional={optional} hint={hint} error={error}>
-      {prefix ? <div className={styles.prefixWrap}><span className={styles.prefix}>{prefix}</span>{input}</div> : input}
+      {prefix || end ? (
+        <div className={styles.prefixWrap}>
+          {prefix && <span className={styles.prefix}>{prefix}</span>}
+          {input}
+          {end && <span className={styles.end}>{end}</span>}
+        </div>
+      ) : input}
     </Field>
   );
 }

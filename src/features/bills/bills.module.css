@@ -214,3 +214,30 @@ button.row:active {
 .saveButton {
   flex: 1;
 }
+
+.deleteButton {
+  color: var(--due);
+}
+
+.deleteButton:hover:not(:disabled) {
+  background: var(--due-bg);
+  border-color: var(--due-border);
+}
+
+.receiptButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--whatsapp);
+  font-size: 21px;
+  transition: background 0.15s ease, transform 0.15s var(--ease);
+}
+
+.receiptButton:active {
+  transform: scale(0.94);
+}

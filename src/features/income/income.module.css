@@ -1,0 +1,334 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Summary card */
+.hero {
+  position: relative;
+  padding: 14px 18px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  box-shadow: var(--shadow-hero);
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -80px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.16), transparent);
+  pointer-events: none;
+}
+
+.yearRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -8px 10px;
+}
+
+.year {
+  font-size: 15px;
+  font-weight: 700;
+  animation: pop 0.3s var(--ease) both;
+}
+
+.yearArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: var(--hero-glass);
+  color: inherit;
+  font-size: 19px;
+  transition: transform 0.15s var(--ease), opacity 0.2s ease;
+}
+
+.yearArrow:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.yearArrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.heroLabel {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hero-ink-2);
+}
+
+.heroTotal {
+  margin: 2px 0 0;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.heroSub {
+  margin: 4px 0 16px;
+  font-size: 13px;
+  color: var(--hero-ink-2);
+}
+
+.heroStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.heroStat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--hero-glass);
+  border: 1px solid var(--hero-line);
+}
+
+.heroStatLabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--hero-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.heroStatValue {
+  font-size: 15px;
+  font-weight: 750;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Month chart */
+.chart {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  height: 172px;
+}
+
+.bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.barTrack {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background 0.2s ease;
+}
+
+.barActive .barTrack {
+  background: var(--primary-soft);
+}
+
+.barStack {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: min(70%, 22px);
+  height: 100%;
+  transform-origin: bottom;
+  animation: grow 0.7s var(--spring) both;
+}
+
+.barStack > span:first-child {
+  border-radius: 6px 6px 0 0;
+}
+
+.segRent {
+  background: var(--primary);
+}
+
+.segElectric {
+  background: var(--electric);
+}
+
+.segDue {
+  background: repeating-linear-gradient(135deg, var(--due-bg) 0 4px, color-mix(in oklab, var(--due) 30%, transparent) 4px 6px);
+}
+
+.barFuture .barStack {
+  opacity: 0.35;
+}
+
+.barLabel {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.barActive .barLabel {
+  color: var(--primary);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.keyRent { background: var(--primary); }
+.keyElectric { background: var(--electric); }
+.keyDue { background: var(--due-border); }
+
+.detail {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-sunken);
+  animation: pop 0.25s var(--ease) both;
+}
+
+.detailTitle {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.detailRows {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.detailRow {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.detailRow > span:last-child {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.detailRow > span.dueText {
+  color: var(--due);
+}
+
+/* By room */
+.rooms {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roomRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+.roomRow + .roomRow {
+  border-top: 1px solid var(--line-soft);
+}
+
+.roomTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.roomName {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.roomAmount {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.roomTrack {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+
+.roomFill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--primary) 70%, var(--surface)), var(--primary));
+  transform-origin: left;
+  transition: transform 0.8s var(--spring);
+  animation: growX 0.8s var(--spring) both;
+}
+
+.roomDue {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--pending);
+}
+
+.note {
+  margin: 0 4px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+@keyframes grow {
+  from { transform: scaleY(0); }
+}
+
+@keyframes growX {
+  from { transform: scaleX(0); }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(4px); }
+}

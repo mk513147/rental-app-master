@@ -1,53 +1,67 @@
-/* Light only: the app always opens in light mode, whatever the phone's setting. */
+/* Design tokens. Light and dark themes, five accent colours (see src/app/theme.ts).
+ * Every colour in the app comes from here; components never hard-code one. */
 :root {
   color-scheme: light;
 
-  --bg: #f4f6f8;
-  --surface: #ffffff;
-  --surface-hover: #f9fafb;
-  --surface-sunken: #eef1f4;
-  --line: #e6e9ee;
-  --line-soft: #f0f2f5;
-  --line-strong: #d4d9e0;
-  --line-dashed: #d8dde4;
-  --ink: #0f172a;
-  --ink-2: #475569;
-  --ink-3: #8a94a6;
+  --accent: #4f46e5;
 
-  --primary: #1985d3;
-  --primary-hover: #1474ba;
-  --primary-soft: #eaf4fc;
-  --primary-tint: #e3f0fa;
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-hover: #f8f9fc;
+  --surface-sunken: #f0f2f7;
+  --line: #e6e8f0;
+  --line-soft: #eff1f6;
+  --line-strong: #d4d8e2;
+  --line-dashed: #d8dce6;
+  --ink: #0d1324;
+  --ink-2: #4b5468;
+  --ink-3: #868ea3;
+
+  --primary: var(--accent);
+  --primary-hover: color-mix(in oklab, var(--accent) 86%, #000);
+  --primary-soft: color-mix(in oklab, var(--accent) 8%, var(--surface));
+  --primary-tint: color-mix(in oklab, var(--accent) 14%, var(--surface));
+  --primary-ring: color-mix(in oklab, var(--accent) 22%, transparent);
   --on-primary: #ffffff;
 
   /* Money states: paid = green, pending = calm amber, late = red (used sparingly). */
-  --paid: #15803d;
-  --paid-bg: #ecfdf3;
+  --paid: #12804a;
+  --paid-bg: #e8f7ee;
   --pending: #b45309;
-  --pending-bg: #fff7ed;
-  --due: #c0262d;
-  --due-bg: #fef2f2;
-  --due-strong: #991b1b;
-  --due-border: #fecaca;
-  --neutral: #475569;
-  --neutral-bg: #f1f5f9;
+  --pending-bg: #fff4e5;
+  --due: #c4302b;
+  --due-bg: #fdeeee;
+  --due-strong: #9b1c1c;
+  --due-border: #f6c9c7;
+  --neutral: #4b5468;
+  --neutral-bg: #eff1f6;
   --warn: #b45309;
-  --warn-bg: #fff7ed;
+  --warn-bg: #fff4e5;
   --whatsapp: #128c4b;
+  --electric: #d97706;
 
-  --overlay: rgba(15, 23, 42, 0.38);
-  --toast-bg: #0f172a;
+  --hero-bg: linear-gradient(145deg, color-mix(in oklab, var(--accent) 94%, #fff) 0%, color-mix(in oklab, var(--accent) 68%, #090523) 100%);
+  --hero-ink: #ffffff;
+  --hero-ink-2: rgba(255, 255, 255, 0.74);
+  --hero-glass: rgba(255, 255, 255, 0.13);
+  --hero-line: rgba(255, 255, 255, 0.16);
+
+  --overlay: rgba(9, 12, 22, 0.42);
+  --toast-bg: #111726;
   --toast-ink: #ffffff;
-  --toast-warn: #9fd3f7;
-  --skeleton: #e9edf1;
+  --toast-warn: #a5b4fc;
+  --skeleton: #eceef4;
+  --skeleton-shine: rgba(255, 255, 255, 0.7);
 
-  --radius-lg: 20px;
-  --radius: 16px;
+  --radius-lg: 22px;
+  --radius: 18px;
   --radius-sm: 12px;
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --shadow-float: 0 8px 24px rgba(15, 23, 42, 0.14);
-  --shadow-sheet: 0 -8px 30px rgba(15, 23, 42, 0.1);
-  --font: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", Helvetica, Arial, sans-serif;
+  --shadow-card: 0 1px 2px rgba(13, 19, 36, 0.04), 0 2px 8px -2px rgba(13, 19, 36, 0.05);
+  --shadow-raised: 0 1px 2px rgba(13, 19, 36, 0.05), 0 8px 24px -8px rgba(13, 19, 36, 0.12);
+  --shadow-float: 0 12px 32px -8px rgba(13, 19, 36, 0.28);
+  --shadow-sheet: 0 -10px 40px rgba(13, 19, 36, 0.12);
+  --shadow-hero: 0 14px 34px -14px color-mix(in oklab, var(--accent) 70%, transparent);
+  --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", Helvetica, Arial, sans-serif;
 
   --tabbar-height: 64px;
   --content-max: 720px;
@@ -55,7 +69,72 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --touch: 44px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
 }
+
+:root[data-accent="ocean"] { --accent: #0b72c9; }
+:root[data-accent="emerald"] { --accent: #0f8a6a; }
+:root[data-accent="plum"] { --accent: #9b3fc4; }
+:root[data-accent="graphite"] { --accent: #334155; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --accent: #8b93ff;
+
+  --bg: #0b0e14;
+  --surface: #131824;
+  --surface-hover: #182031;
+  --surface-sunken: #1a2130;
+  --line: #242c3c;
+  --line-soft: #1d2433;
+  --line-strong: #334055;
+  --line-dashed: #2e384b;
+  --ink: #e9edf5;
+  --ink-2: #a5aec2;
+  --ink-3: #6e798f;
+
+  --primary-hover: color-mix(in oklab, var(--accent) 86%, #fff);
+  --primary-soft: color-mix(in oklab, var(--accent) 12%, var(--surface));
+  --primary-tint: color-mix(in oklab, var(--accent) 18%, var(--surface));
+  --on-primary: #0b0e14;
+
+  --paid: #4ade80;
+  --paid-bg: rgba(74, 222, 128, 0.11);
+  --pending: #fbbf24;
+  --pending-bg: rgba(251, 191, 36, 0.11);
+  --due: #f87171;
+  --due-bg: rgba(248, 113, 113, 0.12);
+  --due-strong: #fca5a5;
+  --due-border: rgba(248, 113, 113, 0.32);
+  --neutral: #a5aec2;
+  --neutral-bg: rgba(148, 163, 184, 0.13);
+  --warn: #fbbf24;
+  --warn-bg: rgba(251, 191, 36, 0.11);
+  --whatsapp: #25d366;
+  --electric: #fbbf24;
+
+  --hero-bg: linear-gradient(145deg, color-mix(in oklab, var(--accent) 32%, #131824) 0%, color-mix(in oklab, var(--accent) 10%, #0b0e14) 100%);
+  --hero-glass: rgba(255, 255, 255, 0.07);
+  --hero-line: rgba(255, 255, 255, 0.1);
+
+  --overlay: rgba(0, 0, 0, 0.62);
+  --toast-bg: #e9edf5;
+  --toast-ink: #0b0e14;
+  --toast-warn: #4f46e5;
+  --skeleton: #1a2130;
+  --skeleton-shine: rgba(255, 255, 255, 0.05);
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-raised: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+  --shadow-float: 0 12px 32px -8px rgba(0, 0, 0, 0.7);
+  --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.5);
+  --shadow-hero: 0 14px 34px -16px rgba(0, 0, 0, 0.8);
+}
+
+:root[data-theme="dark"][data-accent="ocean"] { --accent: #5cb2ff; }
+:root[data-theme="dark"][data-accent="emerald"] { --accent: #3fd3a4; }
+:root[data-theme="dark"][data-accent="plum"] { --accent: #d394f2; }
+:root[data-theme="dark"][data-accent="graphite"] { --accent: #cbd5e1; }
 
 *,
 *::before,
@@ -78,7 +157,9 @@ body {
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
   overscroll-behavior-y: none;
 }
 
@@ -103,6 +184,10 @@ a {
   text-decoration: none;
 }
 
+::selection {
+  background: var(--primary-tint);
+}
+
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
@@ -119,15 +204,53 @@ a {
   gap: 14px;
 }
 
-/* Gentle entrance for page content; off for people who prefer less motion. */
+/* Gentle entrance for page content. */
 .enter {
-  animation: enter 0.28s var(--ease) both;
+  animation: enter 0.36s var(--ease) both;
 }
 
+/* Children rise in one after another (first eight; the rest together). */
+.stagger > * {
+  animation: enter 0.42s var(--ease) both;
+}
+.stagger > :nth-child(2) { animation-delay: 0.04s; }
+.stagger > :nth-child(3) { animation-delay: 0.08s; }
+.stagger > :nth-child(4) { animation-delay: 0.12s; }
+.stagger > :nth-child(5) { animation-delay: 0.16s; }
+.stagger > :nth-child(6) { animation-delay: 0.2s; }
+.stagger > :nth-child(7) { animation-delay: 0.24s; }
+.stagger > :nth-child(n + 8) { animation-delay: 0.28s; }
+
 @keyframes enter {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* Page changes cross-fade (browsers with View Transitions); the bars stay still. */
+::view-transition-old(root) {
+  animation: vt-out 0.14s ease-in both;
+}
+::view-transition-new(root) {
+  animation: vt-in 0.24s var(--ease) both;
+}
+
+@keyframes vt-out {
+  to { opacity: 0; }
+}
+@keyframes vt-in {
   from { opacity: 0; transform: translateY(6px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .enter { animation: none; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

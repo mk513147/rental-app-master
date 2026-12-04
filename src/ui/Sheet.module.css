@@ -8,7 +8,9 @@
   position: absolute;
   inset: 0;
   background: var(--overlay);
-  animation: fade 0.18s ease-out;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: fade 0.22s ease-out;
 }
 
 .panel {
@@ -20,10 +22,23 @@
   flex-direction: column;
   max-height: calc(100dvh - 32px - var(--safe-top));
   background: var(--surface);
-  border-radius: 22px 22px 0 0;
+  border-radius: 26px 26px 0 0;
   box-shadow: var(--shadow-sheet);
   outline: none;
-  animation: slideUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: slideUp 0.42s var(--spring);
+}
+
+/* Grab handle on bottom sheets (a visual cue; close with the X, Back or a tap outside). */
+.panel:not(.full):not(.dialog)::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 999px;
+  background: var(--line-strong);
 }
 
 .full {
@@ -39,7 +54,7 @@
   align-items: center;
   gap: 4px;
   border-bottom: 1px solid var(--line-soft);
-  padding: 6px 6px 4px;
+  padding: 12px 6px 4px;
   flex: none;
 }
 
@@ -51,7 +66,8 @@
 .title {
   margin: 0;
   font-size: 16.5px;
-  font-weight: 650;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -97,9 +113,9 @@
     left: 50%;
     right: auto;
     width: min(380px, calc(100vw - 48px));
-    border-radius: 22px;
+    border-radius: 24px;
     transform: translate(-50%, -50%);
-    animation: pop 0.18s ease-out;
+    animation: pop 0.28s var(--spring);
   }
 }
 
@@ -122,9 +138,13 @@
     width: min(560px, calc(100vw - 48px));
     max-height: 86dvh;
     padding-top: 0;
-    border-radius: 20px;
+    border-radius: 24px;
     transform: translate(-50%, -50%);
-    animation: pop 0.18s ease-out;
+    animation: pop 0.28s var(--spring);
+  }
+
+  .panel:not(.full):not(.dialog)::before {
+    display: none;
   }
 
   .full {
@@ -146,11 +166,11 @@
 }
 
 @keyframes slideUp {
-  from { transform: translateY(24px); opacity: 0; }
+  from { transform: translateY(100%); }
 }
 
 @keyframes pop {
-  from { opacity: 0; transform: translate(-50%, -48%); }
+  from { opacity: 0; transform: translate(-50%, -47%) scale(0.97); }
 }
 
 @media (prefers-reduced-motion: reduce) {

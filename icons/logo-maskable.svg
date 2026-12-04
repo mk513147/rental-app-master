@@ -1,12 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#1985D3"/>
-  <g transform="translate(256 256) scale(0.78) translate(-256 -256)">
-    <path d="M256 100 L412 222 Q418 227 418 235 V388 Q418 412 394 412 H118 Q94 412 94 388 V235 Q94 227 100 222 Z" fill="#FFFFFF"/>
-    <g fill="none" stroke="#1985D3" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M204 248 H308"/>
-      <path d="M204 290 H308"/>
-      <path d="M232 248 C300 248 300 334 228 334"/>
-      <path d="M228 334 L300 384"/>
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="64" y1="0" x2="448" y2="512">
+      <stop offset="0" stop-color="#7375FF"/>
+      <stop offset="0.55" stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#2E1F9E"/>
+    </linearGradient>
+    <radialGradient id="shine" gradientUnits="userSpaceOnUse" cx="150" cy="70" r="380">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="house" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E9E8FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#shine)"/>
+  <g transform="translate(256 256) scale(0.74) translate(-256 -256)">
+    <path d="M256 128 L388 238 V382 H124 V238 Z" fill="url(#house)" stroke="url(#house)" stroke-width="40" stroke-linejoin="round"/>
+    <g fill="url(#bg)">
+      <circle cx="256" cy="262" r="38"/>
+      <path d="M237 284 H275 L287 352 Q288 362 278 362 H234 Q224 362 225 352 Z"/>
     </g>
   </g>
 </svg>

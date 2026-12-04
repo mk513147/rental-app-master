@@ -7,6 +7,7 @@ import { telHref } from "../../lib/contact";
 import { Button } from "../../ui/Button";
 import { TextField } from "../../ui/Field";
 import { Sheet } from "../../ui/Sheet";
+import { AuditLine } from "../common/AuditLine";
 import { useSave } from "../common/useSave";
 import styles from "./tenants.module.css";
 
@@ -71,6 +72,7 @@ export function TenantSheet({ tenant, stayId, roomName, readOnly, onClose }: Ten
           {t.tenant.sectionFamily} {showFamily ? <FiChevronUp aria-hidden /> : <FiChevronDown aria-hidden />}
         </button>
         {showFamily && FAMILY_FIELDS.map(field)}
+        <AuditLine record={tenant} />
       </form>
     </Sheet>
   );

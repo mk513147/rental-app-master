@@ -8,71 +8,96 @@
   margin-top: 0;
 }
 
-/* Month switcher: its own card above the summary. */
+/* Collection summary: the accent-coloured card at the top. */
+.hero {
+  position: relative;
+  padding: 12px 18px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  box-shadow: var(--shadow-hero);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero::before {
+  right: -70px;
+  top: -90px;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.18), transparent);
+}
+
+.hero::after {
+  left: -60px;
+  bottom: -110px;
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.08), transparent);
+}
+
 .monthSwitch {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: var(--shadow-card);
+  margin: 0 -8px 8px;
 }
 
 .monthLabel {
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 700;
+  animation: pop 0.3s var(--ease) both;
 }
 
 .monthArrow {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--touch);
-  height: var(--touch);
+  width: 40px;
+  height: 40px;
   border: none;
-  border-radius: 10px;
-  background: var(--surface-sunken);
-  font-size: 20px;
-  color: var(--ink-2);
+  border-radius: 12px;
+  background: var(--hero-glass);
+  font-size: 19px;
+  color: inherit;
+  transition: transform 0.15s var(--ease), opacity 0.2s ease, background 0.2s ease;
+}
+
+.monthArrow:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .monthArrow:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: scale(0.92);
 }
 
 .monthArrow:disabled {
-  opacity: 0.35;
+  opacity: 0.3;
   cursor: default;
 }
 
-/* Collection summary */
-.hero {
-  padding: 18px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
-
-.heroTop {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .heroLabel {
-  font-size: 14px;
+  margin: 0;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--ink-2);
+  color: var(--hero-ink-2);
 }
 
 .heroTotal {
-  font-size: 24px;
-  font-weight: 750;
-  letter-spacing: -0.02em;
+  margin: 2px 0 0;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
 }
 
 .progressRow {
@@ -84,87 +109,93 @@
 
 .track {
   flex: 1;
-  height: 10px;
+  height: 8px;
   border-radius: 999px;
-  background: var(--pending-bg);
+  background: var(--hero-glass);
   overflow: hidden;
 }
 
 .fill {
   height: 100%;
   border-radius: inherit;
-  background: var(--paid);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.75), #fff);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
   transform-origin: left center;
-  transition: transform 0.7s var(--ease);
+  transition: transform 0.9s var(--spring);
+  animation: growX 0.9s var(--spring) both;
 }
 
 .percent {
   flex: none;
   min-width: 40px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 750;
   text-align: right;
 }
 
 .tiles {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 
 .tile {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
+  gap: 2px;
+  padding: 11px 13px;
   border-radius: 14px;
-}
-
-.tileIn {
-  background: var(--paid-bg);
-}
-
-.tileLeft {
-  background: var(--pending-bg);
+  background: var(--hero-glass);
+  border: 1px solid var(--hero-line);
 }
 
 .tileLabel {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--hero-ink-2);
 }
 
 .dotIn,
 .dotLeft {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
 }
 
 .dotIn {
-  background: var(--paid);
+  background: #6ee7a8;
+  box-shadow: 0 0 0 3px rgba(110, 231, 168, 0.22);
 }
 
 .dotLeft {
-  background: var(--pending);
+  background: #fcd34d;
+  box-shadow: 0 0 0 3px rgba(252, 211, 77, 0.22);
 }
 
 .tileAmount {
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 750;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .older {
   margin: 12px 0 0;
   padding-top: 12px;
-  border-top: 1px solid var(--line-soft);
+  border-top: 1px solid var(--hero-line);
   font-size: 13px;
   font-weight: 600;
-  color: var(--pending);
+  color: var(--hero-ink-2);
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+@keyframes growX {
+  from { transform: scaleX(0); }
 }
 
 /* Owes rows inside their group */
@@ -361,12 +392,16 @@ a.row:active {
 }
 
 .viewOnly {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin: 0;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--primary-soft);
   color: var(--primary);
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 650;
   text-align: center;
 }

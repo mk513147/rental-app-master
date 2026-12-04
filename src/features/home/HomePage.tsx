@@ -1,7 +1,7 @@
 /* Home: this month's collection at a glance, then who still owes (with call, WhatsApp
  * and one-tap "received"), rooms that need a bill, rooms paid up, and empty rooms. */
 import { useState } from "react";
-import { FiCheck, FiCheckCircle, FiChevronLeft, FiChevronRight, FiPhone, FiUserPlus } from "react-icons/fi";
+import { FiCheck, FiCheckCircle, FiChevronLeft, FiChevronRight, FiEye, FiPhone, FiUserPlus } from "react-icons/fi";
 import { href } from "../../app/router";
 import { billAmounts } from "../../data/billing";
 import { collection, type OwesRow } from "../../data/collection";
@@ -16,6 +16,7 @@ import { formatMoney } from "../../lib/format";
 import { Button } from "../../ui/Button";
 import { Group } from "../../ui/Group";
 import { LoadError, LoadingCards } from "../../ui/PageStates";
+import { useCountUp } from "../../ui/useCountUp";
 import { BillSheet } from "../bills/BillSheet";
 import { QuickBill } from "../bills/QuickBill";
 import { InstallCard } from "../common/InstallCard";
@@ -29,31 +30,33 @@ export function HomePage() {
   const [month, setMonth] = useState(currentMonth());
   const [billFor, setBillFor] = useState<{ view: RoomView; bill?: Bill } | null>(null);
   const canEdit = useCanEdit();
+  const c = state.status === "ready" ? collection(state.data, month) : null;
+  const expected = useCountUp(c?.expected ?? 0);
+  const collected = useCountUp(c?.collected ?? 0);
+  const monthLeftValue = c ? Math.max(0, c.expected - c.collected) : 0;
+  const monthLeft = useCountUp(monthLeftValue);
 
   if (state.status === "loading") return <LoadingCards count={4} height={120} />;
   if (state.status === "error") return <LoadError code={state.code} onRetry={reload} />;
+  if (!c) return null;
 
-  const c = collection(state.data, month);
   const percent = c.expected > 0 ? Math.round((c.collected / c.expected) * 100) : 0;
-  const monthLeft = Math.max(0, c.expected - c.collected);
-  const olderDue = Math.max(0, c.pending - monthLeft);
+  const olderDue = Math.max(0, c.pending - monthLeftValue);
   const isCurrent = month === currentMonth();
 
   return (
-    <div className={"enter " + styles.page}>
-      {!canEdit && <p className={styles.viewOnly}>{t.viewOnly.badge}</p>}
+    <div className={"stagger " + styles.page}>
+      {!canEdit && <p className={styles.viewOnly}><FiEye aria-hidden /> {t.home.viewOnly}</p>}
       <InstallCard dismissible />
-      <div className={styles.monthSwitch}>
-        <button type="button" className={styles.monthArrow} aria-label={t.home.prevMonth} onClick={() => setMonth(addMonths(month, -1))}><FiChevronLeft /></button>
-        <span className={styles.monthLabel}>{monthLabel(month)}</span>
-        <button type="button" className={styles.monthArrow} aria-label={t.home.nextMonth} disabled={isCurrent} onClick={() => setMonth(addMonths(month, 1))}><FiChevronRight /></button>
-      </div>
 
       <section className={styles.hero}>
-        <div className={styles.heroTop}>
-          <span className={styles.heroLabel}>{t.home.monthTotal}</span>
-          <span className={styles.heroTotal + " num"}>{formatMoney(c.expected)}</span>
+        <div className={styles.monthSwitch}>
+          <button type="button" className={styles.monthArrow} aria-label={t.home.prevMonth} onClick={() => setMonth(addMonths(month, -1))}><FiChevronLeft /></button>
+          <span className={styles.monthLabel} key={month}>{monthLabel(month)}</span>
+          <button type="button" className={styles.monthArrow} aria-label={t.home.nextMonth} disabled={isCurrent} onClick={() => setMonth(addMonths(month, 1))}><FiChevronRight /></button>
         </div>
+        <p className={styles.heroLabel}>{t.home.monthTotal}</p>
+        <p className={styles.heroTotal + " num"}>{formatMoney(expected)}</p>
         <div className={styles.progressRow}>
           <div className={styles.track} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={t.home.percent(percent)}>
             <div className={styles.fill} style={{ transform: `scaleX(${percent / 100})` }} />
@@ -61,11 +64,11 @@ export function HomePage() {
           <span className={styles.percent + " num"}>{percent}%</span>
         </div>
         <div className={styles.tiles}>
-          <div className={styles.tile + " " + styles.tileIn}>
+          <div className={styles.tile}>
             <span className={styles.tileLabel}><span className={styles.dotIn} aria-hidden />{t.home.collected}</span>
-            <span className={styles.tileAmount + " num"}>{formatMoney(c.collected)}</span>
+            <span className={styles.tileAmount + " num"}>{formatMoney(collected)}</span>
           </div>
-          <div className={styles.tile + " " + styles.tileLeft}>
+          <div className={styles.tile}>
             <span className={styles.tileLabel}><span className={styles.dotLeft} aria-hidden />{t.home.left}</span>
             <span className={styles.tileAmount + " num"}>{formatMoney(monthLeft)}</span>
           </div>
@@ -138,6 +141,7 @@ export function HomePage() {
 
       {billFor?.view.active && (
         <BillSheet stayId={billFor.view.active.stay.StayId} room={billFor.view.room} stayBills={billFor.view.active.bills} bill={billFor.bill}
+          phone={billFor.view.active.tenants.find((p) => p.Phone)?.Phone}
           onClose={() => setBillFor(null)} />
       )}
     </div>
@@ -185,7 +189,8 @@ function OwesCard({ row }: { row: OwesRow }) {
           <span className={cx(styles.iconAction, styles.disabled)} aria-label={t.home.noPhone}><WhatsAppIcon /></span>
         )}
         {canEdit && (
-          <Button className={styles.receive} variant="primary" icon={<FiCheck />} disabled={busyId === key} onClick={() => markReceived(key, dueBills, view.room.Room)}>
+          <Button className={styles.receive} variant="primary" icon={<FiCheck />} disabled={busyId === key}
+            onClick={() => markReceived(key, dueBills, view.room.Room, view.room.Room, contact?.Phone)}>
             {busyId === key ? t.common.saving : t.home.markPaid}
           </Button>
         )}

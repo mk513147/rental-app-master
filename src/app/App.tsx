@@ -4,6 +4,7 @@ import { useConnection } from "../api/connection";
 import { StoreProvider, useStore } from "../data/store";
 import { HistoryPage, HistoryStayPage } from "../features/history/HistoryPages";
 import { HomePage } from "../features/home/HomePage";
+import { IncomePage } from "../features/income/IncomePage";
 import { RoomPage } from "../features/room/RoomPage";
 import { RoomsPage } from "../features/rooms/RoomsPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
@@ -11,7 +12,7 @@ import { useI18n } from "../i18n/language";
 import { ConfirmProvider } from "../ui/Confirm";
 import { EmptyState } from "../ui/feedback";
 import { ToastProvider } from "../ui/Toast";
-import { ConnectScreen, PinScreen } from "./GateScreens";
+import { LoginScreen, PinScreen } from "./GateScreens";
 import { usePinState } from "./pinLock";
 import { href, useRoute } from "./router";
 import type { Route } from "./routes";
@@ -27,7 +28,7 @@ export function App() {
   );
 }
 
-/** Connect → PIN → app. */
+/** Log in → PIN (when turned on) → app. */
 function Gates() {
   const connection = useConnection();
   const pin = usePinState();
@@ -35,7 +36,7 @@ function Gates() {
   useEffect(() => {
     if (connection && route.name === "connect") history.replaceState(null, "", href({ name: "home" }));
   }, [connection, route.name]);
-  if (!connection) return <ConnectScreen />;
+  if (!connection) return <LoginScreen />;
   if (pin === "locked") return <PinScreen />;
   return (
     <StoreProvider connection={connection}>
@@ -46,12 +47,15 @@ function Gates() {
 
 function Screen({ route }: { route: Route }) {
   const { t } = useI18n();
-  const { state } = useStore();
+  const { state, me } = useStore();
   const data = state.status === "ready" ? state.data : null;
+  const firstName = me && !me.viaKey ? me.Name.split(" ")[0] : "";
 
   switch (route.name) {
     case "home":
-      return <Shell route={route} title={t.home.title}><HomePage /></Shell>;
+      return <Shell route={route} title={t.home.title} eyebrow={firstName ? t.home.greeting(firstName) : undefined}><HomePage /></Shell>;
+    case "income":
+      return <Shell route={route} title={t.income.title}><IncomePage /></Shell>;
     case "rooms":
       return <Shell route={route} title={t.nav.rooms}><RoomsPage /></Shell>;
     case "room": {

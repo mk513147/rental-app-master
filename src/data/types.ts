@@ -5,11 +5,19 @@
 
 export type PaymentStatus = "Paid" | "Due" | "N/A";
 export type RoomStatus = "Occupied" | "Vacant";
+export type DepositStatus = "Held" | "Returned" | "";
+export type Role = "Owner" | "Editor" | "Viewer";
+
+/** Who changed a row last, and when ("2026-12-04 14:05"); filled in by the script. */
+export interface Audit {
+  "Updated by"?: string;
+  "Updated at"?: string;
+}
 
 /** "2026-12" */
 export type MonthKey = string;
 
-export interface Room {
+export interface Room extends Audit {
   RoomId: string;
   Room: string;
   "Electric rate": number | null;
@@ -18,7 +26,7 @@ export interface Room {
   Notes: string;
 }
 
-export interface Stay {
+export interface Stay extends Audit {
   StayId: string;
   RoomId: string;
   Room: string;
@@ -27,6 +35,8 @@ export interface Stay {
   "End month": MonthKey;
   Status: "Active" | "History";
   Note: string;
+  Deposit?: number | null;
+  "Deposit status"?: DepositStatus;
 }
 
 export const TENANT_FIELDS = [
@@ -36,9 +46,9 @@ export const TENANT_FIELDS = [
 ] as const;
 export type TenantField = (typeof TENANT_FIELDS)[number];
 
-export type Tenant = { TenantId: string; StayId: string; RoomId: string; Room: string; Person: number | null } & Record<TenantField, string>;
+export type Tenant = { TenantId: string; StayId: string; RoomId: string; Room: string; Person: number | null } & Record<TenantField, string> & Audit;
 
-export interface Bill {
+export interface Bill extends Audit {
   BillId: string;
   StayId: string;
   RoomId: string;
@@ -66,3 +76,22 @@ export interface RentalData {
 
 /** A tenant without ids, as typed into the "new tenants" form. */
 export type TenantDraft = Partial<Record<TenantField, string>>;
+
+/** A person who can log in (from the Users tab; the password never leaves the script). */
+export interface AppUser {
+  UserId: string;
+  Username: string;
+  Name: string;
+  Role: Role;
+  Active: string;
+  "Last login": string;
+}
+
+/** Who is using the app: a person, or the owner's master access key. */
+export interface Me {
+  UserId: string;
+  Username: string;
+  Name: string;
+  Role: Role;
+  viaKey?: boolean;
+}

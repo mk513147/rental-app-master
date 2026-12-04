@@ -14,6 +14,7 @@
   min-height: 52px;
   padding: 6px 8px 6px 16px;
   border-bottom: 1px solid var(--line-soft);
+  background: linear-gradient(180deg, var(--surface), color-mix(in oklab, var(--surface-sunken) 35%, var(--surface)));
 }
 
 .title {
@@ -22,17 +23,18 @@
   gap: 8px;
   margin: 0;
   font-size: 14.5px;
-  font-weight: 700;
+  font-weight: 720;
+  letter-spacing: -0.01em;
 }
 
 .count {
   min-width: 22px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--surface-sunken);
+  background: var(--primary-soft);
   font-size: 12px;
-  font-weight: 650;
-  color: var(--ink-2);
+  font-weight: 700;
+  color: var(--primary);
   text-align: center;
 }
 
