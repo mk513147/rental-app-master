@@ -17,6 +17,18 @@ let guardInHistory = false;
 let pendingBacks = 0;
 let afterUnwind: (() => void) | null = null;
 let nextId = 1;
+const sheetListeners = new Set<() => void>();
+const notifySheets = () => sheetListeners.forEach((l) => l());
+
+/** How many sheets are open, e.g. so an update notice waits until no form is in use. */
+export function openSheetCount(): number {
+  return stack.length;
+}
+
+export function subscribeSheets(listener: () => void): () => void {
+  sheetListeners.add(listener);
+  return () => sheetListeners.delete(listener);
+}
 let urlWhileOpen: string | null = null;
 let onUrlRestored: (() => void) | null = null;
 
@@ -79,6 +91,7 @@ window.addEventListener("popstate", () => {
   if (top && top.close() === false) stack.push(top); // refused: ensureGuard re-arms Back
   if (!stack.length) restoreUrl();
   ensureGuard();
+  notifySheets();
 });
 
 export function isTopSheet(id: number): boolean {
@@ -89,6 +102,7 @@ export function registerSheet(close: () => boolean | void): number {
   const id = nextId++;
   stack.push({ id, close });
   ensureGuard();
+  notifySheets();
   return id;
 }
 
@@ -98,12 +112,14 @@ export function unregisterSheet(id: number): void {
   if (index < 0) return;
   stack.splice(index, 1);
   if (!stack.length) popGuard();
+  notifySheets();
 }
 
 /** Closes every open sheet, then runs `fn` once the guard entry is gone. */
 export function afterClosingSheets(fn: () => void): void {
   const open = stack.splice(0).reverse();
   open.forEach((s) => s.close());
+  notifySheets();
   popGuard();
   if (pendingBacks > 0) afterUnwind = fn;
   else fn();

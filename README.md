@@ -78,6 +78,18 @@ access key `dev-access-key`.
 
 ## Deploy (GitHub Pages)
 
-`.github/workflows/deploy.yml` tests, builds and publishes on every push to `master`.
+`.github/workflows/deploy.yml` tests, builds and publishes on every push to `main`.
 In the repo settings, set **Pages → Source** to **GitHub Actions**. Free Pages needs a public
 repo; the code holds no secrets (the URL and key live only on each device).
+
+### Shipping an update
+
+Add an entry at the top of [`src/app/releases.ts`](src/app/releases.ts): a higher version,
+today's date, and a few short lines for the people using the app (Hindi optional). Push to
+`main`. Apps that are open notice the new build when they're opened or come back to the
+screen (and every 15 minutes), and show **New version ready** with those lines and an
+**Update now** button. It waits until no form is open and no save is still running. A phone
+that loads the new version fresh shows **What's new** once instead. Settings shows the
+version and a **What's new** link, and keeps an update that was put off with **Later**.
+
+A push without a new entry is still offered as an update, as "Small fixes and improvements".

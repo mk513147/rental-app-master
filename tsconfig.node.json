@@ -15,5 +15,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["vite.config.ts", "vite-plugins", "src/app/brand.ts"]
+  "include": ["vite.config.ts", "vite-plugins", "src/app/brand.ts", "src/app/releases.ts"]
 }

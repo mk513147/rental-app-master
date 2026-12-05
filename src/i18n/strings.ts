@@ -92,6 +92,10 @@ export interface Strings {
     label: Text; amount: Text; status: Record<"Held" | "Returned", Text>; none: Text; edit: Text; saved: Text; onLeave: Text; returned: Text; kept: Text; stayNote: Text;
   };
   audit: { changed: Fn<[string, string]> };
+  update: {
+    readyTitle: Text; whatsNewTitle: Text; version: Fn<[string]>; updateNow: Text; later: Text; gotIt: Text; updating: Text;
+    fallback: Text; updated: Fn<[string]>; whatsNew: Text; available: Fn<[string]>;
+  };
   validation: { required: Text; number: Text; dueDay: Text; month: Text; rateTooHigh: Fn<[string]>; rateNeeded: Text };
 }
 
@@ -265,6 +269,11 @@ export const en: Strings = {
     onLeave: "Deposit", returned: "Returned", kept: "Not returned yet", stayNote: "Note",
   },
   audit: { changed: (name, when) => `Last changed by ${name} · ${when}` },
+  update: {
+    readyTitle: "New version ready", whatsNewTitle: "What's new", version: (v) => `Version ${v}`, updateNow: "Update now", later: "Later",
+    gotIt: "Got it", updating: "Updating…", fallback: "Small fixes and improvements.", updated: (v) => `Updated to version ${v}`,
+    whatsNew: "What's new", available: (v) => `Version ${v} is ready`,
+  },
   validation: {
     required: "Required", number: "Enter a number", dueDay: "1 to 31", month: "Choose a month",
     rateTooHigh: (max) => `Too high for 1 unit (max ${max}). Is this the rent?`, rateNeeded: "Needed to charge electricity",
@@ -435,6 +444,11 @@ export const hi: Strings = {
     onLeave: "जमानत", returned: "लौटा दी", kept: "अभी नहीं लौटाई", stayNote: "नोट",
   },
   audit: { changed: (name, when) => `आखिरी बदलाव ${name} · ${when}` },
+  update: {
+    readyTitle: "नया वर्ज़न आ गया", whatsNewTitle: "नया क्या है", version: (v) => `वर्ज़न ${v}`, updateNow: "अभी अपडेट करें", later: "बाद में",
+    gotIt: "ठीक है", updating: "अपडेट हो रहा है…", fallback: "छोटे सुधार और बेहतरी।", updated: (v) => `वर्ज़न ${v} में अपडेट हो गया`,
+    whatsNew: "नया क्या है", available: (v) => `वर्ज़न ${v} तैयार है`,
+  },
   validation: {
     required: "ज़रूरी है", number: "संख्या डालें", dueDay: "1 से 31", month: "महीना चुनें",
     rateTooHigh: (max) => `1 यूनिट के लिए बहुत ज़्यादा (अधिकतम ${max})। कहीं यह किराया तो नहीं?`, rateNeeded: "बिजली जोड़ने के लिए ज़रूरी",

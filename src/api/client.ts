@@ -8,6 +8,15 @@ import type { Connection } from "./connection";
 
 const TIMEOUT_MS = 30000;
 
+/** Calls still on their way to or from the Sheet, so an app update can wait for them. */
+let inFlight = 0;
+
+/** Resolves once no call is in flight (or after `maxMs`, so an update never hangs). */
+export async function whenApiIdle(maxMs = 15000): Promise<void> {
+  const until = Date.now() + maxMs;
+  while (inFlight > 0 && Date.now() < until) await new Promise((r) => setTimeout(r, 150));
+}
+
 export interface UserInput {
   UserId?: string;
   Username?: string;
@@ -65,6 +74,7 @@ interface RawReply extends Partial<LoginReply> {
 async function post(url: string, body: object): Promise<RawReply> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
+  inFlight += 1;
   try {
     const res = await fetch(url, {
       method: "POST",
@@ -82,6 +92,7 @@ async function post(url: string, body: object): Promise<RawReply> {
     throw new ApiError(controller.signal.aborted ? "timeout" : "network");
   } finally {
     window.clearTimeout(timer);
+    inFlight -= 1;
   }
 }
 

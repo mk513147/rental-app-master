@@ -1,12 +1,13 @@
 /* Settings: your account (log out, password), People (owners: who can log in and what they
  * can do), appearance, language, PIN lock and the Sheet connection. */
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { FiCheck, FiKey, FiLock, FiLogOut, FiMoon, FiRefreshCw, FiSmartphone, FiSun, FiUnlock, FiUserPlus } from "react-icons/fi";
+import { FiCheck, FiDownloadCloud, FiKey, FiLock, FiLogOut, FiMoon, FiRefreshCw, FiSmartphone, FiSun, FiUnlock, FiUserPlus } from "react-icons/fi";
 import { endSession } from "../../api/client";
 import { getConnection, setConnection } from "../../api/connection";
 import { APP_NAME } from "../../app/brand";
 import { ChoosePinForm, logOutThisDevice } from "../../app/GateScreens";
 import { forgetPin, lock, usePinState } from "../../app/pinLock";
+import { applyUpdate, showWhatsNew, useUpdate } from "../../app/update";
 import { ACCENTS, setAppearance, useAppearance, type ThemeMode } from "../../app/theme";
 import { useIsOwner, useStore } from "../../data/store";
 import type { AppUser, Me } from "../../data/types";
@@ -28,6 +29,7 @@ export function SettingsPage() {
 
   return (
     <div className={"stagger " + styles.stack}>
+      <UpdateCard />
       {me && <AccountCard me={me} />}
       {isOwner && <PeopleCard me={me} />}
       <AppearanceCard />
@@ -35,7 +37,9 @@ export function SettingsPage() {
       <PinCard />
       <DataCard />
       <InstallCard />
-      <p className={styles.version}>{APP_NAME} v{__APP_VERSION__}</p>
+      <p className={styles.version}>
+        {APP_NAME} v{__APP_VERSION__} · <button type="button" className={styles.versionLink} onClick={showWhatsNew}>{t.update.whatsNew}</button>
+      </p>
     </div>
   );
 }
@@ -185,6 +189,23 @@ function PinCard() {
         <ChoosePinForm onDone={() => { setChoosing(false); toast(t.settings.pinSet); }} />
       </Sheet>
     </Card>
+  );
+}
+
+/** A newer version that was put off with "Later" stays one tap away here. */
+function UpdateCard() {
+  const { t } = useI18n();
+  const { available } = useUpdate();
+  const [updating, setUpdating] = useState(false);
+  if (!available) return null;
+  return (
+    <section className={styles.updateCard}>
+      <FiDownloadCloud className={styles.updateIcon} aria-hidden />
+      <span className={styles.updateText}>{t.update.available(available.version)}</span>
+      <Button size="sm" variant="primary" loading={updating} onClick={() => { setUpdating(true); void applyUpdate(); }}>
+        {updating ? t.update.updating : t.update.updateNow}
+      </Button>
+    </section>
   );
 }
 

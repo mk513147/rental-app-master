@@ -17,12 +17,14 @@ import { usePinState } from "./pinLock";
 import { href, useRoute } from "./router";
 import type { Route } from "./routes";
 import { Shell } from "./Shell";
+import { UpdateNotice } from "./UpdateNotice";
 
 export function App() {
   return (
     <ToastProvider>
       <ConfirmProvider>
         <Gates />
+        <UpdateNotice />
       </ConfirmProvider>
     </ToastProvider>
   );
