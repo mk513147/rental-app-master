@@ -29,6 +29,26 @@
   cursor: not-allowed;
 }
 
+/* Saving: stays readable (not greyed out like disabled) with a spinner. */
+.button.loading:disabled {
+  opacity: 0.85;
+  cursor: progress;
+}
+
+.spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 .primary {
   background: var(--primary);
   border-color: var(--primary);

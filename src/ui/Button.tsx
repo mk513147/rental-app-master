@@ -9,16 +9,20 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: "md" | "sm";
   block?: boolean;
   icon?: ReactNode;
+  /** Work in flight: a spinner takes the icon's place and the button can't be pressed. */
+  loading?: boolean;
 }
 
-export function Button({ variant = "secondary", size = "md", block, icon, className, children, type = "button", ...rest }: ButtonProps) {
+export function Button({ variant = "secondary", size = "md", block, icon, loading, disabled, className, children, type = "button", ...rest }: ButtonProps) {
   return (
     <button
       type={type}
-      className={cx(styles.button, variant !== "secondary" && styles[variant], size === "sm" && styles.sm, block && styles.block, className)}
+      className={cx(styles.button, variant !== "secondary" && styles[variant], size === "sm" && styles.sm, block && styles.block, loading && styles.loading, className)}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...rest}
     >
-      {icon && <span className={styles.icon} aria-hidden>{icon}</span>}
+      {loading ? <span className={styles.spinner} aria-hidden /> : icon && <span className={styles.icon} aria-hidden>{icon}</span>}
       {children}
     </button>
   );

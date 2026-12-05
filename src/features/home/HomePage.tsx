@@ -189,7 +189,7 @@ function OwesCard({ row }: { row: OwesRow }) {
           <span className={cx(styles.iconAction, styles.disabled)} aria-label={t.home.noPhone}><WhatsAppIcon /></span>
         )}
         {canEdit && (
-          <Button className={styles.receive} variant="primary" icon={<FiCheck />} disabled={busyId === key}
+          <Button className={styles.receive} variant="primary" icon={<FiCheck />} loading={busyId === key}
             onClick={() => markReceived(key, dueBills, view.room.Room, view.room.Room, contact?.Phone)}>
             {busyId === key ? t.common.saving : t.home.markPaid}
           </Button>

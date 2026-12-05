@@ -8,7 +8,8 @@
  */
 interface OpenSheet {
   id: number;
-  close: () => void;
+  /** Returns false to stay open (e.g. while it is saving). */
+  close: () => boolean | void;
 }
 
 const stack: OpenSheet[] = [];
@@ -74,7 +75,8 @@ window.addEventListener("popstate", () => {
   }
   if (!guardInHistory) return; // an ordinary Back between screens
   guardInHistory = false;
-  stack.pop()?.close();
+  const top = stack.pop();
+  if (top && top.close() === false) stack.push(top); // refused: ensureGuard re-arms Back
   if (!stack.length) restoreUrl();
   ensureGuard();
 });
@@ -83,7 +85,7 @@ export function isTopSheet(id: number): boolean {
   return stack[stack.length - 1]?.id === id;
 }
 
-export function registerSheet(close: () => void): number {
+export function registerSheet(close: () => boolean | void): number {
   const id = nextId++;
   stack.push({ id, close });
   ensureGuard();

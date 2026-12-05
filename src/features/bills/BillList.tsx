@@ -55,7 +55,7 @@ function BillRow({ bill, onOpen, onMarkPaid, busyId }: { bill: Bill } & Omit<Bil
       {onOpen ? <button type="button" className={styles.row} onClick={() => onOpen(bill)}>{content}</button> : <div className={styles.row}>{content}</div>}
       {onMarkPaid && due > 0 && (
         <div className={styles.rowAction}>
-          <Button size="sm" icon={<FiCheck />} disabled={busyId === bill.BillId} onClick={() => onMarkPaid(bill)}>
+          <Button size="sm" icon={<FiCheck />} loading={busyId === bill.BillId} onClick={() => onMarkPaid(bill)}>
             {busyId === bill.BillId ? t.common.saving : t.home.markPaid}
           </Button>
         </div>

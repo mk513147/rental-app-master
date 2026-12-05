@@ -63,7 +63,7 @@ export function TenantSheet({ tenant, stayId, roomName, readOnly, onClose }: Ten
   );
 
   return (
-    <Sheet open onClose={onClose} size="full" title={tenant ? tenant.Name : t.tenant.newTitle} subtitle={roomName}
+    <Sheet open busy={busy} onClose={onClose} size="full" title={tenant ? tenant.Name : t.tenant.newTitle} subtitle={roomName}
       footer={<Button variant="primary" block type="submit" form="tenant-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>}>
       <form id="tenant-form" onSubmit={submit} noValidate>
         <h3 className={styles.section}>{t.tenant.sectionPersonal}</h3>

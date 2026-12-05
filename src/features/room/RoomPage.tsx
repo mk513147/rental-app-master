@@ -86,7 +86,7 @@ export function RoomPage({ roomId }: { roomId: string }) {
                 <p className={styles.dueAmount + " num"}>{formatMoney(active.due)}</p>
               </div>
               {canEdit && (
-                <Button variant="primary" icon={<FiCheck />} disabled={busyId === active.stay.StayId}
+                <Button variant="primary" icon={<FiCheck />} loading={busyId === active.stay.StayId}
                   onClick={() => markReceived(active.stay.StayId, dueBills, room.Room, room.Room, phone)}>
                   {busyId === active.stay.StayId ? t.common.saving : t.home.markPaid}
                 </Button>

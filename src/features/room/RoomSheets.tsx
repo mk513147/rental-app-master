@@ -64,7 +64,7 @@ export function StartStaySheet({ room, onClose }: { room: Room; onClose: () => v
   };
 
   return (
-    <Sheet open onClose={onClose} size="full" title={t.startStay.title} subtitle={room.Room}
+    <Sheet open busy={busy} onClose={onClose} size="full" title={t.startStay.title} subtitle={room.Room}
       footer={<Button variant="primary" block type="submit" form="stay-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>}>
       <form id="stay-form" onSubmit={submit} noValidate>
         <div className={styles.grid2}>
@@ -121,7 +121,7 @@ export function MoveToHistorySheet({ room, active, onClose }: { room: Room; acti
   };
 
   return (
-    <Sheet open onClose={onClose} title={t.move.title} subtitle={room.Room}
+    <Sheet open busy={busy} onClose={onClose} title={t.move.title} subtitle={room.Room}
       footer={
         <>
           <Button block onClick={onClose}>{t.common.cancel}</Button>
@@ -172,7 +172,7 @@ export function RoomSettingsSheet({ room, onClose, onMoveToHistory }: { room?: R
   };
 
   return (
-    <Sheet open onClose={onClose} title={room ? t.roomSettings.title : t.newRoom.title} subtitle={room?.Room}
+    <Sheet open busy={busy} onClose={onClose} title={room ? t.roomSettings.title : t.newRoom.title} subtitle={room?.Room}
       footer={<Button variant="primary" block type="submit" form="room-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>}>
       <form id="room-form" onSubmit={submit} noValidate>
         <TextField label={t.roomSettings.roomName} value={name} onChange={setName} error={tried ? errors.name : undefined} />
@@ -214,7 +214,7 @@ export function StaySheet({ room, stay, onClose }: { room: Room; stay: Stay; onC
   };
 
   return (
-    <Sheet open onClose={onClose} title={t.deposit.edit} subtitle={room.Room}
+    <Sheet open busy={busy} onClose={onClose} title={t.deposit.edit} subtitle={room.Room}
       footer={<Button variant="primary" block type="submit" form="stay-details-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>}>
       <form id="stay-details-form" onSubmit={submit} noValidate>
         <TextField label={t.deposit.amount} prefix="₹" inputMode="numeric" value={deposit} onChange={setDeposit} error={error} autoFocus />

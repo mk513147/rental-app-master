@@ -70,7 +70,7 @@ export function PersonSheet({ user, isMe, onClose }: { user?: AppUser; isMe: boo
   };
 
   return (
-    <Sheet open onClose={onClose} size="full" title={user ? t.people.edit : t.people.add} subtitle={user ? `@${user.Username}` : undefined}
+    <Sheet open busy={busy} onClose={onClose} size="full" title={user ? t.people.edit : t.people.add} subtitle={user ? `@${user.Username}` : undefined}
       footer={<Button variant="primary" block type="submit" form="person-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>}>
       <form id="person-form" onSubmit={submit} noValidate>
         <TextField label={t.people.name} value={name} onChange={setName} autoComplete="off" autoFocus={!user} error={tried ? errors.name : undefined} />
@@ -126,7 +126,7 @@ export function ChangePasswordSheet({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Sheet open onClose={onClose} title={t.account.changePassword} subtitle={me ? `@${me.Username}` : undefined}
+    <Sheet open busy={busy} onClose={onClose} title={t.account.changePassword} subtitle={me ? `@${me.Username}` : undefined}
       footer={<Button variant="primary" block type="submit" form="password-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>}>
       <form id="password-form" onSubmit={submit} noValidate>
         <PasswordField label={t.account.currentPassword} value={current} onChange={setCurrent} autoFocus error={tried ? errors.current : undefined} />

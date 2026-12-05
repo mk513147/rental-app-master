@@ -1,9 +1,10 @@
 /* Runs a change against the Sheet with a busy flag, a success toast and a translated error
  * toast, so every form behaves the same way.
- * With `apply` (a guess of the result) the change shows at once and the Sheet saves in the
- * background: save() resolves true straight away, and a failure later shows an error
- * toast while the screen goes back to what the Sheet has. */
-import { useState } from "react";
+ * The form waits for the Sheet: pass `busy` to its <Sheet> and it shows a "Saving…" cover
+ * that blocks editing and closing until the Sheet answers. Only then does the success
+ * toast show and save() resolve true; on failure the form stays open with what was typed.
+ * With `apply` (a guess of the result) the screen behind the form updates at once. */
+import { useRef, useState } from "react";
 import { errorCode, type Action } from "../../api/client";
 import { useStore } from "../../data/store";
 import type { RentalData } from "../../data/types";
@@ -17,24 +18,23 @@ export function useSave() {
   const { error } = useI18n();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  // State lags a render behind; the ref stops a fast double tap from saving twice.
+  const busyRef = useRef(false);
 
-  /** Resolves true when the Sheet saved it (or, with `apply`, as soon as it is sent). */
+  /** Resolves true once the Sheet has saved it. */
   const save = async (action: WriteAction, successMessage: string, apply?: (data: RentalData) => RentalData): Promise<boolean> => {
-    if (busy) return false;
-    if (apply) {
-      run(action, apply).catch((err: unknown) => toast(error(errorCode(err)), { tone: "error" }));
-      toast(successMessage);
-      return true;
-    }
+    if (busyRef.current) return false;
+    busyRef.current = true;
     setBusy(true);
     try {
-      await run(action);
+      await run(action, apply);
       toast(successMessage);
       return true;
     } catch (err) {
       toast(error(errorCode(err)), { tone: "error" });
       return false;
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   };

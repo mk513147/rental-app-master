@@ -1,11 +1,12 @@
 /* Type this month's meter reading (or leave it empty), tap "Make bill": the bill is created
  * with last month's rent and the room's rate, marked Due. Without a reading the
- * electricity stays Due until the reading is added on the room page.
+ * electricity stays Due until the reading is added on the room page. The first bill has
+ * no rent to copy, so "Make bill" opens the bill form to type it.
+ * The form waits for the Sheet (spinner, input locked) so the bill shows only once saved.
  * Used on Home (rooms still without a bill) and at the top of a room. */
 import { useState, type FormEvent } from "react";
 import { FiFilePlus } from "react-icons/fi";
 import { billAmounts, nextBillDefaults } from "../../data/billing";
-import { withBill } from "../../data/changes";
 import type { Bill, Room } from "../../data/types";
 import { useI18n } from "../../i18n/language";
 import { formatMoney, parseNumberInput } from "../../lib/format";
@@ -42,7 +43,7 @@ export function QuickBill({ stayId, room, stayBills, onFullForm }: QuickBillProp
       StayId: stayId, Month: next.Month, Rent: next.Rent, "Meter reading": value, "Previous reading": next["Previous reading"],
       Rate: next.Rate, "Rent status": "Due" as const, "Electric status": next["Previous reading"] === null ? ("N/A" as const) : ("Due" as const), Note: "",
     };
-    const ok = await save({ action: "saveBill", bill }, t.quickBill.generated(month(next.Month), formatMoney(total)), (data) => withBill(data, bill));
+    const ok = await save({ action: "saveBill", bill }, t.quickBill.generated(month(next.Month), formatMoney(total)));
     if (ok) setReading("");
   };
 
@@ -50,16 +51,16 @@ export function QuickBill({ stayId, room, stayBills, onFullForm }: QuickBillProp
     <form className={styles.form} onSubmit={submit} noValidate>
       <label className={styles.label} htmlFor={id}>{t.quickBill.inlineLabel(month(next.Month))}</label>
       <div className={styles.row}>
-        <input id={id} className={styles.input + " num"} inputMode="decimal" autoComplete="off" value={reading}
+        <input id={id} className={styles.input + " num"} inputMode="decimal" autoComplete="off" value={reading} readOnly={busy}
           onChange={(e) => setReading(e.target.value)} placeholder={next["Previous reading"] !== null ? String(next["Previous reading"]) : "0"}
           aria-invalid={error ? true : undefined} />
-        <Button type="submit" variant="primary" icon={<FiFilePlus />} disabled={busy}>{busy ? t.common.saving : t.quickBill.generate}</Button>
+        <Button type="submit" variant="primary" icon={<FiFilePlus />} loading={busy}>{busy ? t.common.saving : t.quickBill.generate}</Button>
       </div>
       <div className={styles.foot}>
         <span className={error ? styles.error : undefined}>
-          {error ?? (next.Rent !== null ? t.quickBill.preview(formatMoney(total)) : t.quickBill.noLastReading)}
+          {error ?? (next.Rent !== null ? t.quickBill.preview(formatMoney(total)) : t.quickBill.needsRent)}
         </span>
-        <button type="button" className={styles.link} onClick={onFullForm}>{t.quickBill.fullForm}</button>
+        <button type="button" className={styles.link} onClick={onFullForm} disabled={busy}>{t.quickBill.fullForm}</button>
       </div>
     </form>
   );

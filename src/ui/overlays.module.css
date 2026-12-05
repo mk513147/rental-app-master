@@ -30,6 +30,21 @@
   background: var(--due);
 }
 
+.toastSpinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-right: -4px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: toastSpin 0.7s linear infinite;
+}
+
+@keyframes toastSpin {
+  to { transform: rotate(360deg); }
+}
+
 .toastAction {
   flex: none;
   min-height: 32px;

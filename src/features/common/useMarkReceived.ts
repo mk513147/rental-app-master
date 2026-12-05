@@ -1,7 +1,7 @@
 /* "Received": marks every Due part of the given bills as Paid (see paidVersion), after a
- * receipt-style confirmation listing what is being marked. The screen updates at once;
- * all bills are saved in one call in the background. With a phone number, the toast offers
- * to send the tenant a receipt on WhatsApp. */
+ * receipt-style confirmation listing what is being marked. The screen updates at once and
+ * the button shows "Saving…" while all bills are saved in one call; the toast comes once
+ * the Sheet has them. With a phone number, it offers to send the tenant a WhatsApp receipt. */
 import { useState } from "react";
 import { errorCode } from "../../api/client";
 import { amountDue, paidVersion } from "../../data/billing";
@@ -37,10 +37,10 @@ export function useMarkReceived() {
       confirmLabel: t.home.confirmYes,
     });
     if (!ok) return;
-    // Shows as received at once; one call saves every bill in the background.
+    // Shows as received at once; one call saves every bill, then the toast confirms it.
     setBusyId(key);
     const receipt = receiptHref(phone, room, lines, i18n);
-    toast(t.home.received, receipt ? { action: { label: t.receipt.send, onClick: () => window.open(receipt, "_blank", "noopener") } } : undefined);
+    toast(t.common.saving, { pending: true });
     const apply = (data: RentalData) => withBillsPaid(data, due);
     run({ action: "saveBills", bills: due.map(paidVersion) }, apply)
       .catch(async (err: unknown) => {
@@ -48,6 +48,7 @@ export function useMarkReceived() {
         if (errorCode(err) !== "unknown_action") throw err;
         for (const bill of due) await run({ action: "saveBill", bill: paidVersion(bill) }, apply);
       })
+      .then(() => toast(t.home.received, receipt ? { action: { label: t.receipt.send, onClick: () => window.open(receipt, "_blank", "noopener") } } : undefined))
       .catch((err: unknown) => toast(error(errorCode(err)), { tone: "error" }))
       .finally(() => setBusyId(null));
   };

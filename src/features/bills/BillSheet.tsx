@@ -1,6 +1,9 @@
-/* Add a month's bill, or edit one. The quick path is one field (today's meter reading)
- * and one question (money received?); month, rent, rate, previous reading, separate
- * statuses and a note sit behind "Change". Totals follow the same rule as the Sheet. */
+/* Make a month's bill, or edit one. One short screen:
+ *   Month | Rent            (rent copied from last month; typed in on the first bill)
+ *   Meter reading | Rate    (last month's reading shown under the field)
+ *   Rent + electricity = total, worked out live with the same rule as the Sheet
+ *   Payment: Not yet / Received
+ * Separate rent/electricity statuses and a note sit behind one link. */
 import { useState, type FormEvent } from "react";
 import { FiChevronDown, FiChevronUp, FiTrash2 } from "react-icons/fi";
 import { billAmounts, nextBillDefaults, readingWentDown } from "../../data/billing";
@@ -54,7 +57,7 @@ const validNumber = (n: number | null) => n === null || (Number.isFinite(n) && n
 export function BillSheet(props: BillSheetProps) {
   const { bill, stayId, onClose } = props;
   const i18n = useI18n();
-  const { t, month } = i18n;
+  const { t } = i18n;
   const ask = useConfirm();
   const { save, busy } = useSave();
   const [form, setForm] = useState(() => initialForm(props));
@@ -70,29 +73,35 @@ export function BillSheet(props: BillSheetProps) {
     Month: !isMonthKey(form.Month) ? t.validation.month : undefined,
     Rent: numbers.Rent === null ? t.validation.required : !validNumber(numbers.Rent) ? t.validation.number : undefined,
     reading: !validNumber(numbers.reading) ? t.validation.number : undefined,
-    previous: !validNumber(numbers.previous) ? t.validation.number : undefined,
     Rate: !validNumber(numbers.Rate) ? t.validation.number : undefined,
   };
   const show = (e: string | undefined) => (tried ? e : undefined);
   const received: Received = form.rentStatus === "Paid" ? "yes" : "no";
 
-  // The quick toggle sets both parts; no previous reading means no electricity to charge yet.
-  const setReceived = (value: Received) => {
-    const status: PaymentStatus = value === "yes" ? "Paid" : "Due";
-    setForm((f) => ({ ...f, rentStatus: status, electricStatus: numbers.previous === null ? "N/A" : status }));
+  /** The statuses the one "Payment" toggle stands for. Electricity is only Paid when there is
+   * an amount to pay: no earlier reading means nothing to charge (N/A), a missing reading
+   * keeps it Due until it is added. */
+  const quickStatuses = () => ({
+    rentStatus: form.rentStatus,
+    electricStatus: (numbers.previous === null || form.electricStatus === "N/A"
+      ? "N/A"
+      : received === "yes" && amounts.charge !== null ? "Paid" : "Due") as PaymentStatus,
+  });
+
+  const toggleDetails = () => {
+    if (!showDetails) setForm((f) => ({ ...f, ...quickStatuses() })); // start from what the toggle meant
+    setShowDetails((v) => !v);
   };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setTried(true);
-    if (Object.values(errors).some(Boolean)) {
-      if (errors.Month || errors.Rent || errors.Rate) setShowDetails(true);
-      return;
-    }
+    if (Object.values(errors).some(Boolean)) return;
+    const statuses = showDetails ? { rentStatus: form.rentStatus, electricStatus: form.electricStatus } : quickStatuses();
     const next = {
       ...(bill ? { BillId: bill.BillId, "Entry date": bill["Entry date"] } : {}),
       StayId: stayId, Month: form.Month, Rent: numbers.Rent, "Meter reading": numbers.reading, "Previous reading": numbers.previous,
-      Rate: numbers.Rate, "Rent status": form.rentStatus, "Electric status": form.electricStatus, Note: form.Note,
+      Rate: numbers.Rate, "Rent status": statuses.rentStatus, "Electric status": statuses.electricStatus, Note: form.Note,
     };
     const saved = await save({ action: "saveBill", bill: next }, t.bill.saved, (data) => withBill(data, next));
     if (saved) onClose();
@@ -106,62 +115,65 @@ export function BillSheet(props: BillSheetProps) {
   const statusOptions = STATUSES.map((s) => ({ value: s, label: t.payment[s] }));
   // A receipt for what this bill has already been paid (as saved, not as being edited).
   const receipt = bill ? receiptHref(props.phone, props.room.Room, receiptLines([bill], "Paid", i18n), i18n) : null;
+  const readingHint = numbers.previous !== null ? t.quickBill.lastReading(numbers.previous) : t.quickBill.noLastReading;
   return (
-    <Sheet open onClose={onClose} size="full" title={isMonthKey(form.Month) ? t.quickBill.forMonth(month(form.Month)) : t.bill.newTitle} subtitle={props.room.Room}
+    <Sheet open busy={busy} onClose={onClose} size="full" title={bill ? t.bill.editTitle : t.quickBill.generate} subtitle={props.room.Room}
       footer={
         <>
-          {bill && <IconButton label={t.common.delete} icon={<FiTrash2 />} className={styles.deleteButton} onClick={remove} disabled={busy} />}
+          {bill && <IconButton label={t.common.delete} icon={<FiTrash2 />} className={styles.deleteButton} onClick={remove} />}
           {receipt && (
             <a className={styles.receiptButton} href={receipt} target="_blank" rel="noreferrer" aria-label={t.receipt.send} title={t.receipt.send}><WhatsAppIcon /></a>
           )}
-          <Button className={styles.saveButton} variant="primary" type="submit" form="bill-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>
+          <Button className={styles.saveButton} variant="primary" type="submit" form="bill-form" loading={busy}>
+            {bill ? t.common.save : t.quickBill.generate}
+          </Button>
         </>
       }>
       <form id="bill-form" onSubmit={submit} noValidate>
-        <label className={styles.bigLabel} htmlFor="bill-reading">{t.quickBill.readingLabel}</label>
-        <input id="bill-reading" className={styles.bigInput + " num"} inputMode="decimal" autoComplete="off" autoFocus={!bill}
-          value={form.reading} onChange={(e) => set("reading")(e.target.value)} placeholder={numbers.previous !== null ? String(numbers.previous) : "0"}
-          aria-invalid={show(errors.reading) ? true : undefined} />
-        <p className={styles.bigHint}>
-          {show(errors.reading) ?? (numbers.previous !== null ? t.quickBill.lastReading(numbers.previous) : t.quickBill.noLastReading)}
-        </p>
-        {wentDown && <p className={styles.hint + " " + styles.hintWarn}>{t.bill.readingDownHint}</p>}
+        <div className={styles.grid2}>
+          <MonthField label={t.bill.month} value={form.Month} onChange={set("Month")} error={show(errors.Month)} />
+          <TextField label={t.bill.rent} prefix="₹" inputMode="numeric" value={form.Rent} onChange={set("Rent")}
+            autoFocus={!bill && numbers.Rent === null} error={show(errors.Rent)} hint={numbers.Rent === null ? t.bill.rentHint : undefined} />
+          <TextField label={t.bill.meterReading} className="num" inputMode="decimal" autoComplete="off" value={form.reading} onChange={set("reading")}
+            placeholder={numbers.previous !== null ? String(numbers.previous) : "0"} autoFocus={!bill && numbers.Rent !== null}
+            error={show(errors.reading)} hint={readingHint} />
+          <TextField label={t.bill.rate} prefix="₹" inputMode="decimal" value={form.Rate} onChange={set("Rate")} placeholder="0" error={show(errors.Rate)} />
+        </div>
+        {wentDown && <p className={styles.hintWarn}>{t.bill.readingDownHint}</p>}
 
         <div className={styles.result} aria-live="polite">
-          <div className={styles.resultRow}><span>{t.bill.rent}</span><span className="num">{formatMoney(numbers.Rent ?? 0)}</span></div>
           <div className={styles.resultRow}>
-            <span>{t.bill.charge}</span>
-            <span className="num">
-              {amounts.charge !== null && amounts.units !== null && numbers.Rate !== null
-                ? t.quickBill.calc(amounts.units, formatMoney(numbers.Rate), formatMoney(amounts.charge))
-                : "–"}
-            </span>
+            <span>{t.bill.rent}</span>
+            <span className="num">{numbers.Rent !== null ? formatMoney(numbers.Rent) : "–"}</span>
           </div>
-          <div className={styles.resultTotal}><span>{t.bill.total}</span><span className="num">{formatMoney(amounts.total)}</span></div>
+          <div className={styles.resultRow}>
+            <span>
+              {t.bill.charge}
+              {amounts.units !== null && numbers.Rate !== null && (
+                <span className={styles.resultSub + " num"}>{t.bill.unitsCount(amounts.units)} × {formatMoney(numbers.Rate)}</span>
+              )}
+              {numbers.previous !== null && numbers.reading === null && <span className={styles.resultSub}>{t.quickBill.readingPending}</span>}
+            </span>
+            <span className="num">{amounts.charge !== null ? formatMoney(amounts.charge) : "–"}</span>
+          </div>
+          <div className={styles.resultTotal}><span>{t.bill.total}</span><span className="num">{numbers.Rent !== null ? formatMoney(amounts.total) : "–"}</span></div>
         </div>
 
         {!showDetails && (
           <div className={styles.statusGroup}>
-            <span className={styles.statusLabel}>{t.quickBill.receivedQ}</span>
-            <Segmented label={t.quickBill.receivedQ} value={received} onChange={setReceived}
+            <span className={styles.statusLabel}>{t.bill.payment}</span>
+            <Segmented label={t.bill.payment} value={received} onChange={(v) => set("rentStatus")(v === "yes" ? "Paid" : "Due")}
               options={[{ value: "no", label: t.quickBill.notYet }, { value: "yes", label: t.quickBill.received }]} />
           </div>
         )}
 
-        <button type="button" className={styles.disclosure} onClick={() => setShowDetails((v) => !v)} aria-expanded={showDetails}>
+        <button type="button" className={styles.disclosure} onClick={toggleDetails} aria-expanded={showDetails}>
           {showDetails ? <FiChevronUp aria-hidden /> : <FiChevronDown aria-hidden />}
-          {showDetails ? t.quickBill.hideDetails : t.quickBill.editDetails}
+          {showDetails ? t.quickBill.hideDetails : t.bill.more}
         </button>
 
         {showDetails && (
           <div className={styles.details}>
-            <div className={styles.grid2}>
-              <MonthField label={t.bill.month} value={form.Month} onChange={set("Month")} error={show(errors.Month)} />
-              <TextField label={t.bill.rent} prefix="₹" inputMode="numeric" value={form.Rent} onChange={set("Rent")} error={show(errors.Rent)} />
-              {/* Comes from last month's bill and is saved with this one; shown, never typed. */}
-              <TextField label={t.bill.previousReading} value={form.previous || "–"} onChange={() => undefined} readOnly tabIndex={-1} aria-readonly="true" />
-              <TextField label={t.bill.rate} prefix="₹" inputMode="decimal" value={form.Rate} onChange={set("Rate")} error={show(errors.Rate)} />
-            </div>
             <div className={styles.statusGroup}>
               <span className={styles.statusLabel}>{t.bill.rentStatus}</span>
               <Segmented label={t.bill.rentStatus} options={statusOptions} value={form.rentStatus} onChange={set("rentStatus")} />
