@@ -1,6 +1,9 @@
 /* Make a month's bill, or edit one. One short screen:
  *   Month | Rent            (rent copied from last month; typed in on the first bill)
  *   Meter reading | Rate    (last month's reading shown under the field)
+ *   On a tenant's first bill in the app there's no earlier reading to carry over, so a
+ *   "Last month's reading" box asks for it (from the paper records kept before the app):
+ *   with it, the first month's electricity is charged like any other.
  *   Rent + electricity = total, worked out live with the same rule as the Sheet
  *   Payment: Not yet / Received
  * Separate rent/electricity statuses and a note sit behind one link.
@@ -10,7 +13,7 @@
  * meter or a heater-heavy month can be real. */
 import { useState, type FormEvent } from "react";
 import { FiChevronDown, FiChevronUp, FiTrash2 } from "react-icons/fi";
-import { billAmounts, HIGH_UNITS, MAX_RATE, nextBillDefaults, rateTooHigh, readingWentDown, sortBills } from "../../data/billing";
+import { billAmounts, HIGH_UNITS, lastReading, MAX_RATE, nextBillDefaults, rateTooHigh, readingWentDown, sortBills } from "../../data/billing";
 import { withBill, withoutBill } from "../../data/changes";
 import { compareMonths, isMonthKey } from "../../data/months";
 import type { Bill, PaymentStatus, Room } from "../../data/types";
@@ -74,9 +77,11 @@ export function BillSheet(props: BillSheetProps) {
   const amounts = billAmounts({ Rent: numbers.Rent, "Meter reading": numbers.reading, "Previous reading": numbers.previous, Rate: numbers.Rate });
   const wentDown = readingWentDown({ "Meter reading": numbers.reading, "Previous reading": numbers.previous });
   const highUnits = amounts.units !== null && amounts.units > HIGH_UNITS;
-  // The bill before this month's, to show what rent was charged then.
-  const earlier = sortBills(props.stayBills).filter((b) => b.BillId !== bill?.BillId && compareMonths(b.Month, form.Month) < 0).pop();
-  const lastRent = earlier?.Rent ?? null;
+  const earlierBills = sortBills(props.stayBills).filter((b) => b.BillId !== bill?.BillId && compareMonths(b.Month, form.Month) < 0);
+  // What rent the bill before this one charged, to catch a typo.
+  const lastRent = earlierBills[earlierBills.length - 1]?.Rent ?? null;
+  // Nothing earlier in the app to carry the reading over from: it's typed in from paper.
+  const previousTyped = lastReading(earlierBills) === null;
   const duplicate = isMonthKey(form.Month) && props.stayBills.some((b) => b.Month === form.Month && b.BillId !== bill?.BillId);
 
   type Key = "Month" | "Rent" | "Rate";
@@ -97,10 +102,11 @@ export function BillSheet(props: BillSheetProps) {
 
   /** The statuses the one "Payment" toggle stands for. Electricity is only Paid when there is
    * an amount to pay: no earlier reading means nothing to charge (N/A), a missing reading
-   * keeps it Due until it is added. */
+   * keeps it Due until it is added. A saved bill set to N/A on purpose stays N/A. */
+  const chosenNA = Boolean(bill) && bill!["Electric status"] === "N/A" && bill!["Previous reading"] !== null;
   const quickStatuses = () => ({
     rentStatus: form.rentStatus,
-    electricStatus: (numbers.previous === null || form.electricStatus === "N/A"
+    electricStatus: (numbers.previous === null || chosenNA
       ? "N/A"
       : received === "yes" && amounts.charge !== null ? "Paid" : "Due") as PaymentStatus,
   });
@@ -132,7 +138,6 @@ export function BillSheet(props: BillSheetProps) {
   const statusOptions = STATUSES.map((s) => ({ value: s, label: t.payment[s] }));
   // A receipt for what this bill has already been paid (as saved, not as being edited).
   const receipt = bill ? receiptHref(props.phone, props.room.Room, receiptLines([bill], "Paid", i18n), i18n) : null;
-  const readingHint = numbers.previous !== null ? t.quickBill.lastReading(numbers.previous) : t.quickBill.noLastReading;
   return (
     <Sheet open busy={busy} onClose={onClose} size="full" title={bill ? t.bill.editTitle : t.quickBill.generate} subtitle={props.room.Room}
       footer={
@@ -151,8 +156,13 @@ export function BillSheet(props: BillSheetProps) {
           <MonthField label={t.bill.month} value={form.Month} onChange={set("Month")} error={show("Month")} />
           <NumberField label={t.bill.rent} prefix="₹" value={form.Rent} onChange={set("Rent")} autoFocus={!bill && numbers.Rent === null}
             error={show("Rent")} hint={numbers.Rent === null ? t.bill.rentHint : lastRent !== null && lastRent !== numbers.Rent ? t.bill.lastRent(formatMoney(lastRent)) : undefined} />
-          <NumberField label={t.bill.meterReading} className="num" decimals={2} value={form.reading} onChange={set("reading")}
-            placeholder={numbers.previous !== null ? String(numbers.previous) : "0"} autoFocus={!bill && numbers.Rent !== null} hint={readingHint} />
+          {previousTyped && (
+            <NumberField label={t.bill.previousReading} className="num" decimals={2} value={form.previous} onChange={set("previous")}
+              placeholder="0" hint={t.bill.previousHint} />
+          )}
+          <NumberField label={previousTyped ? t.bill.thisReading : t.bill.meterReading} className="num" decimals={2} value={form.reading} onChange={set("reading")}
+            placeholder={numbers.previous !== null ? String(numbers.previous) : "0"} autoFocus={!bill && numbers.Rent !== null}
+            hint={!previousTyped && numbers.previous !== null ? t.quickBill.lastReading(numbers.previous) : undefined} />
           <NumberField label={t.bill.rate} prefix="₹" decimals={2} maxDigits={4} value={form.Rate} onChange={set("Rate")} placeholder="0"
             error={show("Rate")} hint={t.bill.rateHint} />
         </div>
@@ -171,6 +181,7 @@ export function BillSheet(props: BillSheetProps) {
                 <span className={styles.resultSub + " num"}>{t.bill.unitsCount(round2(amounts.units))} × {formatMoney(numbers.Rate)}</span>
               )}
               {numbers.previous !== null && numbers.reading === null && <span className={styles.resultSub}>{t.quickBill.readingPending}</span>}
+              {numbers.previous === null && <span className={styles.resultSub}>{t.bill.addPrevious}</span>}
             </span>
             <span className="num">{amounts.charge !== null ? formatMoney(amounts.charge) : "–"}</span>
           </div>

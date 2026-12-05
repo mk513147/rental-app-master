@@ -2,7 +2,8 @@
  * with last month's rent and the room's rate, marked Due. Without a reading the
  * electricity stays Due until the reading is added on the room page. The first bill has
  * no rent to copy, so "Make bill" opens the bill form to type it; so does a room rate that
- * can't be right (₹2800 a unit: the rent typed in the rate box). The box takes digits only;
+ * can't be right (₹2800 a unit: the rent typed in the rate box), and so does having no
+ * earlier reading (the form asks for last month's, from paper). The box takes digits only;
  * a reading lower than last month's is stopped, an unusually high one only warned about.
  * The form waits for the Sheet (spinner, input locked) so the bill shows only once saved.
  * Used on Home (rooms still without a bill) and at the top of a room. */
@@ -37,7 +38,8 @@ export function QuickBill({ stayId, room, stayBills, onFullForm }: QuickBillProp
   const highUnits = units !== null && units > HIGH_UNITS;
   // Nothing to copy, or nothing sensible to copy: the bill form asks instead.
   const rateMissing = next.Rate === null && next["Previous reading"] !== null;
-  const needsForm = next.Rent === null || rateTooHigh(next.Rate) || rateMissing;
+  const noStartReading = next["Previous reading"] === null;
+  const needsForm = next.Rent === null || rateTooHigh(next.Rate) || rateMissing || noStartReading;
   const id = `quick-${stayId}`;
 
   const submit = async (e: FormEvent) => {
@@ -69,6 +71,7 @@ export function QuickBill({ stayId, room, stayBills, onFullForm }: QuickBillProp
         <span className={error ? styles.error : highUnits ? styles.warn : undefined}>
           {error
             ?? (next.Rent === null ? t.quickBill.needsRent
+              : noStartReading ? t.quickBill.needsStartReading
               : rateTooHigh(next.Rate) || rateMissing ? t.quickBill.checkRate
               : highUnits && units !== null ? t.bill.highUnits(Math.round(units))
               : t.quickBill.preview(formatMoney(total)))}

@@ -24,9 +24,9 @@ export interface Strings {
   newRoom: { add: Text; title: Text; added: Text };
   install: { title: Fn<[string]>; text: Text; button: Text; iosSteps: Text; installed: Text; installedText: Text; notNow: Text };
   quickBill: {
-    lastReading: Fn<[number]>; noLastReading: Text;
+    lastReading: Fn<[number]>;
     notYet: Text; received: Text; hideDetails: Text;
-    inlineLabel: Fn<[string]>; readingPending: Text; generate: Text; generated: Fn<[string, string]>; fullForm: Text; preview: Fn<[string]>; needsRent: Text; readingDown: Fn<[number]>; checkRate: Text;
+    inlineLabel: Fn<[string]>; readingPending: Text; generate: Text; generated: Fn<[string, string]>; fullForm: Text; preview: Fn<[string]>; needsRent: Text; readingDown: Fn<[number]>; checkRate: Text; needsStartReading: Text;
   };
   errors: Record<ErrorCode, Text>;
   gate: {
@@ -55,6 +55,7 @@ export interface Strings {
     readingDownHint: Text; saved: Text; deleted: Text; deleteTitle: Text; deleteMessage: Text; firstMonthHint: Text;
     payment: Text; more: Text; rentHint: Text; unitsCount: Fn<[number]>; rateHint: Text; lastRent: Fn<[string]>;
     duplicateMonth: Fn<[string]>; highUnits: Fn<[number]>;
+    previousReading: Text; previousHint: Text; thisReading: Text; addPrevious: Text;
   };
   tenant: {
     newTitle: Text; sectionPersonal: Text; sectionFamily: Text; saved: Text; nameRequired: Text; fields: Record<TenantField, Text>;
@@ -123,12 +124,12 @@ export const en: Strings = {
     iosSteps: "In Safari, tap Share, then 'Add to Home Screen'.", installed: "App installed", installedText: "You're using the installed app.", notNow: "Not now",
   },
   quickBill: {
-    lastReading: (n) => `Last month: ${n}`, noLastReading: "First month, no electricity yet",
+    lastReading: (n) => `Last month: ${n}`,
     notYet: "Not yet", received: "Received",
     hideDetails: "Hide details",
     inlineLabel: (m) => `${m} meter reading`, readingPending: "Meter reading pending", generate: "Make bill", generated: (m, total) => `${m} bill made: ${total}`,
     fullForm: "Full form", preview: (total) => `Bill will be ${total}`, needsRent: "First bill: tap Make bill to set the rent",
-    readingDown: (n) => `Lower than last month (${n}). Check it, or use Full form.`, checkRate: "Check the electricity rate: tap Make bill",
+    readingDown: (n) => `Lower than last month (${n}). Check it, or use Full form.`, checkRate: "Check the electricity rate: tap Make bill", needsStartReading: "Tap Make bill to add last month's reading",
   },
   errors: {
     unknown: "Something went wrong. Try again.",
@@ -196,6 +197,8 @@ export const en: Strings = {
     payment: "Payment", more: "Rent & electricity paid separately? Add a note", rentHint: "Monthly rent for this room", unitsCount: (n) => `${n} units`,
     rateHint: "Price of 1 unit, usually ₹5–15", lastRent: (amount) => `Last month: ${amount}`,
     duplicateMonth: (m) => `${m} already has a bill`, highUnits: (n) => `${n} units in one month is unusually high. Check the reading.`,
+    previousReading: "Last month's reading", previousHint: "From your notebook. Empty for a new meter.",
+    thisReading: "This month's reading", addPrevious: "Add last month's reading to charge it",
   },
   tenant: {
     newTitle: "New person", sectionPersonal: "Personal details", sectionFamily: "Family", saved: "Details saved", nameRequired: "Name is required",
@@ -291,12 +294,12 @@ export const hi: Strings = {
     iosSteps: "Safari में Share दबाएँ, फिर 'Add to Home Screen'।", installed: "ऐप इंस्टॉल है", installedText: "आप इंस्टॉल किया हुआ ऐप चला रहे हैं।", notNow: "अभी नहीं",
   },
   quickBill: {
-    lastReading: (n) => `पिछले महीने: ${n}`, noLastReading: "पहला महीना, अभी बिजली नहीं",
+    lastReading: (n) => `पिछले महीने: ${n}`,
     notYet: "अभी नहीं", received: "मिल गया",
     hideDetails: "कम दिखाएँ",
     inlineLabel: (m) => `${m} की मीटर रीडिंग`, readingPending: "बिजली की रीडिंग बाकी", generate: "बिल बनाएँ", generated: (m, total) => `${m} का बिल बन गया: ${total}`,
     fullForm: "पूरा फ़ॉर्म", preview: (total) => `बिल ${total} बनेगा`, needsRent: "पहला बिल: किराया भरने के लिए बिल बनाएँ दबाएँ",
-    readingDown: (n) => `पिछले महीने (${n}) से कम है। जाँच लें, या पूरा फ़ॉर्म खोलें।`, checkRate: "बिजली रेट जाँचें: बिल बनाएँ दबाएँ",
+    readingDown: (n) => `पिछले महीने (${n}) से कम है। जाँच लें, या पूरा फ़ॉर्म खोलें।`, checkRate: "बिजली रेट जाँचें: बिल बनाएँ दबाएँ", needsStartReading: "पिछली रीडिंग डालने के लिए बिल बनाएँ दबाएँ",
   },
   errors: {
     unknown: "कुछ गड़बड़ हो गई। फिर से कोशिश करें।",
@@ -364,6 +367,8 @@ export const hi: Strings = {
     payment: "भुगतान", more: "किराया और बिजली अलग से जमा? नोट जोड़ें", rentHint: "इस कमरे का मासिक किराया", unitsCount: (n) => `${n} यूनिट`,
     rateHint: "1 यूनिट का दाम, आमतौर पर ₹5–15", lastRent: (amount) => `पिछले महीने: ${amount}`,
     duplicateMonth: (m) => `${m} का बिल पहले से बना है`, highUnits: (n) => `एक महीने में ${n} यूनिट बहुत ज़्यादा है। रीडिंग जाँच लें।`,
+    previousReading: "पिछले महीने की रीडिंग", previousHint: "अपनी कॉपी से। नया मीटर हो तो खाली छोड़ें।",
+    thisReading: "इस महीने की रीडिंग", addPrevious: "बिजली जोड़ने के लिए पिछली रीडिंग डालें",
   },
   tenant: {
     newTitle: "नया व्यक्ति", sectionPersonal: "व्यक्तिगत जानकारी", sectionFamily: "परिवार", saved: "जानकारी सेव हो गई", nameRequired: "नाम ज़रूरी है",

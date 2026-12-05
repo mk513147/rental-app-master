@@ -74,14 +74,17 @@ export function sortBills(bills: Bill[]): Bill[] {
   return [...bills].sort((a, b) => compareMonths(a.Month, b.Month));
 }
 
-/** Last meter reading that was actually entered (0 counts: a new meter starts at 0). */
+/** Last meter reading that was actually entered (0 counts: a new meter starts at 0).
+ * Before any: the starting reading typed on the first bill (from the paper records kept
+ * before the app), so that number carries on until the meter is next read. */
 export function lastReading(bills: Bill[]): number | null {
   const sorted = sortBills(bills);
   for (let i = sorted.length - 1; i >= 0; i--) {
     const reading = sorted[i]["Meter reading"];
     if (has(reading)) return reading;
   }
-  return null;
+  const start = sorted[0]?.["Previous reading"];
+  return has(start) ? start : null;
 }
 
 export interface NewBillDefaults {

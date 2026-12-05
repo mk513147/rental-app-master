@@ -97,6 +97,13 @@ describe("next bill defaults", () => {
     expect(lastReading([bill({ Month: "2026-11", "Meter reading": 746 }), bill({ Month: "2026-12", "Meter reading": null })])).toBe(746);
   });
 
+  it("starts from the reading typed on the first bill (from paper records) until the meter is read", () => {
+    const first = bill({ Month: "2026-11", "Previous reading": 480, "Meter reading": null });
+    expect(lastReading([first])).toBe(480);
+    expect(nextBillDefaults([first], room)).toMatchObject({ "Previous reading": 480, "Electric status": "Due" });
+    expect(lastReading([first, bill({ Month: "2026-12", "Previous reading": 480, "Meter reading": 530 })])).toBe(530);
+  });
+
   it("rolls over the year", () => {
     expect(nextBillDefaults([bill({ Month: "2026-12" })], room).Month).toBe("2027-01");
   });
