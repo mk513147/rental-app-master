@@ -255,7 +255,7 @@ export const en: Strings = {
   },
   appearance: {
     title: "Appearance", theme: "Theme", modes: { system: "Auto", light: "Light", dark: "Dark" }, accent: "Accent colour",
-    accents: { indigo: "Indigo", ocean: "Ocean", emerald: "Emerald", plum: "Plum", graphite: "Graphite" },
+    accents: { indigo: "Indigo", ocean: "Ocean", emerald: "Emerald", plum: "Plum", saffron: "Saffron", graphite: "Graphite" },
   },
   income: {
     title: "Income", calendar: "Jan–Dec", financial: "Apr–Mar", fy: (y) => `FY ${y}–${String(y + 1).slice(2)}`, prevYear: "Previous year", nextYear: "Next year",
@@ -430,7 +430,7 @@ export const hi: Strings = {
   },
   appearance: {
     title: "रूप-रंग", theme: "थीम", modes: { system: "ऑटो", light: "लाइट", dark: "डार्क" }, accent: "रंग",
-    accents: { indigo: "इंडिगो", ocean: "नीला", emerald: "हरा", plum: "बैंगनी", graphite: "ग्रेफ़ाइट" },
+    accents: { indigo: "इंडिगो", ocean: "नीला", emerald: "हरा", plum: "बैंगनी", saffron: "केसरिया", graphite: "ग्रेफ़ाइट" },
   },
   income: {
     title: "आमदनी", calendar: "जन–दिस", financial: "अप्रै–मार्च", fy: (y) => `वित्त वर्ष ${y}–${String(y + 1).slice(2)}`, prevYear: "पिछला साल", nextYear: "अगला साल",

@@ -1,4 +1,4 @@
-/* Design tokens. Light and dark themes, five accent colours (see src/app/theme.ts).
+/* Design tokens. Light and dark themes, six accent colours (see src/app/theme.ts).
  * Every colour in the app comes from here; components never hard-code one. */
 :root {
   color-scheme: light;
@@ -75,6 +75,7 @@
 :root[data-accent="ocean"] { --accent: #0b72c9; }
 :root[data-accent="emerald"] { --accent: #0f8a6a; }
 :root[data-accent="plum"] { --accent: #9b3fc4; }
+:root[data-accent="saffron"] { --accent: #c2410c; }
 :root[data-accent="graphite"] { --accent: #334155; }
 
 :root[data-theme="dark"] {
@@ -134,6 +135,7 @@
 :root[data-theme="dark"][data-accent="ocean"] { --accent: #5cb2ff; }
 :root[data-theme="dark"][data-accent="emerald"] { --accent: #3fd3a4; }
 :root[data-theme="dark"][data-accent="plum"] { --accent: #d394f2; }
+:root[data-theme="dark"][data-accent="saffron"] { --accent: #fb923c; }
 :root[data-theme="dark"][data-accent="graphite"] { --accent: #cbd5e1; }
 
 *,

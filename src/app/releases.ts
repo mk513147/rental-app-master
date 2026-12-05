@@ -19,6 +19,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.2.0",
+    date: "2026-12-05",
+    notes: {
+      en: ["New Saffron colour: pick it in Settings → Appearance."],
+      hi: ["नया केसरिया रंग: सेटिंग्स → रूप-रंग में चुनें।"],
+    },
+  },
+  {
     version: "1.1.0",
     date: "2026-12-05",
     notes: {

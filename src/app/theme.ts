@@ -4,13 +4,14 @@
 import { useSyncExternalStore } from "react";
 
 export type ThemeMode = "system" | "light" | "dark";
-export type Accent = "indigo" | "ocean" | "emerald" | "plum" | "graphite";
+export type Accent = "indigo" | "ocean" | "emerald" | "plum" | "saffron" | "graphite";
 
 export const ACCENTS: { id: Accent; color: string }[] = [
   { id: "indigo", color: "#4f46e5" },
   { id: "ocean", color: "#0b72c9" },
   { id: "emerald", color: "#0f8a6a" },
   { id: "plum", color: "#9b3fc4" },
+  { id: "saffron", color: "#c2410c" },
   { id: "graphite", color: "#334155" },
 ];
 
