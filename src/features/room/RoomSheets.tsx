@@ -2,13 +2,14 @@
  * move the current tenants to History, and the room's own settings. */
 import { useState, type FormEvent } from "react";
 import { FiArchive, FiChevronDown, FiChevronUp, FiPlus, FiX } from "react-icons/fi";
+import { MAX_RATE, rateTooHigh } from "../../data/billing";
 import { addMonths, currentMonth, isMonthKey } from "../../data/months";
 import { tenantNames, type StayView } from "../../data/selectors";
 import type { DepositStatus, Room, Stay, TenantDraft, TenantField } from "../../data/types";
 import { useI18n } from "../../i18n/language";
 import { formatMoney, numberToInput, parseNumberInput } from "../../lib/format";
 import { Button } from "../../ui/Button";
-import { TextAreaField, TextField } from "../../ui/Field";
+import { NumberField, TextAreaField, TextField } from "../../ui/Field";
 import { MonthField } from "../../ui/MonthField";
 import { Segmented } from "../../ui/Segmented";
 import { Sheet } from "../../ui/Sheet";
@@ -69,9 +70,9 @@ export function StartStaySheet({ room, onClose }: { room: Room; onClose: () => v
       <form id="stay-form" onSubmit={submit} noValidate>
         <div className={styles.grid2}>
           <MonthField label={t.startStay.startMonth} value={startMonth} onChange={setStartMonth} error={tried ? errors.month : undefined} />
-          <TextField label={t.startStay.dueDay} inputMode="numeric" value={dueDay} onChange={setDueDay} error={tried ? errors.dueDay : undefined} />
+          <NumberField label={t.startStay.dueDay} maxDigits={2} value={dueDay} onChange={setDueDay} error={tried ? errors.dueDay : undefined} />
         </div>
-        <TextField label={t.deposit.amount} optional prefix="₹" inputMode="numeric" value={deposit} onChange={setDeposit} error={tried ? errors.deposit : undefined} />
+        <NumberField label={t.deposit.amount} optional prefix="₹" value={deposit} onChange={setDeposit} error={tried ? errors.deposit : undefined} />
 
         {people.map((person, i) => (
           <section key={i} className={styles.person} aria-label={t.startStay.tenantN(i + 1)}>
@@ -156,7 +157,7 @@ export function RoomSettingsSheet({ room, onClose, onMoveToHistory }: { room?: R
   const rateValue = parseNumberInput(rate);
   const errors = {
     name: name.trim() ? undefined : t.validation.required,
-    rate: rateValue !== null && Number.isFinite(rateValue) && rateValue >= 0 ? undefined : t.validation.number,
+    rate: rateValue === null ? t.validation.required : rateTooHigh(rateValue) ? t.validation.rateTooHigh(formatMoney(MAX_RATE)) : undefined,
     dueDay: isDueDay(parseNumberInput(dueDay)) ? undefined : t.validation.dueDay,
   };
 
@@ -177,8 +178,10 @@ export function RoomSettingsSheet({ room, onClose, onMoveToHistory }: { room?: R
       <form id="room-form" onSubmit={submit} noValidate>
         <TextField label={t.roomSettings.roomName} value={name} onChange={setName} error={tried ? errors.name : undefined} />
         <div className={styles.grid2}>
-          <TextField label={t.roomSettings.electricRate} prefix="₹" inputMode="decimal" value={rate} onChange={setRate} error={tried ? errors.rate : undefined} />
-          <TextField label={t.roomSettings.dueDay} inputMode="numeric" value={dueDay} onChange={setDueDay} error={tried ? errors.dueDay : undefined} />
+          {/* A rent typed here (₹2800 a unit) is shown at once: it would be charged on every bill. */}
+          <NumberField label={t.roomSettings.electricRate} prefix="₹" decimals={2} maxDigits={4} value={rate} onChange={setRate} placeholder="0"
+            error={tried || rateTooHigh(rateValue) ? errors.rate : undefined} hint={t.bill.rateHint} />
+          <NumberField label={t.roomSettings.dueDay} maxDigits={2} value={dueDay} onChange={setDueDay} error={tried ? errors.dueDay : undefined} />
         </div>
         <TextAreaField label={t.roomSettings.notes} optional value={notes} onChange={setNotes} />
       </form>
@@ -217,7 +220,7 @@ export function StaySheet({ room, stay, onClose }: { room: Room; stay: Stay; onC
     <Sheet open busy={busy} onClose={onClose} title={t.deposit.edit} subtitle={room.Room}
       footer={<Button variant="primary" block type="submit" form="stay-details-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>}>
       <form id="stay-details-form" onSubmit={submit} noValidate>
-        <TextField label={t.deposit.amount} prefix="₹" inputMode="numeric" value={deposit} onChange={setDeposit} error={error} autoFocus />
+        <NumberField label={t.deposit.amount} prefix="₹" value={deposit} onChange={setDeposit} error={error} autoFocus />
         {Boolean(amount) && (
           <div className={styles.depositChoice}>
             <span className={styles.choiceLabel}>{t.deposit.label}</span>

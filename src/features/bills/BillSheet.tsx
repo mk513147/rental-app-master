@@ -3,18 +3,22 @@
  *   Meter reading | Rate    (last month's reading shown under the field)
  *   Rent + electricity = total, worked out live with the same rule as the Sheet
  *   Payment: Not yet / Received
- * Separate rent/electricity statuses and a note sit behind one link. */
+ * Separate rent/electricity statuses and a note sit behind one link.
+ * Number boxes take digits only. Slips a landlord can make are caught: the same month
+ * twice and a per-unit rate that is really the rent (shown at once); no rent, or a reading
+ * with no rate (on saving). A lower or unusually high reading only warns, since a replaced
+ * meter or a heater-heavy month can be real. */
 import { useState, type FormEvent } from "react";
 import { FiChevronDown, FiChevronUp, FiTrash2 } from "react-icons/fi";
-import { billAmounts, nextBillDefaults, readingWentDown } from "../../data/billing";
+import { billAmounts, HIGH_UNITS, MAX_RATE, nextBillDefaults, rateTooHigh, readingWentDown, sortBills } from "../../data/billing";
 import { withBill, withoutBill } from "../../data/changes";
-import { isMonthKey } from "../../data/months";
+import { compareMonths, isMonthKey } from "../../data/months";
 import type { Bill, PaymentStatus, Room } from "../../data/types";
 import { useI18n } from "../../i18n/language";
 import { formatMoney, numberToInput, parseNumberInput } from "../../lib/format";
 import { Button, IconButton } from "../../ui/Button";
 import { useConfirm } from "../../ui/Confirm";
-import { TextAreaField, TextField } from "../../ui/Field";
+import { NumberField, TextAreaField } from "../../ui/Field";
 import { MonthField } from "../../ui/MonthField";
 import { Segmented } from "../../ui/Segmented";
 import { Sheet } from "../../ui/Sheet";
@@ -37,6 +41,8 @@ interface BillSheetProps {
 
 const STATUSES: PaymentStatus[] = ["Paid", "Due", "N/A"];
 type Received = "no" | "yes";
+/** Readings can have decimals; keep 1500.5 − 487.2 from showing as 1013.3000000000001. */
+const round2 = (n: number) => Math.round(n * 100) / 100;
 
 function initialForm({ bill, stayBills, room }: BillSheetProps) {
   const source = bill ?? { ...nextBillDefaults(stayBills, room), "Meter reading": null, "Rent status": "Due" as PaymentStatus, Note: "" };
@@ -52,12 +58,10 @@ function initialForm({ bill, stayBills, room }: BillSheetProps) {
   };
 }
 
-const validNumber = (n: number | null) => n === null || (Number.isFinite(n) && n >= 0);
-
 export function BillSheet(props: BillSheetProps) {
   const { bill, stayId, onClose } = props;
   const i18n = useI18n();
-  const { t } = i18n;
+  const { t, month } = i18n;
   const ask = useConfirm();
   const { save, busy } = useSave();
   const [form, setForm] = useState(() => initialForm(props));
@@ -69,13 +73,26 @@ export function BillSheet(props: BillSheetProps) {
   const numbers = { Rent: parseNumberInput(form.Rent), reading: parseNumberInput(form.reading), previous: parseNumberInput(form.previous), Rate: parseNumberInput(form.Rate) };
   const amounts = billAmounts({ Rent: numbers.Rent, "Meter reading": numbers.reading, "Previous reading": numbers.previous, Rate: numbers.Rate });
   const wentDown = readingWentDown({ "Meter reading": numbers.reading, "Previous reading": numbers.previous });
-  const errors = {
-    Month: !isMonthKey(form.Month) ? t.validation.month : undefined,
-    Rent: numbers.Rent === null ? t.validation.required : !validNumber(numbers.Rent) ? t.validation.number : undefined,
-    reading: !validNumber(numbers.reading) ? t.validation.number : undefined,
-    Rate: !validNumber(numbers.Rate) ? t.validation.number : undefined,
+  const highUnits = amounts.units !== null && amounts.units > HIGH_UNITS;
+  // The bill before this month's, to show what rent was charged then.
+  const earlier = sortBills(props.stayBills).filter((b) => b.BillId !== bill?.BillId && compareMonths(b.Month, form.Month) < 0).pop();
+  const lastRent = earlier?.Rent ?? null;
+  const duplicate = isMonthKey(form.Month) && props.stayBills.some((b) => b.Month === form.Month && b.BillId !== bill?.BillId);
+
+  type Key = "Month" | "Rent" | "Rate";
+  // Shown as soon as they happen: a clear slip, not a field still to fill in.
+  const now: Partial<Record<Key, string>> = {
+    Month: duplicate ? t.bill.duplicateMonth(month(form.Month)) : undefined,
+    Rate: rateTooHigh(numbers.Rate) ? t.validation.rateTooHigh(formatMoney(MAX_RATE)) : undefined,
   };
-  const show = (e: string | undefined) => (tried ? e : undefined);
+  // Shown once Save has been tried.
+  const later: Partial<Record<Key, string>> = {
+    Month: !isMonthKey(form.Month) ? t.validation.month : undefined,
+    Rent: numbers.Rent === null ? t.validation.required : undefined,
+    Rate: numbers.Rate === null && numbers.previous !== null && numbers.reading !== null ? t.validation.rateNeeded : undefined,
+  };
+  const hasErrors = [...Object.values(now), ...Object.values(later)].some(Boolean);
+  const show = (key: Key) => now[key] ?? (tried ? later[key] : undefined);
   const received: Received = form.rentStatus === "Paid" ? "yes" : "no";
 
   /** The statuses the one "Payment" toggle stands for. Electricity is only Paid when there is
@@ -96,7 +113,7 @@ export function BillSheet(props: BillSheetProps) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setTried(true);
-    if (Object.values(errors).some(Boolean)) return;
+    if (hasErrors) return;
     const statuses = showDetails ? { rentStatus: form.rentStatus, electricStatus: form.electricStatus } : quickStatuses();
     const next = {
       ...(bill ? { BillId: bill.BillId, "Entry date": bill["Entry date"] } : {}),
@@ -131,15 +148,16 @@ export function BillSheet(props: BillSheetProps) {
       }>
       <form id="bill-form" onSubmit={submit} noValidate>
         <div className={styles.grid2}>
-          <MonthField label={t.bill.month} value={form.Month} onChange={set("Month")} error={show(errors.Month)} />
-          <TextField label={t.bill.rent} prefix="₹" inputMode="numeric" value={form.Rent} onChange={set("Rent")}
-            autoFocus={!bill && numbers.Rent === null} error={show(errors.Rent)} hint={numbers.Rent === null ? t.bill.rentHint : undefined} />
-          <TextField label={t.bill.meterReading} className="num" inputMode="decimal" autoComplete="off" value={form.reading} onChange={set("reading")}
-            placeholder={numbers.previous !== null ? String(numbers.previous) : "0"} autoFocus={!bill && numbers.Rent !== null}
-            error={show(errors.reading)} hint={readingHint} />
-          <TextField label={t.bill.rate} prefix="₹" inputMode="decimal" value={form.Rate} onChange={set("Rate")} placeholder="0" error={show(errors.Rate)} />
+          <MonthField label={t.bill.month} value={form.Month} onChange={set("Month")} error={show("Month")} />
+          <NumberField label={t.bill.rent} prefix="₹" value={form.Rent} onChange={set("Rent")} autoFocus={!bill && numbers.Rent === null}
+            error={show("Rent")} hint={numbers.Rent === null ? t.bill.rentHint : lastRent !== null && lastRent !== numbers.Rent ? t.bill.lastRent(formatMoney(lastRent)) : undefined} />
+          <NumberField label={t.bill.meterReading} className="num" decimals={2} value={form.reading} onChange={set("reading")}
+            placeholder={numbers.previous !== null ? String(numbers.previous) : "0"} autoFocus={!bill && numbers.Rent !== null} hint={readingHint} />
+          <NumberField label={t.bill.rate} prefix="₹" decimals={2} maxDigits={4} value={form.Rate} onChange={set("Rate")} placeholder="0"
+            error={show("Rate")} hint={t.bill.rateHint} />
         </div>
         {wentDown && <p className={styles.hintWarn}>{t.bill.readingDownHint}</p>}
+        {highUnits && amounts.units !== null && <p className={styles.hintWarn}>{t.bill.highUnits(round2(amounts.units))}</p>}
 
         <div className={styles.result} aria-live="polite">
           <div className={styles.resultRow}>
@@ -150,7 +168,7 @@ export function BillSheet(props: BillSheetProps) {
             <span>
               {t.bill.charge}
               {amounts.units !== null && numbers.Rate !== null && (
-                <span className={styles.resultSub + " num"}>{t.bill.unitsCount(amounts.units)} × {formatMoney(numbers.Rate)}</span>
+                <span className={styles.resultSub + " num"}>{t.bill.unitsCount(round2(amounts.units))} × {formatMoney(numbers.Rate)}</span>
               )}
               {numbers.previous !== null && numbers.reading === null && <span className={styles.resultSub}>{t.quickBill.readingPending}</span>}
             </span>

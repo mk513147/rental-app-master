@@ -1,5 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { useI18n } from "../i18n/language";
+import { cleanNumberInput } from "../lib/format";
 import { cx } from "../lib/cx";
 import styles from "./Field.module.css";
 
@@ -61,6 +62,22 @@ export function TextField({ label, value, onChange, optional, hint, error, prefi
         </div>
       ) : input}
     </Field>
+  );
+}
+
+type NumberFieldProps = Omit<TextFieldProps, "inputMode" | "type"> & {
+  /** Digits allowed after the point; 0 (default) for whole numbers like rupees of rent. */
+  decimals?: number;
+  /** Digits allowed before the point. */
+  maxDigits?: number;
+};
+
+/** A TextField for amounts and readings: shows the number keyboard and keeps only a valid
+ * number as it's typed or pasted, so letters never reach the form. */
+export function NumberField({ decimals = 0, maxDigits = 7, onChange, ...rest }: NumberFieldProps) {
+  return (
+    <TextField inputMode={decimals ? "decimal" : "numeric"} autoComplete="off" {...rest}
+      onChange={(value) => onChange(cleanNumberInput(value, decimals, maxDigits))} />
   );
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountDue, billAmounts, lastReading, nextBillDefaults, paidVersion, readingPending, readingWentDown } from "./billing";
+import { amountDue, billAmounts, lastReading, MAX_RATE, nextBillDefaults, paidVersion, rateTooHigh, readingPending, readingWentDown } from "./billing";
 import type { Bill, PaymentStatus, Room } from "./types";
 
 function bill(extra: Partial<Bill>): Bill {
@@ -100,6 +100,17 @@ describe("next bill defaults", () => {
   it("rolls over the year", () => {
     expect(nextBillDefaults([bill({ Month: "2026-12" })], room).Month).toBe("2027-01");
   });
+
+  it("skips a room rate no electricity costs (the rent typed in the rate box)", () => {
+    const wrongRoom = { ...room, "Electric rate": 2800 };
+    expect(nextBillDefaults([bill({ Rate: 8 })], wrongRoom).Rate).toBe(8);
+    expect(nextBillDefaults([], wrongRoom).Rate).toBe(null);
+  });
+});
+
+describe("rateTooHigh", () => {
+  it.each([[null, false], [0, false], [9, false], [MAX_RATE, false], [MAX_RATE + 1, true], [2800, true]])("%s → %s", (rate, out) =>
+    expect(rateTooHigh(rate)).toBe(out));
 });
 
 describe("marking received", () => {

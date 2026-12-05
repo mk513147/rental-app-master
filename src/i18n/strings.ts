@@ -26,7 +26,7 @@ export interface Strings {
   quickBill: {
     lastReading: Fn<[number]>; noLastReading: Text;
     notYet: Text; received: Text; hideDetails: Text;
-    inlineLabel: Fn<[string]>; readingPending: Text; generate: Text; generated: Fn<[string, string]>; fullForm: Text; preview: Fn<[string]>; needsRent: Text;
+    inlineLabel: Fn<[string]>; readingPending: Text; generate: Text; generated: Fn<[string, string]>; fullForm: Text; preview: Fn<[string]>; needsRent: Text; readingDown: Fn<[number]>; checkRate: Text;
   };
   errors: Record<ErrorCode, Text>;
   gate: {
@@ -53,7 +53,8 @@ export interface Strings {
     editTitle: Text; month: Text; rent: Text; meterReading: Text; meterHint: Text;
     rate: Text; rentStatus: Text; electricStatus: Text; note: Text; units: Text; charge: Text; total: Text;
     readingDownHint: Text; saved: Text; deleted: Text; deleteTitle: Text; deleteMessage: Text; firstMonthHint: Text;
-    payment: Text; more: Text; rentHint: Text; unitsCount: Fn<[number]>;
+    payment: Text; more: Text; rentHint: Text; unitsCount: Fn<[number]>; rateHint: Text; lastRent: Fn<[string]>;
+    duplicateMonth: Fn<[string]>; highUnits: Fn<[number]>;
   };
   tenant: {
     newTitle: Text; sectionPersonal: Text; sectionFamily: Text; saved: Text; nameRequired: Text; fields: Record<TenantField, Text>;
@@ -90,7 +91,7 @@ export interface Strings {
     label: Text; amount: Text; status: Record<"Held" | "Returned", Text>; none: Text; edit: Text; saved: Text; onLeave: Text; returned: Text; kept: Text; stayNote: Text;
   };
   audit: { changed: Fn<[string, string]> };
-  validation: { required: Text; number: Text; dueDay: Text; month: Text };
+  validation: { required: Text; number: Text; dueDay: Text; month: Text; rateTooHigh: Fn<[string]>; rateNeeded: Text };
 }
 
 export type ErrorCode =
@@ -127,6 +128,7 @@ export const en: Strings = {
     hideDetails: "Hide details",
     inlineLabel: (m) => `${m} meter reading`, readingPending: "Meter reading pending", generate: "Make bill", generated: (m, total) => `${m} bill made: ${total}`,
     fullForm: "Full form", preview: (total) => `Bill will be ${total}`, needsRent: "First bill: tap Make bill to set the rent",
+    readingDown: (n) => `Lower than last month (${n}). Check it, or use Full form.`, checkRate: "Check the electricity rate: tap Make bill",
   },
   errors: {
     unknown: "Something went wrong. Try again.",
@@ -187,11 +189,13 @@ export const en: Strings = {
   },
   bill: {
     editTitle: "Edit bill", month: "Month", rent: "Rent", meterReading: "Meter reading", meterHint: "Leave empty if not read yet",
-    rate: "Rate per unit", rentStatus: "Rent", electricStatus: "Electricity", note: "Note",
+    rate: "Electricity / unit", rentStatus: "Rent", electricStatus: "Electricity", note: "Note",
     units: "Units used", charge: "Electricity", total: "Total", readingDownHint: "This reading is lower than last month's, so no electricity is charged. Check it.",
     saved: "Bill saved", deleted: "Bill deleted", deleteTitle: "Delete this bill?", deleteMessage: "It will be removed from the Sheet. This can't be undone.",
     firstMonthHint: "First month: electricity starts from next month's reading.",
     payment: "Payment", more: "Rent & electricity paid separately? Add a note", rentHint: "Monthly rent for this room", unitsCount: (n) => `${n} units`,
+    rateHint: "Price of 1 unit, usually ₹5–15", lastRent: (amount) => `Last month: ${amount}`,
+    duplicateMonth: (m) => `${m} already has a bill`, highUnits: (n) => `${n} units in one month is unusually high. Check the reading.`,
   },
   tenant: {
     newTitle: "New person", sectionPersonal: "Personal details", sectionFamily: "Family", saved: "Details saved", nameRequired: "Name is required",
@@ -211,7 +215,7 @@ export const en: Strings = {
     title: "Move to History", endMonth: "Last month of stay", confirm: "Move to History", moved: "Moved to History. The room is now empty.",
     message: (names) => `${names} and all their bills will move to History. The room will show as empty.`,
   },
-  roomSettings: { title: "Room settings", roomName: "Room name", electricRate: "Rate per unit", dueDay: "Rent due day", notes: "Notes", saved: "Room saved" },
+  roomSettings: { title: "Room settings", roomName: "Room name", electricRate: "Electricity rate / unit", dueDay: "Rent due day", notes: "Notes", saved: "Room saved" },
   history: {
     emptyTitle: "No past tenants", emptyText: "When tenants leave, use Move to History on their room. They will show up here.",
     range: (a, b) => `${a} – ${b}`, billsCount: (n) => (n === 1 ? "1 bill" : `${n} bills`), notFound: "This stay isn't in History.", readOnly: "Past stay: read only",
@@ -258,7 +262,10 @@ export const en: Strings = {
     onLeave: "Deposit", returned: "Returned", kept: "Not returned yet", stayNote: "Note",
   },
   audit: { changed: (name, when) => `Last changed by ${name} · ${when}` },
-  validation: { required: "Required", number: "Enter a number", dueDay: "1 to 31", month: "Choose a month" },
+  validation: {
+    required: "Required", number: "Enter a number", dueDay: "1 to 31", month: "Choose a month",
+    rateTooHigh: (max) => `Too high for 1 unit (max ${max}). Is this the rent?`, rateNeeded: "Needed to charge electricity",
+  },
 };
 
 export const hi: Strings = {
@@ -289,6 +296,7 @@ export const hi: Strings = {
     hideDetails: "कम दिखाएँ",
     inlineLabel: (m) => `${m} की मीटर रीडिंग`, readingPending: "बिजली की रीडिंग बाकी", generate: "बिल बनाएँ", generated: (m, total) => `${m} का बिल बन गया: ${total}`,
     fullForm: "पूरा फ़ॉर्म", preview: (total) => `बिल ${total} बनेगा`, needsRent: "पहला बिल: किराया भरने के लिए बिल बनाएँ दबाएँ",
+    readingDown: (n) => `पिछले महीने (${n}) से कम है। जाँच लें, या पूरा फ़ॉर्म खोलें।`, checkRate: "बिजली रेट जाँचें: बिल बनाएँ दबाएँ",
   },
   errors: {
     unknown: "कुछ गड़बड़ हो गई। फिर से कोशिश करें।",
@@ -349,11 +357,13 @@ export const hi: Strings = {
   },
   bill: {
     editTitle: "बिल बदलें", month: "महीना", rent: "किराया", meterReading: "मीटर रीडिंग", meterHint: "अभी रीडिंग नहीं ली तो खाली छोड़ें",
-    rate: "प्रति यूनिट रेट", rentStatus: "किराया", electricStatus: "बिजली", note: "नोट",
+    rate: "बिजली / यूनिट", rentStatus: "किराया", electricStatus: "बिजली", note: "नोट",
     units: "खर्च यूनिट", charge: "बिजली", total: "कुल", readingDownHint: "यह रीडिंग पिछले महीने से कम है, इसलिए बिजली नहीं जोड़ी गई। एक बार जाँच लें।",
     saved: "बिल सेव हो गया", deleted: "बिल हटा दिया", deleteTitle: "यह बिल हटाएँ?", deleteMessage: "यह शीट से हट जाएगा। इसे वापस नहीं ला सकते।",
     firstMonthHint: "पहला महीना: बिजली अगले महीने की रीडिंग से जुड़ेगी।",
     payment: "भुगतान", more: "किराया और बिजली अलग से जमा? नोट जोड़ें", rentHint: "इस कमरे का मासिक किराया", unitsCount: (n) => `${n} यूनिट`,
+    rateHint: "1 यूनिट का दाम, आमतौर पर ₹5–15", lastRent: (amount) => `पिछले महीने: ${amount}`,
+    duplicateMonth: (m) => `${m} का बिल पहले से बना है`, highUnits: (n) => `एक महीने में ${n} यूनिट बहुत ज़्यादा है। रीडिंग जाँच लें।`,
   },
   tenant: {
     newTitle: "नया व्यक्ति", sectionPersonal: "व्यक्तिगत जानकारी", sectionFamily: "परिवार", saved: "जानकारी सेव हो गई", nameRequired: "नाम ज़रूरी है",
@@ -420,5 +430,8 @@ export const hi: Strings = {
     onLeave: "जमानत", returned: "लौटा दी", kept: "अभी नहीं लौटाई", stayNote: "नोट",
   },
   audit: { changed: (name, when) => `आखिरी बदलाव ${name} · ${when}` },
-  validation: { required: "ज़रूरी है", number: "संख्या डालें", dueDay: "1 से 31", month: "महीना चुनें" },
+  validation: {
+    required: "ज़रूरी है", number: "संख्या डालें", dueDay: "1 से 31", month: "महीना चुनें",
+    rateTooHigh: (max) => `1 यूनिट के लिए बहुत ज़्यादा (अधिकतम ${max})। कहीं यह किराया तो नहीं?`, rateNeeded: "बिजली जोड़ने के लिए ज़रूरी",
+  },
 };

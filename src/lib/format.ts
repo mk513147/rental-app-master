@@ -11,6 +11,16 @@ export function parseNumberInput(text: string): number | null {
   return trimmed === "" ? null : Number(trimmed);
 }
 
+/** What a number box keeps of what was typed or pasted: digits only ("₹6,000" → "6000"),
+ * Hindi-keyboard digits turned into 0–9, at most one decimal point when `decimals` allows
+ * one, and no more than `maxDigits` before the point. Letters are dropped as they're typed. */
+export function cleanNumberInput(text: string, decimals = 0, maxDigits = 9): string {
+  const ascii = text.replace(/[\u0966-\u096F]/g, (d) => String(d.charCodeAt(0) - 0x0966));
+  const [whole, ...rest] = ascii.replace(decimals ? /[^\d.]/g : /\D/g, "").split(".");
+  const digits = whole.replace(/^0+(?=\d)/, "").slice(0, maxDigits);
+  return rest.length ? `${digits || "0"}.${rest.join("").slice(0, decimals)}` : digits;
+}
+
 export function numberToInput(value: number | null | undefined): string {
   return value === null || value === undefined ? "" : String(value);
 }

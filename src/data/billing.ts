@@ -16,6 +16,18 @@ export interface BillAmounts {
 
 const has = (n: number | null | undefined): n is number => typeof n === "number" && Number.isFinite(n);
 
+/** Highest believable price of one unit of electricity. Home tariffs are about ₹3–15, and
+ * landlords charge a little more; anything above this is a slip, usually the rent typed in
+ * the wrong box. */
+export const MAX_RATE = 50;
+/** More units than this in one month is unusual for a rented room: a reading worth checking. */
+export const HIGH_UNITS = 1000;
+
+/** True for a per-unit rate no electricity costs (e.g. ₹2800: the rent in the wrong box). */
+export function rateTooHigh(rate: number | null | undefined): boolean {
+  return has(rate) && rate > MAX_RATE;
+}
+
 export function billAmounts(bill: Pick<Bill, "Rent" | "Meter reading" | "Previous reading" | "Rate">): BillAmounts {
   const reading = bill["Meter reading"];
   const previous = bill["Previous reading"];
@@ -89,7 +101,8 @@ export function nextBillDefaults(stayBills: Bill[], room: Room | undefined, now:
     Month: last ? addMonths(last.Month, 1) : currentMonth(now),
     Rent: last?.Rent ?? null,
     "Previous reading": previous,
-    Rate: room?.["Electric rate"] ?? last?.Rate ?? null,
+    // The room's rate, unless it's clearly a mistake; then what the last bill was charged at.
+    Rate: [room?.["Electric rate"], last?.Rate].find((rate): rate is number => has(rate) && !rateTooHigh(rate)) ?? null,
     // The first month has no earlier reading, so there is no electricity to charge yet.
     "Electric status": previous === null ? "N/A" : "Due",
   };
