@@ -6,14 +6,14 @@
  * the guess straight away while the Sheet saves; when the Sheet answers, its data replaces
  * the guess (with any still-pending guesses re-applied on top). If the Sheet refuses, the
  * guess is dropped and the error is thrown to the caller.
- * Signed out (password reset, switched off, logged out elsewhere): the device forgets its
- * login and shows the login screen.
+ * Google sign-in running out is handled under the calls (src/api/google.ts asks to
+ * continue), so a save waits for it instead of failing.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { callApi, errorCode, type Action, type ApiReply } from "../api/client";
-import { setConnection, type Connection } from "../api/connection";
+import { callApi, errorCode, type ApiReply, type WriteAction } from "../api/client";
+import type { Connection } from "../api/connection";
 import { clearCachedData, readCachedData, writeCachedData } from "./cache";
-import type { AppUser, Me, RentalData } from "./types";
+import type { Me, RentalData } from "./types";
 
 type LoadState =
   | { status: "loading" }
@@ -21,14 +21,11 @@ type LoadState =
   | { status: "ready"; data: RentalData };
 
 type Change = (data: RentalData) => RentalData;
-type WriteAction = Exclude<Action, { action: "load" }>;
 
 interface Store {
   state: LoadState;
   /** Who is logged in; null until the Sheet has said (only on the very first open). */
   me: Me | null;
-  /** People who can log in (owners only). */
-  users: AppUser[];
   /** A background refresh or save is in flight. */
   syncing: boolean;
   reload: () => void;
@@ -37,13 +34,12 @@ interface Store {
 }
 
 const StoreContext = createContext<Store | null>(null);
-const SIGNED_OUT = "signed_out";
 
 export function StoreProvider({ connection, children }: { connection: Connection; children: ReactNode }) {
-  const cached = useMemo(() => readCachedData(connection.url), [connection.url]);
+  const key = connection.spreadsheetId;
+  const cached = useMemo(() => readCachedData(key), [key]);
   const [server, setServer] = useState<RentalData | null>(cached?.data ?? null);
   const [me, setMe] = useState<Me | null>(cached?.me ?? null);
-  const [users, setUsers] = useState<AppUser[]>(cached?.users ?? []);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [pending, setPending] = useState<{ id: number; apply: Change }[]>([]);
   const [inFlight, setInFlight] = useState(0);
@@ -51,18 +47,21 @@ export function StoreProvider({ connection, children }: { connection: Connection
   const nextId = useRef(1);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
+  // The latest "who", for the cache; a ref so saving doesn't restart the load effect.
+  const meRef = useRef(me);
   const accept = useCallback((reply: ApiReply) => {
     setServer(reply.data);
-    if (reply.me) setMe(reply.me);
-    setUsers(reply.users ?? []);
+    if (reply.me) {
+      meRef.current = reply.me;
+      setMe(reply.me);
+    }
     setLoadError(null);
-    writeCachedData(connection.url, reply);
-  }, [connection.url]);
+    writeCachedData(key, { data: reply.data, me: meRef.current ?? undefined });
+  }, [key]);
 
-  /** Lost access: never keep showing the old copy. A lost login goes back to the login screen. */
+  /** Lost access to the Sheet (deleted, or no longer shared): never keep showing the old copy. */
   const lostAccess = useCallback((code: string) => {
-    if (code === SIGNED_OUT) setConnection(null);
-    else if (code === "wrong_key") {
+    if (code === "sheet_missing") {
       clearCachedData();
       setServer(null);
     }
@@ -126,7 +125,7 @@ export function StoreProvider({ connection, children }: { connection: Connection
     return { status: "loading" };
   }, [server, pending, loadError]);
 
-  const value = useMemo(() => ({ state, me, users, syncing: inFlight > 0, reload, run }), [state, me, users, inFlight, reload, run]);
+  const value = useMemo(() => ({ state, me, syncing: inFlight > 0, reload, run }), [state, me, inFlight, reload, run]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

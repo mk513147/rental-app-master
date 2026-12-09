@@ -1,43 +1,26 @@
-/* Where the Sheet backend lives (Apps Script /exec URL) and how this device proves who it
- * is: a login token (after a username + password login) or the owner's master access key.
- * The URL of the live Sheet is built in (it returns nothing without a token or key); the
- * token or key is kept in localStorage on this device only, never in the code or the repo.
- * Setup links put values in the #fragment (e.g. /connect#u=priya), which browsers never
- * send to any server.
+/* Which spreadsheet this device works with. Kept in localStorage on this device only; the
+ * Google sign-in itself is in google.ts. Each Google account remembers its last Sheet, so
+ * signing in again opens it straight away.
  */
 import { useSyncExternalStore } from "react";
 import { clearCachedData, writeCachedData, type Cached } from "../data/cache";
 
 export interface Connection {
-  url: string;
-  /** The owner's master access key (first setup, or when every password is forgotten). */
-  key?: string;
-  /** A login session from the Users tab. */
-  token?: string;
+  spreadsheetId: string;
+  /** The spreadsheet's name in Drive. */
+  title: string;
+  /** Dev only: made-up data kept in this browser instead of a Google Sheet. */
+  demo?: boolean;
 }
 
-/** The live Sheet's web app. Dev builds leave it out so they talk to the local mock instead. */
-const LIVE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzrj_oY1SeAqtrKmbv6Q9ocursCuHi8PShrL8nfivxmymotuxQrSxh868thMeE8i_aQ/exec";
-export const BUILT_IN_API_URL: string | null = import.meta.env.DEV ? null : LIVE_SHEET_API_URL;
-
-const STORAGE_KEY = "rental_app_connection_v1";
-const API_URL_PATTERNS = [
-  /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/,
-  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/exec$/, // local mock API (vite-plugins/mockSheetApi.ts)
-];
-const MIN_KEY_LENGTH = 8;
+const STORAGE_KEY = "rentbook_connection_v2";
+const LAST_SHEET_PREFIX = "rentbook_last_sheet_";
+/** Before 2.0: the Apps Script URL and a login token. Removed on first start. */
+const OLD_KEYS = ["rental_app_connection_v1"];
 
 const listeners = new Set<() => void>();
 let cachedRaw: string | null | undefined;
 let cached: Connection | null = null;
-
-export function isValidApiUrl(url: string): boolean {
-  return API_URL_PATTERNS.some((p) => p.test(url.trim()));
-}
-
-export function isValidKey(key: string): boolean {
-  return key.trim().length >= MIN_KEY_LENGTH;
-}
 
 function readRaw(): string | null {
   try {
@@ -53,34 +36,51 @@ export function getConnection(): Connection | null {
   cachedRaw = raw;
   try {
     const parsed = raw ? (JSON.parse(raw) as Partial<Connection>) : null;
-    // The live app always uses its built-in URL, so a device saved with an older deployment's
-    // URL moves to the current one by itself. Only dev builds use a saved URL.
-    const url = BUILT_IN_API_URL || parsed?.url || "";
-    const token = typeof parsed?.token === "string" && parsed.token ? parsed.token : undefined;
-    const key = !token && isValidKey(parsed?.key ?? "") ? parsed!.key!.trim() : undefined;
-    cached = parsed && isValidApiUrl(url) && (token || key) ? { url, ...(token ? { token } : { key }) } : null;
+    cached = parsed?.spreadsheetId ? { spreadsheetId: parsed.spreadsheetId, title: parsed.title ?? "", ...(parsed.demo ? { demo: true } : {}) } : null;
   } catch {
     cached = null;
   }
   return cached;
 }
 
-/** Saves (or forgets) this device's connection. `seed` is the data a login already brought,
- * so the app opens with it instead of loading again. */
-export function setConnection(connection: Connection | null, seed?: Omit<Cached, "url">): void {
-  // A different (or no) connection must never show the previous one's data.
+/** Saves (or forgets) this device's Sheet. `seed` is data already loaded, so the app opens
+ * with it. `email` remembers the Sheet for that Google account. */
+export function setConnection(connection: Connection | null, options: { seed?: Omit<Cached, "key">; email?: string } = {}): void {
+  // A different (or no) Sheet must never show the previous one's data.
   clearCachedData();
-  if (connection && seed) writeCachedData(connection.url.trim(), seed);
+  if (connection && options.seed) writeCachedData(connection.spreadsheetId, options.seed);
   try {
     if (connection) {
-      const saved = connection.token ? { url: connection.url.trim(), token: connection.token } : { url: connection.url.trim(), key: connection.key?.trim() };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(connection));
+      if (options.email && !connection.demo) localStorage.setItem(LAST_SHEET_PREFIX + options.email.toLowerCase(), JSON.stringify(connection));
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
     }
-    else localStorage.removeItem(STORAGE_KEY);
   } catch {
     // Storage blocked (private mode): the app will ask again next time.
   }
   listeners.forEach((l) => l());
+}
+
+/** The Sheet this Google account used last on this device, if any. */
+export function lastSheetFor(email: string): Connection | null {
+  try {
+    const raw = localStorage.getItem(LAST_SHEET_PREFIX + email.toLowerCase());
+    const parsed = raw ? (JSON.parse(raw) as Connection) : null;
+    return parsed?.spreadsheetId ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/** "Choose another Sheet": forgets the Sheet (and the account's memory of it), stays signed in. */
+export function forgetSheet(email?: string): void {
+  try {
+    if (email) localStorage.removeItem(LAST_SHEET_PREFIX + email.toLowerCase());
+  } catch {
+    // nothing stored
+  }
+  setConnection(null);
 }
 
 export function useConnection(): Connection | null {
@@ -90,13 +90,22 @@ export function useConnection(): Connection | null {
   }, getConnection);
 }
 
-/** Reads url / key / username from a setup or login link's #fragment, if present. */
-export function connectionFromHash(hash: string): { url?: string; key?: string; username?: string } {
-  const params = new URLSearchParams(hash.replace(/^#/, ""));
-  return { url: params.get("url") ?? undefined, key: params.get("key") ?? undefined, username: params.get("u") ?? undefined };
+export function removeOldConnection(): void {
+  try {
+    OLD_KEYS.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // nothing stored
+  }
 }
 
-/** A link that opens the login screen with the username filled in (never a password). */
-export function loginLink(username: string): string {
-  return `${location.origin}${import.meta.env.BASE_URL}connect#u=${encodeURIComponent(username)}`;
+const BASE = () => `${location.origin}${import.meta.env.BASE_URL}`;
+
+/** A link for a family member: open the app and pick this shared Sheet. */
+export function familyLink(spreadsheetId: string): string {
+  return `${BASE()}open#s=${encodeURIComponent(spreadsheetId)}`;
+}
+
+/** The Sheet id from a family link's #fragment (browsers never send it to any server). */
+export function sharedSheetFromHash(hash: string): string | null {
+  return new URLSearchParams(hash.replace(/^#/, "")).get("s");
 }

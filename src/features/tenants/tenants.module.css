@@ -135,3 +135,18 @@
   font-weight: 650;
   color: var(--ink);
 }
+
+.filledBy {
+  display: inline-flex;
+  margin: 0 0 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--paid-bg);
+  color: var(--paid);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.section ~ .section {
+  margin-top: 24px;
+}

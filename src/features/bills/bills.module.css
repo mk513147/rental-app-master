@@ -211,3 +211,47 @@ button.row:active {
 .receiptButton:active {
   transform: scale(0.94);
 }
+
+/* "Send bill": the picture's preview and the text-message button. */
+.billPreview {
+  margin: 0 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface-sunken);
+}
+
+.billPreview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.billPreviewLoading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.textButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--touch);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--whatsapp);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.sendButton {
+  color: var(--whatsapp);
+}

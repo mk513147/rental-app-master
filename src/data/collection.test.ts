@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { whatsappHref, whatsappNumber } from "../lib/contact";
 import { collection, daysLate, dueDate } from "./collection";
-import type { Bill, RentalData, Stay } from "./types";
+import { EMPTY_PROFILE, type Bill, type RentalData, type Stay } from "./types";
 
 const stay = (StayId: string, RoomId: string, dueDay: number): Stay => ({
   StayId, RoomId, Room: RoomId, "Due day": dueDay, "Start month": "2026-10", "End month": "", Status: "Active", Note: "",
@@ -29,7 +29,7 @@ const data: RentalData = {
     // R6: Dec rent paid, electricity Due but the meter reading isn't entered yet
     bill("B6", "S6", "2026-12", { "Previous reading": 50, Rate: 9, "Electric status": "Due" }),
   ],
-  historyStays: [], historyTenants: [], historyBills: [],
+  historyStays: [], historyTenants: [], historyBills: [], profile: EMPTY_PROFILE,
 };
 
 describe("collection for Dec 2026, seen on 7 Dec", () => {

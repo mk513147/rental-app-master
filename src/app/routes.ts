@@ -9,6 +9,12 @@ export type Route =
   | { name: "historyStay"; id: string }
   | { name: "settings" }
   | { name: "connect" }
+  /** A tenant filling in their details (public: no sign-in). */
+  | { name: "join" }
+  /** The owner opening a tenant's filled-in form. */
+  | { name: "import" }
+  /** A family member opening a RentBook shared with them. */
+  | { name: "open" }
   | { name: "notFound" };
 
 export function parseRoute(pathname: string, base: string): Route {
@@ -21,6 +27,9 @@ export function parseRoute(pathname: string, base: string): Route {
   if (first === "income" && !second) return { name: "income" };
   if (first === "settings" && !second) return { name: "settings" };
   if (first === "connect" && !second) return { name: "connect" };
+  if (first === "join" && !second) return { name: "join" };
+  if (first === "import" && !second) return { name: "import" };
+  if (first === "open" && !second) return { name: "open" };
   return { name: "notFound" };
 }
 
@@ -33,6 +42,9 @@ export function routePath(route: Route): string {
     case "historyStay": return `history/${encodeURIComponent(route.id)}`;
     case "settings": return "settings";
     case "connect": return "connect";
+    case "join": return "join";
+    case "import": return "import";
+    case "open": return "open";
     default: return "";
   }
 }

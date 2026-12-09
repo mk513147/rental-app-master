@@ -1,138 +1,147 @@
-/* Forms for people who can log in: add or edit a person (owners), and change your own
- * password. Passwords go straight to the Sheet script, which keeps only a salted hash. */
-import { useState, type FormEvent } from "react";
-import { FiLogOut, FiShare2 } from "react-icons/fi";
-import type { UserInput } from "../../api/client";
-import { loginLink } from "../../api/connection";
-import { PasswordField } from "../../app/GateScreens";
-import { useStore } from "../../data/store";
-import type { AppUser, Role } from "../../data/types";
+/* People (owners): who else can open this RentBook. Sharing is Google Drive sharing of the
+ * Sheet, so each person signs in with their own Google account; "Can edit" and "Can only
+ * view" are Drive's editor and viewer. Taking access away works at once. */
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { FiShare2, FiUserMinus } from "react-icons/fi";
+import { errorCode } from "../../api/client";
+import { familyLink } from "../../api/connection";
+import { changePersonRole, listPeople, removePerson, sharePerson, type Person, type ShareRole } from "../../api/drive";
 import { useI18n } from "../../i18n/language";
 import { Button } from "../../ui/Button";
+import { useConfirm } from "../../ui/Confirm";
 import { TextField } from "../../ui/Field";
 import { Segmented } from "../../ui/Segmented";
 import { Sheet } from "../../ui/Sheet";
 import { useToast } from "../../ui/Toast";
-import { useSave } from "../common/useSave";
 import styles from "./settings.module.css";
 
-const MIN_PASSWORD = 6;
-const USERNAME = /^[a-z0-9._-]{3,24}$/;
-const ROLES: Role[] = ["Owner", "Editor", "Viewer"];
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Add a person (no `user`) or edit one. Your own role and access can't be changed here. */
-export function PersonSheet({ user, isMe, onClose }: { user?: AppUser; isMe: boolean; onClose: () => void }) {
-  const { t } = useI18n();
+/** The people list, refreshed after every change. */
+export function usePeople(spreadsheetId: string | null) {
+  const [people, setPeople] = useState<Person[] | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const reload = useCallback(() => {
+    if (!spreadsheetId) return;
+    listPeople(spreadsheetId).then((list) => {
+      setPeople(list);
+      setFailed(null);
+    }).catch((err: unknown) => setFailed(errorCode(err)));
+  }, [spreadsheetId]);
+  useEffect(reload, [reload]);
+  return { people, failed, reload };
+}
+
+async function sendLink(text: string, onCopied: () => void): Promise<void> {
+  try {
+    if (navigator.share) return await navigator.share({ text });
+    await navigator.clipboard.writeText(text);
+    onCopied();
+  } catch {
+    // share sheet closed
+  }
+}
+
+/** Share with someone new: their Google email and what they may do. */
+export function SharePersonSheet({ spreadsheetId, onDone, onClose }: { spreadsheetId: string; onDone: () => void; onClose: () => void }) {
+  const { t, error } = useI18n();
   const toast = useToast();
-  const { save, busy } = useSave();
-  const [name, setName] = useState(user?.Name ?? "");
-  const [username, setUsername] = useState(user?.Username ?? "");
-  const [role, setRole] = useState<Role>(user?.Role ?? "Editor");
-  const [active, setActive] = useState<"yes" | "no">(user && user.Active !== "Yes" ? "no" : "yes");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<ShareRole>("writer");
   const [tried, setTried] = useState(false);
-
-  const cleanUsername = username.trim().toLowerCase();
-  const errors = {
-    name: name.trim() ? undefined : t.validation.required,
-    username: USERNAME.test(cleanUsername) ? undefined : t.errors.invalid_username,
-    password: (!user || password) && password.length < MIN_PASSWORD ? t.account.passwordShort(MIN_PASSWORD) : undefined,
-  };
+  const [busy, setBusy] = useState(false);
+  const [sharedWith, setSharedWith] = useState<string | null>(null);
+  const valid = EMAIL.test(email.trim());
+  const link = familyLink(spreadsheetId);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setTried(true);
-    if (Object.values(errors).some(Boolean)) return;
-    const input: UserInput = { ...(user ? { UserId: user.UserId } : {}), Name: name.trim(), Username: cleanUsername };
-    if (!isMe) Object.assign(input, { Role: role, Active: active === "yes" });
-    if (password) input.Password = password;
-    if (await save({ action: "saveUser", user: input }, user ? t.people.saved : t.people.added)) onClose();
-  };
-
-  const share = async () => {
-    if (!user) return;
-    const link = loginLink(user.Username);
-    const text = t.people.shareText(user.Name.split(" ")[0], link, user.Username);
+    if (!valid) return;
+    setBusy(true);
     try {
-      if (navigator.share) {
-        await navigator.share({ text });
-        return;
-      }
-      await navigator.clipboard.writeText(text);
-      toast(t.people.linkCopied);
-    } catch {
-      // Share sheet closed: nothing to do.
+      await sharePerson(spreadsheetId, email.trim(), role, t.people.emailMessage(link));
+      setSharedWith(email.trim());
+      onDone();
+    } catch (err) {
+      toast(error(errorCode(err)), { tone: "error" });
+    } finally {
+      setBusy(false);
     }
   };
 
-  const logOutDevices = async () => {
-    if (user && (await save({ action: "logoutUser", userId: user.UserId }, t.people.loggedOutDevices))) onClose();
-  };
+  if (sharedWith) {
+    return (
+      <Sheet open onClose={onClose} title={t.people.sharedTitle} subtitle={sharedWith}>
+        <p className={styles.muted}>{t.people.sharedText}</p>
+        <div className={styles.sheetActions}>
+          <Button variant="primary" block icon={<FiShare2 />} onClick={() => sendLink(t.people.linkText(link, sharedWith), () => toast(t.people.linkCopied))}>
+            {t.people.sendLink}
+          </Button>
+          <Button block onClick={onClose}>{t.people.done}</Button>
+        </div>
+      </Sheet>
+    );
+  }
 
   return (
-    <Sheet open busy={busy} onClose={onClose} size="full" title={user ? t.people.edit : t.people.add} subtitle={user ? `@${user.Username}` : undefined}
-      footer={<Button variant="primary" block type="submit" form="person-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>}>
-      <form id="person-form" onSubmit={submit} noValidate>
-        <TextField label={t.people.name} value={name} onChange={setName} autoComplete="off" autoFocus={!user} error={tried ? errors.name : undefined} />
-        <TextField label={t.people.username} value={username} onChange={(v) => setUsername(v.toLowerCase())} autoComplete="off" autoCapitalize="none"
-          spellCheck={false} hint={t.people.usernameHint} error={tried ? errors.username : undefined} />
-        {!isMe && (
-          <div className={styles.field}>
-            <span className={styles.label}>{t.people.role}</span>
-            <Segmented label={t.people.role} value={role} onChange={setRole} options={ROLES.map((r) => ({ value: r, label: t.account.roles[r] }))} />
-            <p className={styles.roleHint} key={role}>{t.account.roleText[role]}</p>
-          </div>
-        )}
-        <PasswordField label={user ? t.people.newPassword : t.people.password} value={password} onChange={setPassword} autoComplete="new-password"
-          error={tried ? errors.password : undefined} />
-        {user && !password && <p className={styles.fieldHint}>{t.people.newPasswordHint}</p>}
-        {user && !isMe && (
-          <div className={styles.field}>
-            <span className={styles.label}>{t.people.active}</span>
-            <Segmented label={t.people.active} value={active} onChange={setActive}
-              options={[{ value: "yes", label: t.people.activeOn }, { value: "no", label: t.people.activeOff }]} />
-          </div>
-        )}
-      </form>
-      {user && (
-        <div className={styles.sheetActions}>
-          <Button block icon={<FiShare2 />} onClick={share}>{t.people.shareLink}</Button>
-          {!isMe && <Button block variant="danger" icon={<FiLogOut />} onClick={logOutDevices} disabled={busy}>{t.people.logoutDevices}</Button>}
+    <Sheet open busy={busy} onClose={onClose} title={t.people.add}
+      footer={<Button variant="primary" block type="submit" form="share-form" disabled={busy}>{busy ? t.common.saving : t.people.share}</Button>}>
+      <form id="share-form" onSubmit={submit} noValidate>
+        <TextField label={t.people.email} value={email} onChange={setEmail} type="email" inputMode="email" autoComplete="email" autoCapitalize="none"
+          spellCheck={false} autoFocus hint={t.people.emailHint} error={tried && !valid ? t.people.emailError : undefined} />
+        <div className={styles.field}>
+          <span className={styles.label}>{t.people.access}</span>
+          <Segmented label={t.people.access} value={role} onChange={setRole}
+            options={[{ value: "writer", label: t.people.canEdit }, { value: "reader", label: t.people.canView }]} />
+          <p className={styles.roleHint} key={role}>{role === "writer" ? t.account.roleText.Editor : t.account.roleText.Viewer}</p>
         </div>
-      )}
+      </form>
     </Sheet>
   );
 }
 
-export function ChangePasswordSheet({ onClose }: { onClose: () => void }) {
-  const { t } = useI18n();
-  const { me } = useStore();
-  const { save, busy } = useSave();
-  const [current, setCurrent] = useState("");
-  const [next, setNext] = useState("");
-  const [again, setAgain] = useState("");
-  const [tried, setTried] = useState(false);
-  const errors = {
-    current: current ? undefined : t.validation.required,
-    next: next.length >= MIN_PASSWORD ? undefined : t.account.passwordShort(MIN_PASSWORD),
-    again: again === next ? undefined : t.account.passwordMismatch,
+/** Someone the Sheet is shared with: change what they may do, send the link, or remove them. */
+export function PersonSheet({ spreadsheetId, person, onDone, onClose }: { spreadsheetId: string; person: Person; onDone: () => void; onClose: () => void }) {
+  const { t, error } = useI18n();
+  const toast = useToast();
+  const ask = useConfirm();
+  const [busy, setBusy] = useState(false);
+  const role: ShareRole = person.role === "writer" ? "writer" : "reader";
+
+  const act = async (work: () => Promise<void>, message: string) => {
+    setBusy(true);
+    try {
+      await work();
+      toast(message);
+      onDone();
+      onClose();
+    } catch (err) {
+      toast(error(errorCode(err)), { tone: "error" });
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setTried(true);
-    if (Object.values(errors).some(Boolean)) return;
-    if (await save({ action: "changePassword", current, next }, t.account.passwordChanged)) onClose();
+  const remove = async () => {
+    if (!(await ask({ title: t.people.removeTitle, message: t.people.removeMessage(person.name), confirmLabel: t.people.remove, danger: true }))) return;
+    await act(() => removePerson(spreadsheetId, person.permissionId), t.people.removed);
   };
 
   return (
-    <Sheet open busy={busy} onClose={onClose} title={t.account.changePassword} subtitle={me ? `@${me.Username}` : undefined}
-      footer={<Button variant="primary" block type="submit" form="password-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>}>
-      <form id="password-form" onSubmit={submit} noValidate>
-        <PasswordField label={t.account.currentPassword} value={current} onChange={setCurrent} autoFocus error={tried ? errors.current : undefined} />
-        <PasswordField label={t.account.newPassword} value={next} onChange={setNext} autoComplete="new-password" error={tried ? errors.next : undefined} />
-        <PasswordField label={t.account.newPasswordAgain} value={again} onChange={setAgain} autoComplete="new-password" error={tried ? errors.again : undefined} />
-      </form>
+    <Sheet open busy={busy} onClose={onClose} title={person.name} subtitle={person.email}>
+      <div className={styles.field}>
+        <span className={styles.label}>{t.people.access}</span>
+        <Segmented label={t.people.access} value={role}
+          onChange={(next) => next !== role && act(() => changePersonRole(spreadsheetId, person.permissionId, next), t.people.saved)}
+          options={[{ value: "writer", label: t.people.canEdit }, { value: "reader", label: t.people.canView }]} />
+      </div>
+      <div className={styles.sheetActions}>
+        <Button block icon={<FiShare2 />} onClick={() => sendLink(t.people.linkText(familyLink(spreadsheetId), person.email), () => toast(t.people.linkCopied))}>
+          {t.people.sendLink}
+        </Button>
+        <Button block variant="danger" icon={<FiUserMinus />} onClick={remove} disabled={busy}>{t.people.remove}</Button>
+      </div>
     </Sheet>
   );
 }

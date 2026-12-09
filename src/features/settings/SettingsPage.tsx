@@ -1,25 +1,32 @@
-/* Settings: your account (log out, password), People (owners: who can log in and what they
- * can do), appearance, language, PIN lock and the Sheet connection. */
-import { useState, type CSSProperties, type ReactNode } from "react";
-import { FiCheck, FiDownloadCloud, FiKey, FiLock, FiLogOut, FiMoon, FiRefreshCw, FiSmartphone, FiSun, FiUnlock, FiUserPlus } from "react-icons/fi";
-import { endSession } from "../../api/client";
-import { getConnection, setConnection } from "../../api/connection";
+/* Settings: your Google account and Sheet, People (owners: who else can open it), your
+ * details for bills and tenant forms, appearance, language, PIN lock and the data. */
+import { useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import {
+  FiCheck, FiCopy, FiDownloadCloud, FiEdit2, FiExternalLink, FiLock, FiLogOut, FiMoon, FiRefreshCw, FiRepeat, FiSmartphone, FiSun, FiUnlock, FiUserPlus,
+} from "react-icons/fi";
+import { errorCode } from "../../api/client";
+import { forgetSheet, useConnection } from "../../api/connection";
+import { backupCopy, sheetUrl, type Person } from "../../api/drive";
+import { useAccount } from "../../api/google";
 import { APP_NAME } from "../../app/brand";
-import { ChoosePinForm, logOutThisDevice } from "../../app/GateScreens";
+import { ChoosePinForm, signOutThisDevice } from "../../app/GateScreens";
 import { forgetPin, lock, usePinState } from "../../app/pinLock";
 import { applyUpdate, showWhatsNew, useUpdate } from "../../app/update";
 import { ACCENTS, setAppearance, useAppearance, type ThemeMode } from "../../app/theme";
-import { useIsOwner, useStore } from "../../data/store";
-import type { AppUser, Me } from "../../data/types";
+import { useCanEdit, useIsOwner, useStore } from "../../data/store";
+import { EMPTY_PROFILE, type Me, type Profile } from "../../data/types";
 import { useI18n } from "../../i18n/language";
+import { whatsappNumber } from "../../lib/contact";
 import { cx } from "../../lib/cx";
 import { Button } from "../../ui/Button";
 import { useConfirm } from "../../ui/Confirm";
+import { TextAreaField, TextField } from "../../ui/Field";
 import { LanguageSwitch } from "../../ui/LanguageSwitch";
 import { Sheet } from "../../ui/Sheet";
 import { useToast } from "../../ui/Toast";
 import { InstallCard } from "../common/InstallCard";
-import { ChangePasswordSheet, PersonSheet } from "./PeopleSheets";
+import { useSave } from "../common/useSave";
+import { PersonSheet, SharePersonSheet, usePeople } from "./PeopleSheets";
 import styles from "./settings.module.css";
 
 export function SettingsPage() {
@@ -27,11 +34,13 @@ export function SettingsPage() {
   const { me } = useStore();
   const isOwner = useIsOwner();
 
+  const connection = useConnection();
   return (
     <div className={"stagger " + styles.stack}>
       <UpdateCard />
       {me && <AccountCard me={me} />}
-      {isOwner && <PeopleCard me={me} />}
+      <ProfileCard />
+      {isOwner && connection && !connection.demo && <PeopleCard spreadsheetId={connection.spreadsheetId} me={me} />}
       <AppearanceCard />
       <Card title={t.settings.language}><LanguageSwitch /></Card>
       <PinCard />
@@ -64,76 +73,145 @@ export function Avatar({ name, size = "md", muted }: { name: string; size?: "md"
 function AccountCard({ me }: { me: Me }) {
   const { t } = useI18n();
   const ask = useConfirm();
-  const [changing, setChanging] = useState(false);
+  const account = useAccount();
+  const connection = useConnection();
 
-  const logOut = async () => {
-    if (await ask({ title: t.account.logoutTitle, message: t.account.logoutMessage, confirmLabel: t.account.logout, danger: true })) logOutThisDevice();
+  const signOut = async () => {
+    if (await ask({ title: t.account.logoutTitle, message: t.account.logoutMessage, confirmLabel: t.account.logout, danger: true })) signOutThisDevice();
   };
-  const logOutEverywhere = async () => {
-    if (!(await ask({ title: t.account.logoutEverywhereTitle, message: t.account.logoutEverywhereMessage, confirmLabel: t.account.logout, danger: true }))) return;
-    const connection = getConnection();
-    forgetPin();
-    setConnection(null);
-    if (connection) endSession(connection, { action: "logoutEverywhere" }).catch(() => undefined);
+  const switchSheet = async () => {
+    if (await ask({ title: t.account.switchTitle, message: t.account.switchMessage, confirmLabel: t.account.switchSheet })) forgetSheet(account?.email);
   };
 
   return (
     <section className={cx(styles.card, styles.account)}>
       <div className={styles.profile}>
-        <Avatar name={me.viaKey ? t.account.roles.Owner : me.Name} size="lg" />
+        <Avatar name={me.Name || me.Email} size="lg" />
         <div className={styles.profileText}>
-          <p className={styles.profileName}>{me.viaKey ? t.account.roles.Owner : me.Name}</p>
-          <p className={styles.profileSub}>{me.viaKey ? t.account.ownerKey : `@${me.Username}`}</p>
+          <p className={styles.profileName}>{me.Name || me.Email}</p>
+          <p className={styles.profileSub}>{me.Email}</p>
         </div>
         <span className={cx(styles.role, styles[`role${me.Role}`])}>{t.account.roles[me.Role]}</span>
       </div>
-      <p className={styles.muted}>{me.viaKey ? t.account.ownerKeyHint : t.account.roleText[me.Role]}</p>
+      <p className={styles.muted}>{t.account.roleText[me.Role]}</p>
+      {connection && !connection.demo && (
+        <a className={styles.sheetLink} href={sheetUrl(connection.spreadsheetId)} target="_blank" rel="noreferrer">
+          <FiExternalLink aria-hidden /> {connection.title || t.account.openSheet}
+        </a>
+      )}
       <div className={styles.actions}>
-        {!me.viaKey && <Button icon={<FiKey />} onClick={() => setChanging(true)}>{t.account.changePassword}</Button>}
-        <Button variant="danger" icon={<FiLogOut />} onClick={logOut}>{t.account.logout}</Button>
+        <Button icon={<FiRepeat />} onClick={switchSheet}>{t.account.switchSheet}</Button>
+        <Button variant="danger" icon={<FiLogOut />} onClick={signOut}>{t.account.logout}</Button>
       </div>
-      {!me.viaKey && <button type="button" className={styles.textLink} onClick={logOutEverywhere}>{t.account.logoutEverywhere}</button>}
-      {changing && <ChangePasswordSheet onClose={() => setChanging(false)} />}
     </section>
   );
 }
 
-function PeopleCard({ me }: { me: Me | null }) {
-  const { t, language } = useI18n();
-  const { users } = useStore();
-  const [open, setOpen] = useState<{ user?: AppUser } | null>(null);
-  const lastLogin = (stamp: string) => {
-    const [date] = stamp.split(" ");
-    if (!date) return t.people.never;
-    const d = new Date(date + "T00:00:00");
-    return t.people.lastLogin(d.toLocaleDateString(language === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" }));
+/** The owner's details shown on bills (house name, UPI ID) and on the tenant form. */
+function ProfileCard() {
+  const { t } = useI18n();
+  const { state } = useStore();
+  const canEdit = useCanEdit();
+  const [editing, setEditing] = useState(false);
+  const profile = state.status === "ready" ? state.data.profile : EMPTY_PROFILE;
+  const filled = [profile.propertyName, profile.ownerName, profile.ownerPhone, profile.upiId].some(Boolean);
+  const rows: [string, string][] = [
+    [t.profile.propertyName, profile.propertyName],
+    [t.profile.ownerName, profile.ownerName],
+    [t.profile.ownerPhone, profile.ownerPhone],
+    [t.profile.upiId, profile.upiId],
+    [t.profile.address, profile.address],
+  ];
+  return (
+    <Card title={t.profile.title} aside={canEdit ? <Button size="sm" variant="ghost" icon={<FiEdit2 />} onClick={() => setEditing(true)}>{t.common.edit}</Button> : undefined}>
+      {filled ? (
+        <dl className={styles.profileList}>
+          {rows.filter(([, v]) => v).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
+      ) : (
+        <p className={styles.muted}>{t.profile.empty}</p>
+      )}
+      {editing && <ProfileSheet profile={profile} onClose={() => setEditing(false)} />}
+    </Card>
+  );
+}
+
+const UPI = /^[\w.\-]{2,256}@[a-zA-Z][\w.\-]{1,64}$/;
+
+function ProfileSheet({ profile, onClose }: { profile: Profile; onClose: () => void }) {
+  const { t } = useI18n();
+  const { save, busy } = useSave();
+  const [form, setForm] = useState(profile);
+  const [tried, setTried] = useState(false);
+  const set = (key: keyof Profile) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
+  const errors = {
+    ownerPhone: form.ownerPhone.trim() && !whatsappNumber(form.ownerPhone) ? t.profile.phoneError : undefined,
+    upiId: form.upiId.trim() && !UPI.test(form.upiId.trim()) ? t.profile.upiError : undefined,
+  };
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setTried(true);
+    if (Object.values(errors).some(Boolean)) return;
+    const { propertyName, ownerName, ownerPhone, upiId, address } = form;
+    if (await save({ action: "saveProfile", profile: { propertyName, ownerName, ownerPhone, upiId: upiId.trim(), address } }, t.profile.saved)) onClose();
   };
 
   return (
+    <Sheet open busy={busy} onClose={onClose} size="full" title={t.profile.title}
+      footer={<Button variant="primary" block type="submit" form="profile-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>}>
+      <form id="profile-form" onSubmit={submit} noValidate>
+        <p className={styles.muted}>{t.profile.text}</p>
+        <TextField label={t.profile.propertyName} value={form.propertyName} onChange={set("propertyName")} optional placeholder={t.profile.propertyHint} />
+        <TextField label={t.profile.ownerName} value={form.ownerName} onChange={set("ownerName")} optional autoComplete="name" />
+        <TextField label={t.profile.ownerPhone} value={form.ownerPhone} onChange={set("ownerPhone")} optional type="tel" inputMode="tel" autoComplete="tel"
+          hint={t.profile.ownerPhoneHint} error={tried ? errors.ownerPhone : undefined} />
+        <TextField label={t.profile.upiId} value={form.upiId} onChange={set("upiId")} optional autoCapitalize="none" spellCheck={false}
+          hint={t.profile.upiHint} error={tried ? errors.upiId : undefined} />
+        <TextAreaField label={t.profile.address} value={form.address} onChange={set("address")} optional />
+      </form>
+    </Sheet>
+  );
+}
+
+function PeopleCard({ spreadsheetId, me }: { spreadsheetId: string; me: Me | null }) {
+  const { t, error } = useI18n();
+  const { people, failed, reload } = usePeople(spreadsheetId);
+  const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState<Person | null>(null);
+  const roleLabel = (p: Person) => (p.role === "owner" ? t.account.roles.Owner : p.role === "writer" ? t.people.canEdit : t.people.canView);
+
+  return (
     <Card title={t.people.title}
-      aside={<Button size="sm" variant="ghost" icon={<FiUserPlus />} onClick={() => setOpen({})}>{t.people.add}</Button>}>
-      <p className={styles.muted}>{users.length ? t.people.text : t.people.startHere}</p>
-      {users.length > 0 && (
+      aside={<Button size="sm" variant="ghost" icon={<FiUserPlus />} onClick={() => setAdding(true)}>{t.people.add}</Button>}>
+      <p className={styles.muted}>{t.people.text}</p>
+      {failed && <p className={styles.hint}>{error(failed)}</p>}
+      {people && (
         <ul className={styles.people}>
-          {users.map((user) => {
-            const off = user.Active !== "Yes";
-            const isMe = me?.UserId === user.UserId;
+          {people.map((person) => {
+            const isMe = person.email.toLowerCase() === me?.Email.toLowerCase();
+            const editable = person.role !== "owner" && !isMe;
+            const content = (
+              <>
+                <Avatar name={person.name} />
+                <span className={styles.personText}>
+                  <span className={styles.personName}>{person.name}{isMe && <span className={styles.you}>{t.people.you}</span>}</span>
+                  <span className={styles.personSub}>{person.email}</span>
+                </span>
+                <span className={cx(styles.role, styles[person.role === "owner" ? "roleOwner" : person.role === "writer" ? "roleEditor" : "roleViewer"])}>{roleLabel(person)}</span>
+              </>
+            );
             return (
-              <li key={user.UserId}>
-                <button type="button" className={styles.person} onClick={() => setOpen({ user })}>
-                  <Avatar name={user.Name} muted={off} />
-                  <span className={styles.personText}>
-                    <span className={styles.personName}>{user.Name}{isMe && <span className={styles.you}>{t.people.you}</span>}</span>
-                    <span className={styles.personSub}>@{user.Username} · {off ? t.people.off : lastLogin(user["Last login"])}</span>
-                  </span>
-                  <span className={cx(styles.role, styles[`role${user.Role}`], off && styles.roleOff)}>{t.account.roles[user.Role] ?? user.Role}</span>
-                </button>
+              <li key={person.permissionId}>
+                {editable ? <button type="button" className={styles.person} onClick={() => setOpen(person)}>{content}</button> : <div className={styles.person}>{content}</div>}
               </li>
             );
           })}
         </ul>
       )}
-      {open && <PersonSheet user={open.user} isMe={Boolean(open.user && me?.UserId === open.user.UserId)} onClose={() => setOpen(null)} />}
+      {people && people.length <= 1 && <p className={styles.hint}>{t.people.empty}</p>}
+      {adding && <SharePersonSheet spreadsheetId={spreadsheetId} onDone={reload} onClose={() => setAdding(false)} />}
+      {open && <PersonSheet spreadsheetId={spreadsheetId} person={open} onDone={reload} onClose={() => setOpen(null)} />}
     </Card>
   );
 }
@@ -210,10 +288,27 @@ function UpdateCard() {
 }
 
 function DataCard() {
-  const { t } = useI18n();
+  const { t, error } = useI18n();
   const { reload, syncing } = useStore();
+  const connection = useConnection();
   const isOwner = useIsOwner();
   const toast = useToast();
+  const [backingUp, setBackingUp] = useState(false);
+
+  const backup = async () => {
+    if (!connection) return;
+    setBackingUp(true);
+    const name = t.settings.backupName(connection.title || APP_NAME, new Date().toISOString().slice(0, 10));
+    try {
+      await backupCopy(connection.spreadsheetId, name);
+      toast(t.settings.backupDone(name));
+    } catch (err) {
+      toast(error(errorCode(err)), { tone: "error" });
+    } finally {
+      setBackingUp(false);
+    }
+  };
+
   return (
     <Card title={t.settings.connection}>
       <p className={styles.connected}>
@@ -222,6 +317,7 @@ function DataCard() {
       </p>
       <div className={styles.actions}>
         <Button icon={<FiRefreshCw className={syncing ? styles.spin : undefined} />} onClick={() => { reload(); toast(t.settings.reloaded); }}>{t.settings.reload}</Button>
+        {isOwner && connection && !connection.demo && <Button icon={<FiCopy />} loading={backingUp} onClick={backup}>{t.settings.backup}</Button>}
       </div>
       {isOwner && <p className={styles.hint}>{t.settings.backupHint}</p>}
     </Card>

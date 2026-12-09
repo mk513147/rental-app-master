@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { historyViews, roomViews, summary } from "./selectors";
-import type { Bill, RentalData, Stay, Tenant } from "./types";
+import { EMPTY_PROFILE, type Bill, type RentalData, type Stay, type Tenant } from "./types";
 
 const stay = (StayId: string, RoomId: string, extra: Partial<Stay> = {}): Stay => ({
   StayId, RoomId, Room: RoomId, "Due day": 1, "Start month": "2026-10", "End month": "", Status: "Active", Note: "", ...extra,
@@ -27,6 +27,7 @@ const data: RentalData = {
   historyStays: [stay("S8", "R3", { "End month": "2025-06", Status: "History" }), stay("S9", "R3", { "End month": "2026-02", Status: "History" })],
   historyTenants: [],
   historyBills: [bill("B9", "S9", "2026-02")],
+  profile: EMPTY_PROFILE,
 };
 
 describe("room views", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { incomeReport, periodMonths, periodYearOf } from "./income";
-import type { Bill, RentalData } from "./types";
+import { EMPTY_PROFILE, type Bill, type RentalData } from "./types";
 
 const bill = (extra: Partial<Bill>): Bill => ({
   BillId: "B", StayId: "S1", RoomId: "R1", Room: "Room A", Month: "2026-04", "Entry date": "", Rent: 5000, "Meter reading": 130,
@@ -9,7 +9,7 @@ const bill = (extra: Partial<Bill>): Bill => ({
 
 const data = (bills: Bill[], historyBills: Bill[] = []): RentalData => ({
   rooms: [{ RoomId: "R1", Room: "Room A (renamed)", "Electric rate": 10, "Due day": 5, Status: "Occupied", Notes: "" }],
-  stays: [], tenants: [], bills, historyStays: [], historyTenants: [], historyBills,
+  stays: [], tenants: [], bills, historyStays: [], historyTenants: [], historyBills, profile: EMPTY_PROFILE,
 });
 
 describe("income periods", () => {

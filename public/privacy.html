@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>RentBook – Privacy</title>
+  <style>
+    body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0d1324; background: #f6f7fb; }
+    main { max-width: 680px; margin: 0 auto; padding: 32px 20px 48px; }
+    h1 { font-size: 28px; margin: 0 0 4px; }
+    h2 { font-size: 18px; margin: 28px 0 6px; }
+    p, li { color: #4b5468; }
+    .card { background: #fff; border: 1px solid #e6e8f0; border-radius: 18px; padding: 8px 22px 18px; }
+    small { color: #868ea3; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>RentBook privacy</h1>
+  <p><small>Last updated: 9 December 2026</small></p>
+  <div class="card">
+    <h2>In short</h2>
+    <p>RentBook has no server and no database of its own. Your rooms, bills and tenant details are kept in a Google Sheet in
+      <strong>your own Google Drive</strong>. The app runs in your browser and talks directly to Google.</p>
+
+    <h2>What the app can see in your Google account</h2>
+    <ul>
+      <li>It asks for one permission: <em>"See, edit, create and delete only the specific Google Drive files you use with this app"</em> (drive.file).</li>
+      <li>That means it can open only the spreadsheet it created for you, or one you picked yourself. It cannot see the rest of your Drive, your email or your contacts.</li>
+      <li>It reads your Google name and email address to show who you are and to note who changed a record ("Updated by").</li>
+    </ul>
+
+    <h2>Where your data is kept</h2>
+    <ul>
+      <li>In your Google Sheet, under Google's own privacy terms. You can open, export or delete it in Google Drive at any time.</li>
+      <li>On your device: a copy of the last data loaded (so the app opens quickly) and your Google sign-in, which lasts about an hour. "Sign out" in Settings removes both.</li>
+      <li>Nothing is sent to the app's maker. There is no analytics or advertising.</li>
+    </ul>
+
+    <h2>Sharing with family</h2>
+    <p>If the owner shares their RentBook with someone, that person gets access to the same Google Sheet through Google Drive sharing, and can be removed at any time.</p>
+
+    <h2>Tenant forms</h2>
+    <ul>
+      <li>A tenant can fill in their details on their own phone from a link the owner sends. No sign-in is needed.</li>
+      <li>Before sending, the details are encrypted on the tenant's phone with the owner's key (ECDH P-256 + AES-256-GCM). The locked details travel inside a link that the tenant sends to the owner on WhatsApp.</li>
+      <li>Only the owner's RentBook holds the key that can open them. They are not stored on any server, and are not shared with anyone except the owner of the house.</li>
+      <li>After the owner adds them, they are kept in the owner's Google Sheet for the rental record.</li>
+    </ul>
+
+    <h2>Bills</h2>
+    <p>Bills are made as a picture or text on the owner's phone and sent by the owner, through WhatsApp or another app they choose.</p>
+
+    <h2>Removing access</h2>
+    <p>You can remove RentBook's access to your Google account at any time at
+      <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. Your Sheet stays in your Drive.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about a copy of RentBook you use? Ask the person who shared the app with you.</p>
+  </div>
+</main>
+</body>
+</html>

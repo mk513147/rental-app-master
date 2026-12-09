@@ -10,6 +10,9 @@ describe("routes", () => {
     ["/history/S10/", { name: "historyStay", id: "S10" }],
     ["/settings", { name: "settings" }],
     ["/connect", { name: "connect" }],
+    ["/join", { name: "join" }],
+    ["/import", { name: "import" }],
+    ["/open", { name: "open" }],
     ["/rooms/R1/extra", { name: "notFound" }],
   ])("%s", (path, route) => {
     expect(parseRoute(path, "/")).toEqual(route);

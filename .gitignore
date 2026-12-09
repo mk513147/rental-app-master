@@ -5,3 +5,6 @@ dist
 # Real tenant data (Aadhaar, phones) must never be committed
 *.xlsx
 *.csv
+# Google keys for local development (see SETUP.md)
+.env.local
+.env.*.local

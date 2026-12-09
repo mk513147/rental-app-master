@@ -5,7 +5,8 @@ import { FiArchive, FiChevronDown, FiChevronUp, FiPlus, FiX } from "react-icons/
 import { MAX_RATE, rateTooHigh } from "../../data/billing";
 import { addMonths, currentMonth, isMonthKey } from "../../data/months";
 import { tenantNames, type StayView } from "../../data/selectors";
-import type { DepositStatus, Room, Stay, TenantDraft, TenantField } from "../../data/types";
+import type { NewTenant } from "../../api/actions";
+import type { DepositStatus, Room, Stay, TenantField } from "../../data/types";
 import { useI18n } from "../../i18n/language";
 import { formatMoney, numberToInput, parseNumberInput } from "../../lib/format";
 import { Button } from "../../ui/Button";
@@ -21,20 +22,24 @@ import styles from "./room.module.css";
 const MAX_PEOPLE = 4;
 /** Name and phone first; the rest is one tap away (and can be filled in later too). */
 const QUICK_FIELDS: TenantField[] = ["Name", "Phone"];
-const MORE_FIELDS: TenantField[] = ["Aadhaar", "Address", "College"];
+const MORE_FIELDS: TenantField[] = ["Aadhaar", "Address", "College", "Guardian name", "Guardian phone"];
 
 const isDueDay = (n: number | null) => n !== null && Number.isInteger(n) && n >= 1 && n <= 31;
 /** Empty, or a number of 0 or more. */
 const validAmount = (n: number | null) => n === null || (Number.isFinite(n) && n >= 0);
 
-export function StartStaySheet({ room, onClose }: { room: Room; onClose: () => void }) {
+/** Adds the first tenants of an empty room. `initialPeople` fills the form in (e.g. from a
+ * form the tenant sent); `onStarted` runs once saved. `onSendForm` offers the tenant form. */
+export function StartStaySheet({ room, onClose, initialPeople, onStarted, onSendForm }: {
+  room: Room; onClose: () => void; initialPeople?: NewTenant[]; onStarted?: () => void; onSendForm?: () => void;
+}) {
   const { t } = useI18n();
   const { save, busy } = useSave();
   const [startMonth, setStartMonth] = useState(currentMonth());
   const [dueDay, setDueDay] = useState(numberToInput(room["Due day"]));
   const [deposit, setDeposit] = useState("");
-  const [people, setPeople] = useState<TenantDraft[]>([{}]);
-  const [more, setMore] = useState<boolean[]>([false]);
+  const [people, setPeople] = useState<NewTenant[]>(initialPeople?.length ? initialPeople : [{}]);
+  const [more, setMore] = useState<boolean[]>(() => (initialPeople?.length ? initialPeople.map(() => true) : [false]));
   const [tried, setTried] = useState(false);
 
   const named = people.filter((p) => p.Name?.trim());
@@ -61,7 +66,10 @@ export function StartStaySheet({ room, onClose }: { room: Room; onClose: () => v
     if (Object.values(errors).some(Boolean)) return;
     const stay = { RoomId: room.RoomId, "Start month": startMonth, "Due day": parseNumberInput(dueDay), Deposit: parseNumberInput(deposit) };
     const ok = await save({ action: "startStay", stay, tenants: named }, t.startStay.started);
-    if (ok) onClose();
+    if (ok) {
+      onClose();
+      onStarted?.();
+    }
   };
 
   return (
@@ -97,6 +105,9 @@ export function StartStaySheet({ room, onClose }: { room: Room; onClose: () => v
 
         {people.length < MAX_PEOPLE && (
           <button type="button" className={styles.addPerson} onClick={addPerson}><FiPlus aria-hidden /> {t.startStay.addPerson}</button>
+        )}
+        {onSendForm && (
+          <button type="button" className={styles.moreToggle} onClick={onSendForm}>{t.startStay.sendForm}</button>
         )}
       </form>
     </Sheet>

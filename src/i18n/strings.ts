@@ -17,7 +17,7 @@ export interface Strings {
     title: Text; monthTotal: Text; left: Text; older: Fn<[string]>; collected: Text; of: Fn<[string]>; toCollect: Text; percent: Fn<[number]>; prevMonth: Text; nextMonth: Text;
     owes: Text; needsBill: Text; paid: Text; vacant: Text; allCollected: Text; allCollectedText: Text;
     daysLate: Fn<[number]>; dueBy: Fn<[string]>; months: Fn<[number]>; whatsapp: Text; markPaid: Text; makeBill: Text;
-    reminder: Fn<[string, string, string]>; confirmTitle: Text; confirmYes: Text; received: Text;
+    reminder: Fn<[string, string, string]>; reminderUpi: Fn<[string]>; confirmTitle: Text; confirmYes: Text; received: Text;
     paidUp: Text; noPhone: Text; viewOnly: Text; greeting: Fn<[string]>;
   };
   roomsList: { subtitle: Fn<[number, number]>; perMonth: Fn<[string]> };
@@ -30,12 +30,14 @@ export interface Strings {
   };
   errors: Record<ErrorCode, Text>;
   gate: {
-    connectTitle: Text; connectText: Text; keyOnlyText: Text; urlLabel: Text; urlError: Text; keyLabel: Text; keyError: Text; connect: Text;
+    welcomeTitle: Text; welcomeText: Text; signIn: Text; signingIn: Text; notConfigured: Text; demo: Text; missingDrive: Text; signInFailed: Text;
+    privacyNote: Text; privacyLink: Text; loadingAccount: Text; useOtherAccount: Text;
+    whereTitle: Text; sharedTitle: Text; signedInAs: Fn<[string]>; openShared: Text; openSharedText: Text; createNew: Text; createNewText: Text;
+    openExisting: Text; openExistingText: Text; sheetName: Fn<[string]>; pickerTitle: Text;
     chooseTitle: Text; enterTitle: Text; enterText: Text; pinLabel: Text; pinAgain: Text;
     pinDigits: Fn<[number]>; pinMismatch: Text; wrongPin: Text; savePin: Text; unlock: Text; forgotPin: Text;
-    loginTitle: Text; loginText: Text; username: Text; password: Text; logIn: Text; loggingIn: Text; useKey: Text; useLogin: Text;
-    keyTitle: Text; showPassword: Text; hidePassword: Text; fillBoth: Text;
   };
+  reauth: { title: Text; text: Text; blocked: Text; continueAs: Fn<[string]>; continue: Text; redirect: Text; notNow: Text };
   payment: Record<PaymentStatus, Text>;
   roomStatus: Record<RoomStatus, Text>;
   rooms: {
@@ -58,29 +60,55 @@ export interface Strings {
     previousReading: Text; previousHint: Text; thisReading: Text; addPrevious: Text;
   };
   tenant: {
-    newTitle: Text; sectionPersonal: Text; sectionFamily: Text; saved: Text; nameRequired: Text; fields: Record<TenantField, Text>;
+    newTitle: Text; sectionPersonal: Text; sectionGuardian: Text; sectionFamily: Text; saved: Text; nameRequired: Text; filledByTenant: Text;
+    fields: Record<TenantField, Text>;
   };
   startStay: {
     moreDetails: Text; lessDetails: Text;
-    title: Text; startMonth: Text; dueDay: Text; tenantN: Fn<[number]>; addPerson: Text; removePerson: Text; started: Text; needOne: Text;
+    title: Text; startMonth: Text; dueDay: Text; tenantN: Fn<[number]>; addPerson: Text; removePerson: Text; started: Text; needOne: Text; sendForm: Text;
   };
   move: { title: Text; endMonth: Text; message: Fn<[string]>; confirm: Text; moved: Text };
   roomSettings: { title: Text; roomName: Text; electricRate: Text; dueDay: Text; notes: Text; saved: Text };
   history: { emptyTitle: Text; emptyText: Text; range: Fn<[string, string]>; billsCount: Fn<[number]>; notFound: Text; readOnly: Text };
   settings: {
     language: Text; security: Text; lockNow: Text; pinOffText: Text; pinOnText: Text; setPin: Text; removePin: Text; pinSet: Text; pinRemoved: Text;
-    connection: Text; connected: Text; reload: Text; reloaded: Text; syncing: Text; backupHint: Text;
+    connection: Text; connected: Text; reload: Text; reloaded: Text; syncing: Text;
+    backup: Text; backupName: Fn<[string, string]>; backupDone: Fn<[string]>; backupHint: Text;
   };
   account: {
-    title: Text; roles: Record<Role, Text>; roleText: Record<Role, Text>; ownerKey: Text; ownerKeyHint: Text;
-    logout: Text; logoutTitle: Text; logoutMessage: Text; logoutEverywhere: Text; logoutEverywhereTitle: Text; logoutEverywhereMessage: Text;
-    changePassword: Text; currentPassword: Text; newPassword: Text; newPasswordAgain: Text; passwordChanged: Text; passwordMismatch: Text; passwordShort: Fn<[number]>;
+    roles: Record<Role, Text>; roleText: Record<Role, Text>;
+    logout: Text; logoutTitle: Text; logoutMessage: Text; switchSheet: Text; switchTitle: Text; switchMessage: Text; openSheet: Text;
   };
   people: {
-    title: Text; text: Text; add: Text; edit: Text; name: Text; username: Text; usernameHint: Text; role: Text; password: Text;
-    newPassword: Text; newPasswordHint: Text; active: Text; activeOn: Text; activeOff: Text; saved: Text; added: Text;
-    shareLink: Text; linkCopied: Text; shareText: Fn<[string, string, string]>; lastLogin: Fn<[string]>; never: Text; off: Text; you: Text;
-    logoutDevices: Text; loggedOutDevices: Text; empty: Text; startHere: Text;
+    title: Text; text: Text; add: Text; share: Text; email: Text; emailHint: Text; emailError: Text; access: Text; canEdit: Text; canView: Text;
+    emailMessage: Fn<[string]>; sharedTitle: Text; sharedText: Text; sendLink: Text; linkText: Fn<[string, string]>; linkCopied: Text; done: Text;
+    saved: Text; remove: Text; removeTitle: Text; removeMessage: Fn<[string]>; removed: Text; you: Text; empty: Text;
+  };
+  profile: {
+    title: Text; text: Text; empty: Text; propertyName: Text; propertyHint: Text; ownerName: Text; ownerPhone: Text; ownerPhoneHint: Text; phoneError: Text;
+    upiId: Text; upiHint: Text; upiError: Text; address: Text; saved: Text;
+  };
+  invite: {
+    button: Text; title: Text; text: Text; needPhone: Text; saveAndContinue: Text; preparing: Text; keyFailed: Text; qrLabel: Fn<[string]>; scan: Text;
+    sendToTenant: Text; share: Text; copy: Text; copied: Text; shareText: Fn<[string, string]>; whereItGoes: Fn<[string]>;
+  };
+  join: {
+    brokenTitle: Text; brokenText: Text; title: Fn<[string]>; intro: Fn<[string, string]>; theOwner: Text;
+    privacyTitle: Text; privacyLocked: Text; privacyOnlyOwner: Fn<[string]>; privacyNoServer: Text;
+    aboutYou: Text; collegeLabel: Text; guardianText: Text; parents: Text; consent: Fn<[string]>; fixErrors: Text; needConsent: Text;
+    phoneError: Text; aadhaarError: Text; submit: Text; locking: Text; message: Fn<[string, string, string]>;
+    readyTitle: Text; readyText: Fn<[string]>; sendWhatsapp: Text; copy: Text; copied: Text; afterSend: Text;
+  };
+  importForm: {
+    title: Text; nothing: Text; wrongBookTitle: Text; wrongBook: Text; text: Fn<[string, string]>; viewerNo: Text; room: Text; pickRoom: Text;
+    matchHint: Fn<[string]>; addHint: Fn<[string]>; update: Fn<[string]>; addToStay: Fn<[string]>; vacantHint: Text; startStay: Text;
+    updated: Fn<[string]>; added: Fn<[string]>;
+  };
+  billShare: {
+    send: Text; title: Text; sendText: Text; sendPicture: Text; previewAlt: Fn<[string, string]>; making: Text; noUpi: Text; download: Text; saved: Text;
+    shareCaption: Fn<[string, string]>; heading: Text; receiptHeading: Text; room: Text; month: Text; rent: Text; electricity: Text;
+    unitsLine: Fn<[number, number, number]>; readingPending: Text; billTotal: Text; earlier: Text; toPay: Text; dueBy: Fn<[string]>;
+    payUpi: Text; scanToPay: Text; paidStamp: Text; paidInFull: Text; thanks: Text; madeWith: Text;
   };
   appearance: { title: Text; theme: Text; modes: Record<ThemeMode, Text>; accent: Text; accents: Record<Accent, Text> };
   income: {
@@ -100,9 +128,9 @@ export interface Strings {
 }
 
 export type ErrorCode =
-  | "unknown" | "unknown_action" | "no_key" | "wrong_key" | "not_found" | "headers_changed" | "room_occupied" | "no_tenants"
+  | "unknown" | "unknown_action" | "not_found" | "headers_changed" | "room_occupied" | "no_tenants"
   | "duplicate_month" | "invalid_month" | "invalid_number" | "invalid_status" | "invalid_due_day" | "required"
-  | "signed_out" | "bad_login" | "locked_out" | "not_allowed" | "invalid_username" | "username_taken" | "weak_password" | "invalid_role" | "cant_change_self"
+  | "signed_out" | "not_allowed" | "drive_permission" | "sheet_missing" | "busy" | "api_disabled"
   | "network" | "timeout" | "http";
 
 export const en: Strings = {
@@ -117,6 +145,7 @@ export const en: Strings = {
     daysLate: (n) => (n === 1 ? "1 day late" : `${n} days late`), dueBy: (d) => `Due ${d}`, months: (n) => `${n} months`,
     whatsapp: "WhatsApp", markPaid: "Received", makeBill: "Make bill",
     reminder: (name, amount, month) => `Hello ${name}, your rent of ${amount} for ${month} is pending. Please pay when you can. Thank you.`,
+    reminderUpi: (upi) => `UPI: ${upi}`,
     confirmTitle: "Mark as received?", confirmYes: "Yes, received",
     received: "Marked as received", paidUp: "Paid", noPhone: "No phone number saved",
     viewOnly: "View only: you can see everything but not change it", greeting: (name) => `Hello, ${name}`,
@@ -137,9 +166,7 @@ export const en: Strings = {
   },
   errors: {
     unknown: "Something went wrong. Try again.",
-    unknown_action: "This app is newer than the Sheet script. Update the Apps Script and deploy again.",
-    no_key: "The Sheet has no access key yet. Run createAccessKey in the Apps Script editor.",
-    wrong_key: "The access key is wrong. Reconnect from Settings with the right key.",
+    unknown_action: "This app version doesn't know that action. Update the app and try again.",
     not_found: "This record has changed in the Sheet. Reload and try again.",
     headers_changed: "Column names in the Sheet were changed. Put them back to the original names.",
     room_occupied: "This room already has tenants. Move them to History first.",
@@ -150,30 +177,40 @@ export const en: Strings = {
     invalid_status: "Choose Paid, Due or N/A.",
     invalid_due_day: "Due day must be between 1 and 31.",
     required: "Fill in the required fields.",
-    network: "Couldn't reach the Sheet. Check the internet and try again.",
-    timeout: "The Sheet took too long to answer. Try again.",
-    http: "The Sheet didn't answer. Try again.",
-    signed_out: "You were logged out. Log in again.",
-    bad_login: "Wrong username or password.",
-    locked_out: "Too many wrong tries. Wait 15 minutes and try again.",
-    not_allowed: "You don't have permission to do this.",
-    invalid_username: "Username: 3 to 24 small letters or numbers (dot, dash and underscore are fine).",
-    username_taken: "That username is already used.",
-    weak_password: "Password must have at least 6 characters.",
-    invalid_role: "Choose Owner, Editor or Viewer.",
-    cant_change_self: "You can't remove your own Owner role or switch yourself off.",
+    network: "Couldn't reach Google. Check the internet and try again.",
+    timeout: "Google took too long to answer. Try again.",
+    http: "Google didn't answer. Try again in a minute.",
+    signed_out: "Google sign-in ended. Tap Continue, or sign in again.",
+    not_allowed: "You can only view this RentBook. Ask the owner for edit access.",
+    drive_permission: "RentBook can't open your Sheet: the Google Drive permission wasn't given. Sign out, sign in again and tick the Drive box.",
+    sheet_missing: "This Sheet was deleted or is no longer shared with you.",
+    busy: "Google is busy right now. Wait a few seconds and try again.",
+    api_disabled: "The Google Sheets or Drive API isn't turned on for this app yet (see SETUP.md).",
   },
   gate: {
-    connectTitle: "Connect your Google Sheet", connectText: "Both values come from the Apps Script setup (see the README). They stay on this device only.",
-    keyOnlyText: "Enter the access key from the Apps Script editor. You only do this once on this device.",
-    urlLabel: "Web app URL", urlError: "Paste the web app URL that ends in /exec", keyLabel: "Access key", keyError: "Paste the access key from the Apps Script editor", connect: "Connect",
+    welcomeTitle: "Rent, bills and tenants, sorted",
+    welcomeText: "Sign in with Google. Everything is kept in a Google Sheet in your own Drive: only you, and people you share it with, can see it.",
+    signIn: "Sign in with Google", signingIn: "Opening Google…",
+    notConfigured: "Google sign-in isn't set up for this copy of the app yet (see SETUP.md).",
+    demo: "Try with sample data (developer mode)",
+    missingDrive: "RentBook needs the Google Drive permission to keep your Sheet. Sign in again and tick the box for Google Drive.",
+    signInFailed: "Google sign-in didn't finish. Try again.",
+    privacyNote: "RentBook only sees the Sheets it makes or you pick, never the rest of your Drive.", privacyLink: "Privacy",
+    loadingAccount: "Signing in…", useOtherAccount: "Use another Google account",
+    whereTitle: "Where should RentBook keep your data?", sharedTitle: "Open the shared RentBook", signedInAs: (email) => `Signed in as ${email}.`,
+    openShared: "Open the RentBook shared with me", openSharedText: "Pick it once; after that it opens straight away.",
+    createNew: "Start a new RentBook", createNewText: "Makes a Google Sheet in your Drive.",
+    openExisting: "Open an existing Sheet", openExistingText: "One you made before, or one someone shared with you.",
+    sheetName: (name) => `RentBook – ${name}`, pickerTitle: "Choose your RentBook Sheet",
     chooseTitle: "Choose a PIN",
     enterTitle: "Enter your PIN", enterText: "Tenant details are locked.", pinLabel: "PIN", pinAgain: "PIN again",
     pinDigits: (n) => `Enter ${n} digits`, pinMismatch: "The two PINs don't match", wrongPin: "Wrong PIN", savePin: "Save PIN", unlock: "Unlock",
-    forgotPin: "Forgot PIN? Log in again",
-    loginTitle: "Welcome back", loginText: "Log in with the username and password the owner gave you.", username: "Username", password: "Password",
-    logIn: "Log in", loggingIn: "Logging in…", useKey: "Owner? Use the access key", useLogin: "Log in with a username instead",
-    keyTitle: "Owner access key", showPassword: "Show password", hidePassword: "Hide password", fillBoth: "Enter your username and password",
+    forgotPin: "Forgot PIN? Sign in again",
+  },
+  reauth: {
+    title: "Continue with Google", text: "Google asks you to confirm it's you every hour. Anything you typed is kept.",
+    blocked: "The Google window didn't open. Tap Continue again, or sign in again (the app reloads).",
+    continueAs: (email) => `Continue as ${email}`, continue: "Continue", redirect: "Sign in again", notNow: "Not now",
   },
   payment: { Paid: "Paid", Due: "Due", "N/A": "N/A" },
   roomStatus: { Occupied: "Occupied", Vacant: "Vacant" },
@@ -205,18 +242,22 @@ export const en: Strings = {
     thisReading: "This month's reading", addPrevious: "Add last month's reading to charge it",
   },
   tenant: {
-    newTitle: "New person", sectionPersonal: "Personal details", sectionFamily: "Family", saved: "Details saved", nameRequired: "Name is required",
+    newTitle: "New person", sectionPersonal: "Personal details", sectionGuardian: "Guardian / emergency contact", sectionFamily: "Parents",
+    saved: "Details saved", nameRequired: "Name is required", filledByTenant: "Filled in by the tenant",
     fields: {
       Name: "Name", Phone: "Phone", "Phone 2": "Second phone", Email: "Email", Aadhaar: "Aadhaar", PAN: "PAN", Address: "Address", City: "City",
       Purpose: "Purpose of stay", College: "School / college", "Father name": "Father's name", "Father phone": "Father's phone",
       "Father Aadhaar": "Father's Aadhaar", "Father address": "Father's address", "Mother name": "Mother's name", "Mother phone": "Mother's phone",
       "Mother Aadhaar": "Mother's Aadhaar", "Mother address": "Mother's address",
+      "Guardian name": "Guardian's name", "Guardian relation": "Relation (e.g. uncle, local guardian)", "Guardian phone": "Guardian's phone",
+      "Guardian address": "Guardian's address",
     },
   },
   startStay: {
-    moreDetails: "Add more details (Aadhaar, address…)", lessDetails: "Fewer details",
+    moreDetails: "Add more details (Aadhaar, address, guardian…)", lessDetails: "Fewer details",
     title: "Add tenants", startMonth: "Starting month", dueDay: "Rent due day", tenantN: (n) => `Person ${n}`, addPerson: "Add another person",
     removePerson: "Remove", started: "Tenants added", needOne: "Enter at least one name",
+    sendForm: "Or let the tenant fill in their own details →",
   },
   move: {
     title: "Move to History", endMonth: "Last month of stay", confirm: "Move to History", moved: "Moved to History. The room is now empty.",
@@ -231,27 +272,81 @@ export const en: Strings = {
     language: "Language", security: "PIN lock", lockNow: "Lock now", pinOffText: "Off. The app opens without a PIN on this device.",
     pinOnText: "On. The PIN is asked when the app opens.", setPin: "Set a PIN", removePin: "Turn off PIN", pinSet: "PIN turned on", pinRemoved: "PIN turned off",
     connection: "Google Sheet", connected: "Connected", reload: "Reload data", reloaded: "Data reloaded", syncing: "Syncing…",
-    backupHint: "Weekly backups: in Apps Script, run setUpWeeklyBackup once.",
+    backup: "Make a backup copy", backupName: (title, date) => `${title} (backup ${date})`, backupDone: (name) => `Saved in your Drive as "${name}"`,
+    backupHint: "Google also keeps every earlier version of the Sheet: open it, then File → Version history.",
   },
   account: {
-    title: "Account", roles: { Owner: "Owner", Editor: "Editor", Viewer: "Viewer" },
-    roleText: { Owner: "Can change everything and manage people", Editor: "Can add bills, tenants and rooms", Viewer: "Can see everything but not change it" },
-    ownerKey: "Logged in with the owner access key", ownerKeyHint: "Add yourself under People and log in with a password, so your changes show your name.",
-    logout: "Log out", logoutTitle: "Log out of this device?", logoutMessage: "Your data stays in the Sheet. Log in again with your username and password.",
-    logoutEverywhere: "Log out on all my devices", logoutEverywhereTitle: "Log out everywhere?", logoutEverywhereMessage: "Every phone and computer logged in as you will need the password again, this one too.",
-    changePassword: "Change password", currentPassword: "Current password", newPassword: "New password", newPasswordAgain: "New password again",
-    passwordChanged: "Password changed. Your other devices were logged out.", passwordMismatch: "The two passwords don't match", passwordShort: (n) => `At least ${n} characters`,
+    roles: { Owner: "Owner", Editor: "Editor", Viewer: "Viewer" },
+    roleText: { Owner: "Owns this RentBook: can change everything and share it", Editor: "Can add bills, tenants and rooms", Viewer: "Can see everything but not change it" },
+    logout: "Sign out", logoutTitle: "Sign out on this device?", logoutMessage: "Your data stays in your Google Sheet. Sign in with Google again any time.",
+    switchSheet: "Use another Sheet", switchTitle: "Use another Sheet?", switchMessage: "This one stays in your Drive. You can open it again later.",
+    openSheet: "Open in Google Sheets",
   },
   people: {
-    title: "People", text: "Who can open the app, and what they can do.", add: "Add person", edit: "Edit person", name: "Name",
-    username: "Username", usernameHint: "Small letters and numbers, like priya", role: "Role", password: "Password",
-    newPassword: "New password", newPasswordHint: "Leave empty to keep their current password", active: "Can log in",
-    activeOn: "Yes", activeOff: "Switched off", saved: "Saved", added: "Person added",
-    shareLink: "Share login link", linkCopied: "Login link copied",
-    shareText: (name, link, username) => `Hi ${name}, open RentBook here: ${link}\nUsername: ${username}\nI'll tell you the password separately.`,
-    lastLogin: (d) => `Last login ${d}`, never: "Not logged in yet", off: "Switched off", you: "You",
-    logoutDevices: "Log out their devices", loggedOutDevices: "Logged out of all their devices",
-    empty: "Nobody added yet.", startHere: "Add yourself first as Owner, then log in with your own password.",
+    title: "People", text: "Family members who can open this RentBook with their own Google account.", add: "Share with someone", share: "Share",
+    email: "Their Google (Gmail) address", emailHint: "They sign in with this account.", emailError: "Enter an email address like name@gmail.com",
+    access: "Access", canEdit: "Can edit", canView: "Can only view",
+    emailMessage: (link) => `I've shared our RentBook with you. Open it in the app: ${link}`,
+    sharedTitle: "Shared", sharedText: "Google has emailed them. Send them the app link too, so they can open it on their phone.",
+    sendLink: "Send them the app link", linkText: (link, email) => `Hi! I've shared our RentBook with you. Open it here and sign in with ${email}:\n${link}`,
+    linkCopied: "Link copied", done: "Done", saved: "Access changed", remove: "Remove access", removeTitle: "Remove access?",
+    removeMessage: (name) => `${name} won't be able to open this RentBook any more.`, removed: "Access removed", you: "You",
+    empty: "Only you can open it right now.",
+  },
+  profile: {
+    title: "Your details", text: "Shown on bills you send and on the form tenants fill in.",
+    empty: "Add your name, WhatsApp number and UPI ID: they go on bills and tenant forms.",
+    propertyName: "House / property name", propertyHint: "e.g. Sharma Niwas", ownerName: "Your name", ownerPhone: "Your WhatsApp number",
+    ownerPhoneHint: "Filled-in tenant forms come to this number.", phoneError: "Enter a 10-digit mobile number",
+    upiId: "UPI ID", upiHint: "e.g. name@okaxis. Bills get a QR code to pay you.", upiError: "A UPI ID looks like name@bank", address: "Address", saved: "Details saved",
+  },
+  invite: {
+    button: "Tenant form", title: "Let the tenant fill in their details",
+    text: "Send this link, or let them scan the code. They fill in their details on their own phone and send them back to your WhatsApp. You check them and add them with one tap.",
+    needPhone: "First, your WhatsApp number: the filled-in form comes back to it.", saveAndContinue: "Save and continue",
+    preparing: "Getting the form ready…", keyFailed: "Couldn't get the form ready. Close this and try again.",
+    qrLabel: (room) => `QR code of the tenant form for ${room}`, scan: "Scan with the phone camera to open the form",
+    sendToTenant: "Send to the tenant on WhatsApp", share: "Share link", copy: "Copy link", copied: "Link copied",
+    shareText: (room, link) => `Please fill in your details for ${room} here:\n${link}`,
+    whereItGoes: (phone) => `Filled-in forms come back to ${phone} on WhatsApp.`,
+  },
+  join: {
+    brokenTitle: "This link doesn't work", brokenText: "Part of the link is missing. Ask the owner to send it again.",
+    title: (room) => `Your details for ${room}`, intro: (owner, property) => `${owner}${property ? ` (${property})` : ""} asked you to fill this in. It takes about 2 minutes.`,
+    theOwner: "The house owner",
+    privacyTitle: "Your details are safe",
+    privacyLocked: "Your details are locked (encrypted) on this phone before they are sent.",
+    privacyOnlyOwner: (owner) => `Your Aadhaar number and other details are not shared with anyone except the owner of the house (${owner}). Only they can unlock them.`,
+    privacyNoServer: "This app has no server: your details are not stored or kept anywhere else.",
+    aboutYou: "About you", collegeLabel: "College / workplace",
+    guardianText: "Someone to call in an emergency: a parent, relative or local guardian.", parents: "Parents' details (optional)",
+    consent: (owner) => `I agree to share these details with ${owner} for my rental record.`,
+    fixErrors: "Please check the fields marked above.", needConsent: "Please tick the box to agree.",
+    phoneError: "Enter a 10-digit mobile number", aadhaarError: "Aadhaar has 12 digits",
+    submit: "Lock and send to owner", locking: "Locking your details…",
+    message: (name, room, link) => `${name} – rental details for ${room}. Tap to add them to RentBook:\n${link}`,
+    readyTitle: "Locked and ready", readyText: (owner) => `Tap the button, then press Send in WhatsApp. Only ${owner} can open it.`,
+    sendWhatsapp: "Send on WhatsApp", copy: "Copy to send another way", copied: "Copied",
+    afterSend: "Once it's sent you can close this page. Nothing is saved on this phone.",
+  },
+  importForm: {
+    title: "Tenant details", nothing: "No form to open here.", wrongBookTitle: "This form can't be opened",
+    wrongBook: "It was made for another RentBook, or the link was cut short. Ask the tenant to send it again.",
+    text: (room, when) => `Filled in by the tenant for ${room} · ${when}`, viewerNo: "You can only view this RentBook, so you can't add them.",
+    room: "Add to room", pickRoom: "Choose a room", matchHint: (name) => `${name} is already in this room: their details will be updated.`,
+    addHint: (room) => `They'll be added to the people in ${room}.`, update: (name) => `Update ${name}`, addToStay: (room) => `Add to ${room}`,
+    vacantHint: "This room is empty: their stay starts when you save.", startStay: "Start their stay",
+    updated: (name) => `${name}'s details updated`, added: (room) => `Added to ${room}`,
+  },
+  billShare: {
+    send: "Send bill", title: "Send bill", sendText: "Text", sendPicture: "Send picture",
+    previewAlt: (room, month) => `Bill for ${room}, ${month}`, making: "Making the bill…",
+    noUpi: "Add your UPI ID in Settings → Your details to put a pay QR code on bills.", download: "Save picture",
+    saved: "Picture saved. Attach it in WhatsApp.", shareCaption: (room, month) => `Bill for ${room}, ${month}`,
+    heading: "Rent bill", receiptHeading: "Payment receipt", room: "Room", month: "Month", rent: "Rent", electricity: "Electricity",
+    unitsLine: (units, prev, cur) => `${units} units (${prev} → ${cur})`, readingPending: "Meter reading to be added", billTotal: "Bill total",
+    earlier: "Earlier due", toPay: "To pay", dueBy: (date) => `by ${date}`, payUpi: "Pay by UPI", scanToPay: "Scan with any UPI app (GPay, PhonePe, Paytm)",
+    paidStamp: "PAID", paidInFull: "Paid in full", thanks: "Thank you!", madeWith: "Made with RentBook",
   },
   appearance: {
     title: "Appearance", theme: "Theme", modes: { system: "Auto", light: "Light", dark: "Dark" }, accent: "Accent colour",
@@ -292,6 +387,7 @@ export const hi: Strings = {
     daysLate: (n) => `${n} दिन लेट`, dueBy: (d) => `${d} तक`, months: (n) => `${n} महीने`,
     whatsapp: "WhatsApp", markPaid: "मिल गया", makeBill: "बिल बनाएँ",
     reminder: (name, amount, month) => `नमस्ते ${name}, ${month} का किराया ${amount} बाकी है। कृपया जल्दी जमा कर दें। धन्यवाद।`,
+    reminderUpi: (upi) => `UPI: ${upi}`,
     confirmTitle: "पैसा मिल गया?", confirmYes: "हाँ, मिल गया",
     received: "जमा हो गया", paidUp: "जमा", noPhone: "फ़ोन नंबर सेव नहीं है",
     viewOnly: "सिर्फ़ देखने के लिए: आप सब देख सकते हैं, बदल नहीं सकते", greeting: (name) => `नमस्ते, ${name}`,
@@ -312,9 +408,7 @@ export const hi: Strings = {
   },
   errors: {
     unknown: "कुछ गड़बड़ हो गई। फिर से कोशिश करें।",
-    unknown_action: "ऐप शीट की स्क्रिप्ट से नया है। Apps Script अपडेट करके फिर से डिप्लॉय करें।",
-    no_key: "शीट में अभी एक्सेस की नहीं है। Apps Script एडिटर में createAccessKey चलाएँ।",
-    wrong_key: "एक्सेस की गलत है। सेटिंग्स से सही की के साथ फिर से जोड़ें।",
+    unknown_action: "ऐप का यह वर्ज़न यह काम नहीं जानता। ऐप अपडेट करके फिर कोशिश करें।",
     not_found: "यह रिकॉर्ड शीट में बदल गया है। रीलोड करके फिर कोशिश करें।",
     headers_changed: "शीट में कॉलम के नाम बदल गए हैं। उन्हें पहले जैसा कर दें।",
     room_occupied: "इस कमरे में पहले से किरायेदार हैं। पहले उन्हें पुराने किरायेदारों में भेजें।",
@@ -325,30 +419,40 @@ export const hi: Strings = {
     invalid_status: "जमा, बाकी या लागू नहीं में से चुनें।",
     invalid_due_day: "किराये की तारीख 1 से 31 के बीच होनी चाहिए।",
     required: "ज़रूरी जानकारी भरें।",
-    network: "शीट से जुड़ नहीं सके। इंटरनेट देखें और फिर कोशिश करें।",
-    timeout: "शीट ने जवाब देने में बहुत देर लगाई। फिर कोशिश करें।",
-    http: "शीट ने जवाब नहीं दिया। फिर कोशिश करें।",
-    signed_out: "आप लॉग आउट हो गए। फिर से लॉग इन करें।",
-    bad_login: "यूज़रनेम या पासवर्ड गलत है।",
-    locked_out: "बहुत बार गलत कोशिश हुई। 15 मिनट बाद फिर कोशिश करें।",
-    not_allowed: "आपको यह करने की अनुमति नहीं है।",
-    invalid_username: "यूज़रनेम: 3 से 24 छोटे अक्षर या अंक (डॉट, डैश और अंडरस्कोर चलेंगे)।",
-    username_taken: "यह यूज़रनेम पहले से लिया हुआ है।",
-    weak_password: "पासवर्ड कम से कम 6 अक्षर का होना चाहिए।",
-    invalid_role: "मालिक, एडिटर या व्यूअर चुनें।",
-    cant_change_self: "आप अपना मालिक का रोल नहीं हटा सकते, न खुद को बंद कर सकते हैं।",
+    network: "Google से जुड़ नहीं सके। इंटरनेट देखें और फिर कोशिश करें।",
+    timeout: "Google ने जवाब देने में बहुत देर लगाई। फिर कोशिश करें।",
+    http: "Google ने जवाब नहीं दिया। एक मिनट बाद फिर कोशिश करें।",
+    signed_out: "Google साइन-इन खत्म हो गया। जारी रखें दबाएँ, या फिर से साइन इन करें।",
+    not_allowed: "आप यह RentBook सिर्फ़ देख सकते हैं। बदलने की अनुमति मालिक से माँगें।",
+    drive_permission: "RentBook आपकी शीट नहीं खोल सकता: Google Drive की अनुमति नहीं दी गई। साइन आउट करके फिर साइन इन करें और Drive वाला बॉक्स टिक करें।",
+    sheet_missing: "यह शीट हटा दी गई है या अब आपके साथ शेयर नहीं है।",
+    busy: "Google अभी व्यस्त है। कुछ सेकंड रुककर फिर कोशिश करें।",
+    api_disabled: "इस ऐप के लिए Google Sheets या Drive API अभी चालू नहीं है (SETUP.md देखें)।",
   },
   gate: {
-    connectTitle: "अपनी Google शीट जोड़ें", connectText: "दोनों जानकारी Apps Script सेटअप से मिलेगी (README देखें)। ये सिर्फ़ इसी फ़ोन में रहेंगी।",
-    keyOnlyText: "Apps Script एडिटर वाली एक्सेस की डालें। इस फ़ोन पर यह सिर्फ़ एक बार करना है।",
-    urlLabel: "वेब ऐप URL", urlError: "/exec पर खत्म होने वाला वेब ऐप URL डालें", keyLabel: "एक्सेस की", keyError: "Apps Script एडिटर वाली एक्सेस की डालें", connect: "जोड़ें",
+    welcomeTitle: "किराया, बिल और किरायेदार, सब एक जगह",
+    welcomeText: "Google से साइन इन करें। सारी जानकारी आपकी अपनी Drive की Google शीट में रहती है: सिर्फ़ आप और जिनके साथ आप शेयर करें, वही देख सकते हैं।",
+    signIn: "Google से साइन इन करें", signingIn: "Google खुल रहा है…",
+    notConfigured: "ऐप की इस कॉपी में अभी Google साइन-इन सेट नहीं है (SETUP.md देखें)।",
+    demo: "नमूना डेटा से आज़माएँ (डेवलपर मोड)",
+    missingDrive: "आपकी शीट रखने के लिए RentBook को Google Drive की अनुमति चाहिए। फिर से साइन इन करें और Google Drive वाला बॉक्स टिक करें।",
+    signInFailed: "Google साइन-इन पूरा नहीं हुआ। फिर कोशिश करें।",
+    privacyNote: "RentBook सिर्फ़ वही शीट देखता है जो उसने बनाई या आपने चुनी, आपकी बाकी Drive कभी नहीं।", privacyLink: "प्राइवेसी",
+    loadingAccount: "साइन इन हो रहा है…", useOtherAccount: "दूसरा Google खाता इस्तेमाल करें",
+    whereTitle: "RentBook आपका डेटा कहाँ रखे?", sharedTitle: "शेयर किया गया RentBook खोलें", signedInAs: (email) => `${email} से साइन इन है।`,
+    openShared: "मेरे साथ शेयर किया गया RentBook खोलें", openSharedText: "एक बार चुन लें; फिर यह सीधे खुलेगा।",
+    createNew: "नया RentBook शुरू करें", createNewText: "आपकी Drive में एक Google शीट बनेगी।",
+    openExisting: "पहले की शीट खोलें", openExistingText: "जो आपने पहले बनाई थी, या किसी ने आपके साथ शेयर की।",
+    sheetName: (name) => `RentBook – ${name}`, pickerTitle: "अपनी RentBook शीट चुनें",
     chooseTitle: "PIN चुनें",
     enterTitle: "अपना PIN डालें", enterText: "किरायेदारों की जानकारी लॉक है।", pinLabel: "PIN", pinAgain: "PIN दोबारा",
     pinDigits: (n) => `${n} अंक डालें`, pinMismatch: "दोनों PIN एक जैसे नहीं हैं", wrongPin: "गलत PIN", savePin: "PIN सेव करें", unlock: "खोलें",
-    forgotPin: "PIN भूल गए? फिर से लॉग इन करें",
-    loginTitle: "फिर से स्वागत है", loginText: "मालिक ने जो यूज़रनेम और पासवर्ड दिया है, उससे लॉग इन करें।", username: "यूज़रनेम", password: "पासवर्ड",
-    logIn: "लॉग इन", loggingIn: "लॉग इन हो रहा है…", useKey: "मालिक हैं? एक्सेस की से खोलें", useLogin: "यूज़रनेम से लॉग इन करें",
-    keyTitle: "मालिक की एक्सेस की", showPassword: "पासवर्ड दिखाएँ", hidePassword: "पासवर्ड छिपाएँ", fillBoth: "यूज़रनेम और पासवर्ड डालें",
+    forgotPin: "PIN भूल गए? फिर से साइन इन करें",
+  },
+  reauth: {
+    title: "Google के साथ जारी रखें", text: "Google हर घंटे पूछता है कि यह आप ही हैं। आपने जो भरा है, वह बना रहेगा।",
+    blocked: "Google की विंडो नहीं खुली। फिर से जारी रखें दबाएँ, या फिर से साइन इन करें (ऐप दोबारा खुलेगा)।",
+    continueAs: (email) => `${email} से जारी रखें`, continue: "जारी रखें", redirect: "फिर से साइन इन करें", notNow: "अभी नहीं",
   },
   payment: { Paid: "जमा", Due: "बाकी", "N/A": "लागू नहीं" },
   roomStatus: { Occupied: "भरा हुआ", Vacant: "खाली" },
@@ -380,18 +484,22 @@ export const hi: Strings = {
     thisReading: "इस महीने की रीडिंग", addPrevious: "बिजली जोड़ने के लिए पिछली रीडिंग डालें",
   },
   tenant: {
-    newTitle: "नया व्यक्ति", sectionPersonal: "व्यक्तिगत जानकारी", sectionFamily: "परिवार", saved: "जानकारी सेव हो गई", nameRequired: "नाम ज़रूरी है",
+    newTitle: "नया व्यक्ति", sectionPersonal: "व्यक्तिगत जानकारी", sectionGuardian: "अभिभावक / आपात संपर्क", sectionFamily: "माता-पिता",
+    saved: "जानकारी सेव हो गई", nameRequired: "नाम ज़रूरी है", filledByTenant: "किरायेदार ने खुद भरा",
     fields: {
       Name: "नाम", Phone: "फ़ोन", "Phone 2": "दूसरा फ़ोन", Email: "ईमेल", Aadhaar: "आधार", PAN: "पैन", Address: "पता", City: "शहर",
       Purpose: "रहने का कारण", College: "स्कूल / कॉलेज", "Father name": "पिता का नाम", "Father phone": "पिता का फ़ोन",
       "Father Aadhaar": "पिता का आधार", "Father address": "पिता का पता", "Mother name": "माता का नाम", "Mother phone": "माता का फ़ोन",
       "Mother Aadhaar": "माता का आधार", "Mother address": "माता का पता",
+      "Guardian name": "अभिभावक का नाम", "Guardian relation": "रिश्ता (जैसे चाचा, लोकल गार्जियन)", "Guardian phone": "अभिभावक का फ़ोन",
+      "Guardian address": "अभिभावक का पता",
     },
   },
   startStay: {
-    moreDetails: "और जानकारी (आधार, पता…)", lessDetails: "कम जानकारी",
+    moreDetails: "और जानकारी (आधार, पता, अभिभावक…)", lessDetails: "कम जानकारी",
     title: "किरायेदार जोड़ें", startMonth: "किस महीने से", dueDay: "किराये की तारीख", tenantN: (n) => `व्यक्ति ${n}`, addPerson: "एक और व्यक्ति जोड़ें",
     removePerson: "हटाएँ", started: "किरायेदार जुड़ गए", needOne: "कम से कम एक नाम डालें",
+    sendForm: "या किरायेदार से खुद जानकारी भरवाएँ →",
   },
   move: {
     title: "पुराने किरायेदारों में भेजें", endMonth: "रहने का आखिरी महीना", confirm: "भेजें", moved: "पुराने किरायेदारों में भेज दिया। कमरा अब खाली है।",
@@ -406,27 +514,81 @@ export const hi: Strings = {
     language: "भाषा", security: "PIN लॉक", lockNow: "अभी लॉक करें", pinOffText: "बंद है। इस फ़ोन पर ऐप बिना PIN के खुलता है।",
     pinOnText: "चालू है। ऐप खोलते समय PIN पूछा जाएगा।", setPin: "PIN लगाएँ", removePin: "PIN हटाएँ", pinSet: "PIN चालू हो गया", pinRemoved: "PIN हटा दिया",
     connection: "Google शीट", connected: "जुड़ा हुआ है", reload: "डेटा रीलोड करें", reloaded: "डेटा रीलोड हो गया", syncing: "सिंक हो रहा है…",
-    backupHint: "हर हफ़्ते बैकअप: Apps Script में एक बार setUpWeeklyBackup चलाएँ।",
+    backup: "बैकअप कॉपी बनाएँ", backupName: (title, date) => `${title} (बैकअप ${date})`, backupDone: (name) => `आपकी Drive में "${name}" नाम से सेव हो गया`,
+    backupHint: "Google शीट का हर पुराना वर्ज़न भी रखता है: शीट खोलें, फिर File → Version history।",
   },
   account: {
-    title: "खाता", roles: { Owner: "मालिक", Editor: "एडिटर", Viewer: "व्यूअर" },
-    roleText: { Owner: "सब कुछ बदल सकते हैं और लोगों को जोड़ सकते हैं", Editor: "बिल, किरायेदार और कमरे जोड़ सकते हैं", Viewer: "सब देख सकते हैं, बदल नहीं सकते" },
-    ownerKey: "मालिक की एक्सेस की से लॉग इन", ownerKeyHint: "'लोग' में खुद को जोड़ें और पासवर्ड से लॉग इन करें, ताकि आपके बदलाव आपके नाम से दिखें।",
-    logout: "लॉग आउट", logoutTitle: "इस फ़ोन से लॉग आउट करें?", logoutMessage: "आपका डेटा शीट में ही रहेगा। अपने यूज़रनेम और पासवर्ड से फिर लॉग इन करें।",
-    logoutEverywhere: "मेरे सभी फ़ोन से लॉग आउट", logoutEverywhereTitle: "हर जगह से लॉग आउट करें?", logoutEverywhereMessage: "आपके नाम से लॉग इन हर फ़ोन और कंप्यूटर को फिर से पासवर्ड चाहिए होगा, इसे भी।",
-    changePassword: "पासवर्ड बदलें", currentPassword: "अभी का पासवर्ड", newPassword: "नया पासवर्ड", newPasswordAgain: "नया पासवर्ड दोबारा",
-    passwordChanged: "पासवर्ड बदल गया। आपके बाकी फ़ोन लॉग आउट हो गए।", passwordMismatch: "दोनों पासवर्ड एक जैसे नहीं हैं", passwordShort: (n) => `कम से कम ${n} अक्षर`,
+    roles: { Owner: "मालिक", Editor: "एडिटर", Viewer: "व्यूअर" },
+    roleText: { Owner: "यह RentBook इनका है: सब कुछ बदल सकते हैं और शेयर कर सकते हैं", Editor: "बिल, किरायेदार और कमरे जोड़ सकते हैं", Viewer: "सब देख सकते हैं, बदल नहीं सकते" },
+    logout: "साइन आउट", logoutTitle: "इस फ़ोन से साइन आउट करें?", logoutMessage: "आपका डेटा आपकी Google शीट में ही रहेगा। कभी भी Google से फिर साइन इन करें।",
+    switchSheet: "दूसरी शीट इस्तेमाल करें", switchTitle: "दूसरी शीट इस्तेमाल करें?", switchMessage: "यह शीट आपकी Drive में रहेगी। बाद में फिर खोल सकते हैं।",
+    openSheet: "Google Sheets में खोलें",
   },
   people: {
-    title: "लोग", text: "कौन ऐप खोल सकता है, और क्या कर सकता है।", add: "व्यक्ति जोड़ें", edit: "व्यक्ति बदलें", name: "नाम",
-    username: "यूज़रनेम", usernameHint: "छोटे अक्षर और अंक, जैसे priya", role: "रोल", password: "पासवर्ड",
-    newPassword: "नया पासवर्ड", newPasswordHint: "पुराना पासवर्ड रखने के लिए खाली छोड़ें", active: "लॉग इन कर सकते हैं",
-    activeOn: "हाँ", activeOff: "बंद", saved: "सेव हो गया", added: "व्यक्ति जुड़ गया",
-    shareLink: "लॉग इन लिंक भेजें", linkCopied: "लॉग इन लिंक कॉपी हो गया",
-    shareText: (name, link, username) => `नमस्ते ${name}, RentBook यहाँ खोलें: ${link}\nयूज़रनेम: ${username}\nपासवर्ड मैं अलग से बताऊँगा।`,
-    lastLogin: (d) => `आखिरी लॉग इन ${d}`, never: "अभी तक लॉग इन नहीं किया", off: "बंद", you: "आप",
-    logoutDevices: "इनके सभी फ़ोन से लॉग आउट", loggedOutDevices: "सभी फ़ोन से लॉग आउट कर दिया",
-    empty: "अभी कोई नहीं जोड़ा।", startHere: "पहले खुद को मालिक के रूप में जोड़ें, फिर अपने पासवर्ड से लॉग इन करें।",
+    title: "लोग", text: "परिवार के लोग जो अपने Google खाते से यह RentBook खोल सकते हैं।", add: "किसी के साथ शेयर करें", share: "शेयर करें",
+    email: "उनका Google (Gmail) पता", emailHint: "वे इसी खाते से साइन इन करेंगे।", emailError: "name@gmail.com जैसा ईमेल पता डालें",
+    access: "अनुमति", canEdit: "बदल सकते हैं", canView: "सिर्फ़ देख सकते हैं",
+    emailMessage: (link) => `मैंने अपना RentBook आपके साथ शेयर किया है। ऐप में खोलें: ${link}`,
+    sharedTitle: "शेयर हो गया", sharedText: "Google ने उन्हें ईमेल भेज दिया है। ऐप का लिंक भी भेज दें, ताकि वे फ़ोन पर खोल सकें।",
+    sendLink: "उन्हें ऐप का लिंक भेजें", linkText: (link, email) => `नमस्ते! मैंने अपना RentBook आपके साथ शेयर किया है। यहाँ खोलें और ${email} से साइन इन करें:\n${link}`,
+    linkCopied: "लिंक कॉपी हो गया", done: "हो गया", saved: "अनुमति बदल गई", remove: "अनुमति हटाएँ", removeTitle: "अनुमति हटाएँ?",
+    removeMessage: (name) => `${name} अब यह RentBook नहीं खोल पाएँगे।`, removed: "अनुमति हटा दी", you: "आप",
+    empty: "अभी सिर्फ़ आप इसे खोल सकते हैं।",
+  },
+  profile: {
+    title: "आपकी जानकारी", text: "आपके भेजे बिलों पर और किरायेदार वाले फ़ॉर्म पर दिखती है।",
+    empty: "अपना नाम, WhatsApp नंबर और UPI ID डालें: ये बिलों और किरायेदार फ़ॉर्म पर दिखेंगे।",
+    propertyName: "मकान / प्रॉपर्टी का नाम", propertyHint: "जैसे शर्मा निवास", ownerName: "आपका नाम", ownerPhone: "आपका WhatsApp नंबर",
+    ownerPhoneHint: "किरायेदारों के भरे फ़ॉर्म इसी नंबर पर आएँगे।", phoneError: "10 अंकों का मोबाइल नंबर डालें",
+    upiId: "UPI ID", upiHint: "जैसे name@okaxis. बिलों पर पैसे भेजने का QR कोड बनेगा।", upiError: "UPI ID name@bank जैसी होती है", address: "पता", saved: "जानकारी सेव हो गई",
+  },
+  invite: {
+    button: "किरायेदार फ़ॉर्म", title: "किरायेदार से उनकी जानकारी भरवाएँ",
+    text: "यह लिंक भेजें, या कोड स्कैन करवाएँ। किरायेदार अपने फ़ोन पर जानकारी भरकर आपके WhatsApp पर भेजेंगे। आप देखकर एक टैप में जोड़ लें।",
+    needPhone: "पहले अपना WhatsApp नंबर डालें: भरा हुआ फ़ॉर्म इसी पर आएगा।", saveAndContinue: "सेव करके आगे बढ़ें",
+    preparing: "फ़ॉर्म तैयार हो रहा है…", keyFailed: "फ़ॉर्म तैयार नहीं हो सका। इसे बंद करके फिर कोशिश करें।",
+    qrLabel: (room) => `${room} के किरायेदार फ़ॉर्म का QR कोड`, scan: "फ़ॉर्म खोलने के लिए फ़ोन के कैमरे से स्कैन करें",
+    sendToTenant: "किरायेदार को WhatsApp पर भेजें", share: "लिंक शेयर करें", copy: "लिंक कॉपी करें", copied: "लिंक कॉपी हो गया",
+    shareText: (room, link) => `कृपया ${room} के लिए अपनी जानकारी यहाँ भरें:\n${link}`,
+    whereItGoes: (phone) => `भरे हुए फ़ॉर्म WhatsApp पर ${phone} पर आएँगे।`,
+  },
+  join: {
+    brokenTitle: "यह लिंक काम नहीं कर रहा", brokenText: "लिंक का कुछ हिस्सा कट गया है। मकान मालिक से फिर से भेजने को कहें।",
+    title: (room) => `${room} के लिए आपकी जानकारी`, intro: (owner, property) => `${owner}${property ? ` (${property})` : ""} ने यह भरने को कहा है। लगभग 2 मिनट लगेंगे।`,
+    theOwner: "मकान मालिक",
+    privacyTitle: "आपकी जानकारी सुरक्षित है",
+    privacyLocked: "भेजने से पहले आपकी जानकारी इसी फ़ोन पर लॉक (एन्क्रिप्ट) हो जाती है।",
+    privacyOnlyOwner: (owner) => `आपका आधार नंबर और बाकी जानकारी मकान मालिक (${owner}) के अलावा किसी के साथ शेयर नहीं होती। सिर्फ़ वही इसे खोल सकते हैं।`,
+    privacyNoServer: "इस ऐप का कोई सर्वर नहीं है: आपकी जानकारी कहीं और न सेव होती है, न रखी जाती है।",
+    aboutYou: "आपके बारे में", collegeLabel: "कॉलेज / काम की जगह",
+    guardianText: "आपात स्थिति में किसे फ़ोन करें: माता-पिता, रिश्तेदार या लोकल गार्जियन।", parents: "माता-पिता की जानकारी (ज़रूरी नहीं)",
+    consent: (owner) => `मैं किराये के रिकॉर्ड के लिए यह जानकारी ${owner} के साथ शेयर करने के लिए सहमत हूँ।`,
+    fixErrors: "ऊपर लाल निशान वाले खाने जाँच लें।", needConsent: "सहमति के लिए बॉक्स टिक करें।",
+    phoneError: "10 अंकों का मोबाइल नंबर डालें", aadhaarError: "आधार में 12 अंक होते हैं",
+    submit: "लॉक करके मालिक को भेजें", locking: "जानकारी लॉक हो रही है…",
+    message: (name, room, link) => `${name} – ${room} के लिए किरायेदार की जानकारी। RentBook में जोड़ने के लिए टैप करें:\n${link}`,
+    readyTitle: "लॉक हो गया, भेजने को तैयार", readyText: (owner) => `बटन दबाएँ, फिर WhatsApp में Send दबाएँ। इसे सिर्फ़ ${owner} खोल सकते हैं।`,
+    sendWhatsapp: "WhatsApp पर भेजें", copy: "दूसरे तरीके से भेजने के लिए कॉपी करें", copied: "कॉपी हो गया",
+    afterSend: "भेजने के बाद यह पेज बंद कर सकते हैं। इस फ़ोन पर कुछ सेव नहीं होता।",
+  },
+  importForm: {
+    title: "किरायेदार की जानकारी", nothing: "यहाँ खोलने को कोई फ़ॉर्म नहीं है।", wrongBookTitle: "यह फ़ॉर्म नहीं खुल सकता",
+    wrongBook: "यह किसी दूसरे RentBook के लिए बना था, या लिंक कट गया। किरायेदार से फिर से भेजने को कहें।",
+    text: (room, when) => `${room} के लिए किरायेदार ने भरा · ${when}`, viewerNo: "आप यह RentBook सिर्फ़ देख सकते हैं, इसलिए इन्हें जोड़ नहीं सकते।",
+    room: "किस कमरे में जोड़ें", pickRoom: "कमरा चुनें", matchHint: (name) => `${name} पहले से इस कमरे में हैं: उनकी जानकारी अपडेट होगी।`,
+    addHint: (room) => `इन्हें ${room} के लोगों में जोड़ा जाएगा।`, update: (name) => `${name} की जानकारी अपडेट करें`, addToStay: (room) => `${room} में जोड़ें`,
+    vacantHint: "यह कमरा खाली है: सेव करने पर इनका रहना शुरू होगा।", startStay: "इनका रहना शुरू करें",
+    updated: (name) => `${name} की जानकारी अपडेट हो गई`, added: (room) => `${room} में जुड़ गए`,
+  },
+  billShare: {
+    send: "बिल भेजें", title: "बिल भेजें", sendText: "टेक्स्ट", sendPicture: "फ़ोटो भेजें",
+    previewAlt: (room, month) => `${room} का बिल, ${month}`, making: "बिल बन रहा है…",
+    noUpi: "बिलों पर पैसे भेजने का QR कोड लगाने के लिए सेटिंग्स → आपकी जानकारी में UPI ID डालें।", download: "फ़ोटो सेव करें",
+    saved: "फ़ोटो सेव हो गई। WhatsApp में लगाकर भेजें।", shareCaption: (room, month) => `${room} का बिल, ${month}`,
+    heading: "किराये का बिल", receiptHeading: "भुगतान की रसीद", room: "कमरा", month: "महीना", rent: "किराया", electricity: "बिजली",
+    unitsLine: (units, prev, cur) => `${units} यूनिट (${prev} → ${cur})`, readingPending: "मीटर रीडिंग बाकी", billTotal: "बिल का कुल",
+    earlier: "पिछला बाकी", toPay: "देना है", dueBy: (date) => `${date} तक`, payUpi: "UPI से भुगतान", scanToPay: "किसी भी UPI ऐप (GPay, PhonePe, Paytm) से स्कैन करें",
+    paidStamp: "जमा", paidInFull: "पूरा जमा हो गया", thanks: "धन्यवाद!", madeWith: "RentBook से बना",
   },
   appearance: {
     title: "रूप-रंग", theme: "थीम", modes: { system: "ऑटो", light: "लाइट", dark: "डार्क" }, accent: "रंग",

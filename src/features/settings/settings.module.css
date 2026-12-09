@@ -449,3 +449,39 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+.sheetLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  word-break: break-word;
+}
+
+/* Your details: label and value, one per line. */
+.profileList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.profileList > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 40%) 1fr;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.profileList dt {
+  color: var(--ink-3);
+}
+
+.profileList dd {
+  margin: 0;
+  color: var(--ink);
+  word-break: break-word;
+}

@@ -117,23 +117,6 @@
   background: var(--primary-soft);
 }
 
-.eye {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 10px;
-  background: none;
-  color: var(--ink-3);
-  font-size: 18px;
-}
-
-.eye:hover {
-  color: var(--ink);
-}
-
 .fieldIcon {
   margin-right: 10px;
   font-size: 17px;
@@ -166,4 +149,91 @@
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+.fine {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.fine a {
+  color: var(--ink-2);
+}
+
+/* "Where should RentBook keep your data?" */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  color: var(--ink);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s var(--ease);
+}
+
+.choice:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
+
+.choice:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.choice:disabled {
+  opacity: 0.6;
+}
+
+.choicePrimary {
+  border-color: color-mix(in oklab, var(--accent) 40%, var(--line));
+  background: var(--primary-soft);
+}
+
+.choiceIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--primary-tint);
+  color: var(--primary);
+  font-size: 20px;
+}
+
+.choiceText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choiceTitle {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.choiceSub {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.choiceArrow {
+  flex: none;
+  color: var(--ink-3);
 }

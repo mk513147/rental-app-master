@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FiCheck, FiChevronRight, FiFileText, FiMoreHorizontal, FiPlus, FiShield, FiUserPlus } from "react-icons/fi";
+import { FiCheck, FiChevronRight, FiFileText, FiMoreHorizontal, FiPlus, FiSend, FiShield, FiUserPlus } from "react-icons/fi";
 import { currentMonth } from "../../data/months";
 import { roomView, tenantNames } from "../../data/selectors";
 import { useCanEdit, useStore } from "../../data/store";
@@ -14,6 +14,7 @@ import { BillList } from "../bills/BillList";
 import { BillSheet } from "../bills/BillSheet";
 import { QuickBill } from "../bills/QuickBill";
 import { useMarkReceived } from "../common/useMarkReceived";
+import { InviteSheet } from "../invite/InviteSheet";
 import { TenantList } from "../tenants/TenantList";
 import { TenantSheet } from "../tenants/TenantSheet";
 import styles from "./room.module.css";
@@ -26,6 +27,7 @@ type Open =
   | { kind: "move" }
   | { kind: "settings" }
   | { kind: "stay" }
+  | { kind: "invite" }
   | null;
 
 export function RoomPage({ roomId }: { roomId: string }) {
@@ -76,7 +78,12 @@ export function RoomPage({ roomId }: { roomId: string }) {
 
       {!active ? (
         <EmptyState icon={<FiUserPlus />} title={t.room.vacantTitle} message={t.room.vacantText}
-          action={canEdit ? <Button variant="primary" icon={<FiUserPlus />} onClick={() => setOpen({ kind: "start" })}>{t.rooms.addTenants}</Button> : undefined} />
+          action={canEdit ? (
+            <div className={styles.emptyActions}>
+              <Button variant="primary" icon={<FiUserPlus />} onClick={() => setOpen({ kind: "start" })}>{t.rooms.addTenants}</Button>
+              <Button icon={<FiSend />} onClick={() => setOpen({ kind: "invite" })}>{t.invite.button}</Button>
+            </div>
+          ) : undefined} />
       ) : (
         <>
           {active.due > 0 && (
@@ -101,7 +108,12 @@ export function RoomPage({ roomId }: { roomId: string }) {
           )}
 
           <Group title={t.room.tenants} count={active.tenants.length}
-            action={canEdit ? <Button size="sm" variant="ghost" icon={<FiPlus />} onClick={() => setOpen({ kind: "tenant" })}>{t.room.addTenant}</Button> : undefined}>
+            action={canEdit ? (
+              <span className={styles.groupActions}>
+                <Button size="sm" variant="ghost" icon={<FiSend />} onClick={() => setOpen({ kind: "invite" })}>{t.invite.button}</Button>
+                <Button size="sm" variant="ghost" icon={<FiPlus />} onClick={() => setOpen({ kind: "tenant" })}>{t.room.addTenant}</Button>
+              </span>
+            ) : undefined}>
             <TenantList tenants={active.tenants} onOpen={(tenant) => setOpen({ kind: "tenant", tenant })} />
           </Group>
 
@@ -118,9 +130,10 @@ export function RoomPage({ roomId }: { roomId: string }) {
         </>
       )}
 
-      {open?.kind === "bill" && active && <BillSheet stayId={active.stay.StayId} room={room} stayBills={active.bills} bill={open.bill} phone={phone} onClose={close} />}
+      {open?.kind === "bill" && active && <BillSheet stayId={active.stay.StayId} room={room} stayBills={active.bills} bill={open.bill} onClose={close} />}
       {open?.kind === "tenant" && active && <TenantSheet tenant={open.tenant} stayId={active.stay.StayId} roomName={room.Room} readOnly={!canEdit} onClose={close} />}
-      {open?.kind === "start" && <StartStaySheet room={room} onClose={close} />}
+      {open?.kind === "start" && <StartStaySheet room={room} onClose={close} onSendForm={() => setOpen({ kind: "invite" })} />}
+      {open?.kind === "invite" && <InviteSheet room={room} tenantPhone={phone} onClose={close} />}
       {open?.kind === "move" && active && <MoveToHistorySheet room={room} active={active} onClose={close} />}
       {open?.kind === "stay" && active && <StaySheet room={room} stay={active.stay} onClose={close} />}
       {open?.kind === "settings" && (

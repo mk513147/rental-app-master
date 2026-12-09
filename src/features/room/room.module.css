@@ -283,3 +283,15 @@
   font-weight: 650;
   color: var(--ink-2);
 }
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.groupActions {
+  display: inline-flex;
+  gap: 2px;
+}

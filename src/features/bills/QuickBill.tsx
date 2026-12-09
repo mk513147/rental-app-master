@@ -15,6 +15,7 @@ import { useI18n } from "../../i18n/language";
 import { cleanNumberInput, formatMoney, parseNumberInput } from "../../lib/format";
 import { Button } from "../../ui/Button";
 import { useSave } from "../common/useSave";
+import { openBillShare, savedBillId } from "./billShareHost";
 import styles from "./quickBill.module.css";
 
 interface QuickBillProps {
@@ -51,8 +52,14 @@ export function QuickBill({ stayId, room, stayBills, onFullForm }: QuickBillProp
       StayId: stayId, Month: next.Month, Rent: next.Rent, "Meter reading": value, "Previous reading": next["Previous reading"],
       Rate: next.Rate, "Rent status": "Due" as const, "Electric status": next["Previous reading"] === null ? ("N/A" as const) : ("Due" as const), Note: "",
     };
-    const ok = await save({ action: "saveBill", bill }, t.quickBill.generated(month(next.Month), formatMoney(total)));
-    if (ok) setReading("");
+    // The toast offers "Send bill"; the bill's id is known once the Sheet has saved it.
+    const sent = { id: null as string | null };
+    const reply = await save({ action: "saveBill", bill }, {
+      message: t.quickBill.generated(month(next.Month), formatMoney(total)),
+      action: { label: t.billShare.send, onClick: () => sent.id && openBillShare(room.RoomId, sent.id) },
+    });
+    sent.id = savedBillId(reply, stayId, next.Month);
+    if (reply) setReading("");
   };
 
   return (

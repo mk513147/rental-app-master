@@ -11,8 +11,8 @@
  * twice and a per-unit rate that is really the rent (shown at once); no rent, or a reading
  * with no rate (on saving). A lower or unusually high reading only warns, since a replaced
  * meter or a heater-heavy month can be real. */
-import { useState, type FormEvent } from "react";
-import { FiChevronDown, FiChevronUp, FiTrash2 } from "react-icons/fi";
+import { useRef, useState, type FormEvent } from "react";
+import { FiChevronDown, FiChevronUp, FiSend, FiTrash2 } from "react-icons/fi";
 import { billAmounts, HIGH_UNITS, lastReading, MAX_RATE, nextBillDefaults, rateTooHigh, readingWentDown, sortBills } from "../../data/billing";
 import { withBill, withoutBill } from "../../data/changes";
 import { compareMonths, isMonthKey } from "../../data/months";
@@ -26,9 +26,8 @@ import { MonthField } from "../../ui/MonthField";
 import { Segmented } from "../../ui/Segmented";
 import { Sheet } from "../../ui/Sheet";
 import { AuditLine } from "../common/AuditLine";
-import { receiptHref, receiptLines } from "../common/receipt";
 import { useSave } from "../common/useSave";
-import { WhatsAppIcon } from "../common/WhatsAppIcon";
+import { openBillShare, savedBillId } from "./billShareHost";
 import styles from "./bills.module.css";
 
 interface BillSheetProps {
@@ -37,8 +36,6 @@ interface BillSheetProps {
   stayBills: Bill[];
   /** The bill being edited; a new month when absent. */
   bill?: Bill;
-  /** The tenant's phone, for sending a receipt of a paid bill. */
-  phone?: string;
   onClose: () => void;
 }
 
@@ -63,14 +60,14 @@ function initialForm({ bill, stayBills, room }: BillSheetProps) {
 
 export function BillSheet(props: BillSheetProps) {
   const { bill, stayId, onClose } = props;
-  const i18n = useI18n();
-  const { t, month } = i18n;
+  const { t, month } = useI18n();
   const ask = useConfirm();
   const { save, busy } = useSave();
   const [form, setForm] = useState(() => initialForm(props));
   const mixedStatuses = Boolean(bill) && bill!["Electric status"] !== "N/A" && bill!["Rent status"] !== bill!["Electric status"];
   const [showDetails, setShowDetails] = useState(mixedStatuses || Boolean(bill?.Note));
   const [tried, setTried] = useState(false);
+  const sentBill = useRef({ id: null as string | null });
   const set = <K extends keyof typeof form>(key: K) => (value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
 
   const numbers = { Rent: parseNumberInput(form.Rent), reading: parseNumberInput(form.reading), previous: parseNumberInput(form.previous), Rate: parseNumberInput(form.Rate) };
@@ -126,7 +123,12 @@ export function BillSheet(props: BillSheetProps) {
       StayId: stayId, Month: form.Month, Rent: numbers.Rent, "Meter reading": numbers.reading, "Previous reading": numbers.previous,
       Rate: numbers.Rate, "Rent status": statuses.rentStatus, "Electric status": statuses.electricStatus, Note: form.Note,
     };
-    const saved = await save({ action: "saveBill", bill: next }, t.bill.saved, (data) => withBill(data, next));
+    // A new bill offers "Send bill" in its toast; the id is known once the Sheet has it.
+    const sendId = sentBill.current;
+    const saved = await save({ action: "saveBill", bill: next },
+      bill ? t.bill.saved : { message: t.bill.saved, action: { label: t.billShare.send, onClick: () => sendId.id && openBillShare(props.room.RoomId, sendId.id) } },
+      (data) => withBill(data, next));
+    sendId.id = savedBillId(saved, stayId, form.Month);
     if (saved) onClose();
   };
 
@@ -136,15 +138,13 @@ export function BillSheet(props: BillSheetProps) {
   };
 
   const statusOptions = STATUSES.map((s) => ({ value: s, label: t.payment[s] }));
-  // A receipt for what this bill has already been paid (as saved, not as being edited).
-  const receipt = bill ? receiptHref(props.phone, props.room.Room, receiptLines([bill], "Paid", i18n), i18n) : null;
   return (
     <Sheet open busy={busy} onClose={onClose} size="full" title={bill ? t.bill.editTitle : t.quickBill.generate} subtitle={props.room.Room}
       footer={
         <>
           {bill && <IconButton label={t.common.delete} icon={<FiTrash2 />} className={styles.deleteButton} onClick={remove} />}
-          {receipt && (
-            <a className={styles.receiptButton} href={receipt} target="_blank" rel="noreferrer" aria-label={t.receipt.send} title={t.receipt.send}><WhatsAppIcon /></a>
+          {bill && !bill.BillId.startsWith("pending-") && (
+            <IconButton label={t.billShare.send} icon={<FiSend />} className={styles.sendButton} onClick={() => openBillShare(props.room.RoomId, bill.BillId)} />
           )}
           <Button className={styles.saveButton} variant="primary" type="submit" form="bill-form" loading={busy}>
             {bill ? t.common.save : t.quickBill.generate}

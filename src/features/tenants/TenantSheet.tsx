@@ -11,9 +11,13 @@ import { AuditLine } from "../common/AuditLine";
 import { useSave } from "../common/useSave";
 import styles from "./tenants.module.css";
 
-export const PERSONAL_FIELDS = TENANT_FIELDS.filter((f) => !f.startsWith("Father") && !f.startsWith("Mother"));
-export const FAMILY_FIELDS = TENANT_FIELDS.filter((f) => f.startsWith("Father") || f.startsWith("Mother"));
-const PHONE_FIELDS: TenantField[] = ["Phone", "Phone 2", "Father phone", "Mother phone"];
+const isParent = (f: TenantField) => f.startsWith("Father") || f.startsWith("Mother");
+const isGuardian = (f: TenantField) => f.startsWith("Guardian");
+export const PERSONAL_FIELDS = TENANT_FIELDS.filter((f) => !isParent(f) && !isGuardian(f));
+/** Someone to call in an emergency: shown open, it matters most after the tenant's own. */
+export const GUARDIAN_FIELDS = TENANT_FIELDS.filter(isGuardian);
+export const FAMILY_FIELDS = TENANT_FIELDS.filter(isParent);
+const PHONE_FIELDS: TenantField[] = ["Phone", "Phone 2", "Father phone", "Mother phone", "Guardian phone"];
 
 /** Input hints so phones get the number pad and email the email keyboard. */
 export function fieldInputProps(field: TenantField) {
@@ -44,6 +48,7 @@ export function TenantSheet({ tenant, stayId, roomName, readOnly, onClose }: Ten
   if (readOnly && tenant) {
     return (
       <Sheet open onClose={onClose} title={tenant.Name} subtitle={roomName}>
+        {tenant["Filled by"] === "Tenant" && <p className={styles.filledBy}>{t.tenant.filledByTenant}</p>}
         <DetailList tenant={tenant} />
       </Sheet>
     );
@@ -66,8 +71,11 @@ export function TenantSheet({ tenant, stayId, roomName, readOnly, onClose }: Ten
     <Sheet open busy={busy} onClose={onClose} size="full" title={tenant ? tenant.Name : t.tenant.newTitle} subtitle={roomName}
       footer={<Button variant="primary" block type="submit" form="tenant-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>}>
       <form id="tenant-form" onSubmit={submit} noValidate>
+        {tenant?.["Filled by"] === "Tenant" && <p className={styles.filledBy}>{t.tenant.filledByTenant}</p>}
         <h3 className={styles.section}>{t.tenant.sectionPersonal}</h3>
         {PERSONAL_FIELDS.map(field)}
+        <h3 className={styles.section}>{t.tenant.sectionGuardian}</h3>
+        {GUARDIAN_FIELDS.map(field)}
         <button type="button" className={styles.disclosure} onClick={() => setShowFamily((v) => !v)} aria-expanded={showFamily}>
           {t.tenant.sectionFamily} {showFamily ? <FiChevronUp aria-hidden /> : <FiChevronDown aria-hidden />}
         </button>

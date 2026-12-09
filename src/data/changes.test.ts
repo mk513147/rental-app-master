@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { withBill, withBillsPaid, withoutBill } from "./changes";
-import type { Bill, RentalData } from "./types";
+import { EMPTY_PROFILE, type Bill, type RentalData } from "./types";
 
 const bill = (BillId: string, extra: Partial<Bill> = {}): Bill => ({
   BillId, StayId: "S1", RoomId: "R1", Room: "A", Month: "2026-11", "Entry date": "", Rent: 6000, "Meter reading": 120,
   "Previous reading": 100, Rate: 9, "Rent status": "Due", "Electric status": "Due", Note: "", ...extra,
 });
 const data: RentalData = {
-  rooms: [], tenants: [], historyStays: [], historyTenants: [], historyBills: [],
+  rooms: [], tenants: [], historyStays: [], historyTenants: [], historyBills: [], profile: EMPTY_PROFILE,
   stays: [{ StayId: "S1", RoomId: "R1", Room: "A", "Due day": 1, "Start month": "2026-10", "End month": "", Status: "Active", Note: "" }],
   bills: [bill("B1"), bill("B2", { Month: "2026-12", "Meter reading": null })],
 };

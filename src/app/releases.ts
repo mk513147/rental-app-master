@@ -19,6 +19,28 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.0.0",
+    date: "2026-12-09",
+    notes: {
+      en: [
+        "Sign in with Google. Each person's RentBook is a Sheet in their own Google Drive, so friends can start their own in a minute.",
+        "Tenant form: send a link or QR code and the tenant fills in their own details, Aadhaar and guardian. The details stay locked so only you can open them.",
+        "Send bill: a bill picture with earlier dues, the due date and a UPI QR code, ready for WhatsApp.",
+        "Guardian name, relation, phone and address for every tenant.",
+        "Settings → Your details: house name, WhatsApp number and UPI ID, shown on bills and reminders.",
+        "Family members are added with Google sharing (Settings → People), and the owner can make a backup copy of the Sheet.",
+      ],
+      hi: [
+        "Google से साइन इन करें। हर व्यक्ति की RentBook उसकी अपनी Google Drive की शीट है, इसलिए दोस्त एक मिनट में अपनी शुरू कर सकते हैं।",
+        "किरायेदार फ़ॉर्म: लिंक या QR कोड भेजें, किरायेदार अपनी जानकारी, आधार और अभिभावक की जानकारी खुद भरेंगे। जानकारी लॉक रहती है, सिर्फ़ आप खोल सकते हैं।",
+        "बिल भेजें: पिछला बकाया, आख़िरी तारीख और UPI QR कोड वाली बिल की तस्वीर, WhatsApp के लिए तैयार।",
+        "हर किरायेदार के अभिभावक का नाम, रिश्ता, फ़ोन और पता।",
+        "सेटिंग्स → आपकी जानकारी: घर का नाम, WhatsApp नंबर और UPI ID, बिल और रिमाइंडर पर दिखते हैं।",
+        "परिवार के लोग Google शेयरिंग से जुड़ते हैं (सेटिंग्स → लोग), और मालिक शीट की बैकअप कॉपी बना सकते हैं।",
+      ],
+    },
+  },
+  {
     version: "1.2.0",
     date: "2026-12-05",
     notes: {

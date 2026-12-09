@@ -1,18 +1,24 @@
-/* Full-screen steps before the app: log in (username + password, or the owner's access
- * key), then the PIN when one is turned on. */
-import { useState, type FormEvent, type ReactNode } from "react";
-import { FiArrowRight, FiEye, FiEyeOff, FiKey, FiLock, FiUser } from "react-icons/fi";
-import { callApi, endSession, errorCode, login } from "../api/client";
-import { BUILT_IN_API_URL, connectionFromHash, getConnection, isValidApiUrl, isValidKey, setConnection } from "../api/connection";
+/* Full-screen steps before the app: sign in with Google, choose (or make) the RentBook
+ * Sheet, then the PIN when one is turned on. */
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { FiArrowRight, FiFilePlus, FiFolder, FiLock, FiUsers } from "react-icons/fi";
+import { callApi, errorCode } from "../api/client";
+import { lastSheetFor, setConnection } from "../api/connection";
+import { pickSpreadsheet, whoAmI } from "../api/drive";
+import { lastSignInResult, setAccount, signInWithRedirect, signOut, useAccount } from "../api/google";
+import { createSpreadsheet } from "../api/sheetsBackend";
+import { clearCachedData } from "../data/cache";
 import { useI18n } from "../i18n/language";
 import { Button } from "../ui/Button";
 import { TextField } from "../ui/Field";
 import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { APP_NAME } from "./brand";
 import styles from "./gate.module.css";
+import { demoAvailable, googleConfigured } from "./googleConfig";
 import { choosePin, forgetPin, isValidPin, PIN_LENGTH, unlockWithPin } from "./pinLock";
+import { href } from "./router";
 
-function Gate({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+function Gate({ title, text, children }: { title: string; text: ReactNode; children: ReactNode }) {
   return (
     <div className={styles.gate}>
       <div className={styles.glow} aria-hidden />
@@ -30,104 +36,156 @@ function Gate({ title, text, children }: { title: string; text: string; children
   );
 }
 
-export function PasswordField({ label, value, onChange, error, autoFocus, autoComplete = "current-password" }: {
-  label: string; value: string; onChange: (v: string) => void; error?: string; autoFocus?: boolean; autoComplete?: string;
-}) {
-  const { t } = useI18n();
-  const [visible, setVisible] = useState(false);
+function GoogleLogo() {
   return (
-    <TextField label={label} value={value} onChange={onChange} error={error} autoFocus={autoFocus} type={visible ? "text" : "password"}
-      autoComplete={autoComplete} autoCapitalize="none" spellCheck={false}
-      end={
-        <button type="button" className={styles.eye} onClick={() => setVisible((v) => !v)} aria-label={visible ? t.gate.hidePassword : t.gate.showPassword}>
-          {visible ? <FiEyeOff /> : <FiEye />}
-        </button>
-      } />
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
   );
 }
 
-export function LoginScreen() {
-  const { t, error: errorText } = useI18n();
-  const fromLink = connectionFromHash(location.hash);
-  // The live app knows its Sheet; only dev (or a link with a URL) asks for it.
-  const askUrl = !BUILT_IN_API_URL || Boolean(fromLink.url);
-  const [mode, setMode] = useState<"login" | "key">(fromLink.key ? "key" : "login");
-  const [url, setUrl] = useState(fromLink.url ?? BUILT_IN_API_URL ?? "");
-  const [username, setUsername] = useState(fromLink.username ?? "");
-  const [password, setPassword] = useState("");
-  const [key, setKey] = useState(fromLink.key ?? "");
-  const [error, setError] = useState<string>();
-  const [tried, setTried] = useState(false);
-  const [busy, setBusy] = useState(false);
+/** First screen: what the app is, and "Sign in with Google". */
+export function WelcomeScreen() {
+  const { t } = useI18n();
+  const [leaving, setLeaving] = useState(false);
+  const result = lastSignInResult();
+  const problem = result === "missingDrive" ? t.gate.missingDrive : result === "failed" ? t.gate.signInFailed : null;
 
-  const urlError = tried && !isValidApiUrl(url) ? t.gate.urlError : undefined;
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setTried(true);
-    setError(undefined);
-    if (!isValidApiUrl(url)) return;
-    if (mode === "login" && (!username.trim() || !password)) return setError(t.gate.fillBoth);
-    if (mode === "key" && !isValidKey(key)) return setError(t.gate.keyError);
-    setBusy(true);
-    try {
-      const cleanUrl = url.trim();
-      if (mode === "login") {
-        const reply = await login(cleanUrl, username.trim().toLowerCase(), password);
-        history.replaceState(null, "", import.meta.env.BASE_URL);
-        setConnection({ url: cleanUrl, token: reply.token }, reply);
-      } else {
-        const connection = { url: cleanUrl, key: key.trim() };
-        const reply = await callApi(connection, { action: "load" });
-        history.replaceState(null, "", import.meta.env.BASE_URL);
-        setConnection(connection, reply);
-      }
-    } catch (err) {
-      setError(errorText(errorCode(err)));
-      setPassword("");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const switchMode = () => {
-    setMode((m) => (m === "login" ? "key" : "login"));
-    setError(undefined);
-    setTried(false);
-  };
+  const openDemo = () => setConnection({ spreadsheetId: "demo", title: "Demo", demo: true });
 
   return (
-    <Gate title={mode === "login" ? t.gate.loginTitle : t.gate.keyTitle} text={mode === "login" ? t.gate.loginText : t.gate.keyOnlyText}>
-      <form onSubmit={submit} noValidate className={styles.form} key={mode}>
-        {askUrl && (
-          <TextField label={t.gate.urlLabel} value={url} onChange={setUrl} placeholder="https://script.google.com/macros/s/…/exec" inputMode="url" autoComplete="off" error={urlError} />
-        )}
-        {mode === "login" ? (
-          <>
-            <TextField label={t.gate.username} value={username} onChange={setUsername} autoComplete="username" autoCapitalize="none" spellCheck={false}
-              autoFocus={!username} end={<FiUser className={styles.fieldIcon} aria-hidden />} />
-            <PasswordField label={t.gate.password} value={password} onChange={setPassword} autoFocus={Boolean(username)} />
-          </>
-        ) : (
-          <TextField label={t.gate.keyLabel} value={key} onChange={setKey} type="password" autoComplete="off" autoFocus
-            end={<FiKey className={styles.fieldIcon} aria-hidden />} />
-        )}
-        {error && <p className={styles.error} role="alert">{error}</p>}
-        <Button type="submit" variant="primary" block disabled={busy} className={styles.submit} icon={busy ? <span className={styles.spinner} aria-hidden /> : undefined}>
-          {busy ? t.gate.loggingIn : <>{mode === "login" ? t.gate.logIn : t.gate.connect} <FiArrowRight aria-hidden /></>}
+    <Gate title={t.gate.welcomeTitle} text={t.gate.welcomeText}>
+      {problem && <p className={styles.error} role="alert">{problem}</p>}
+      {googleConfigured ? (
+        <Button variant="primary" block className={styles.submit} disabled={leaving} icon={<GoogleLogo />}
+          onClick={() => { setLeaving(true); signInWithRedirect({ chooseAccount: true }); }}>
+          {leaving ? t.gate.signingIn : t.gate.signIn}
         </Button>
-      </form>
-      <button type="button" className={styles.link} onClick={switchMode}>{mode === "login" ? t.gate.useKey : t.gate.useLogin}</button>
+      ) : (
+        <p className={styles.error}>{t.gate.notConfigured}</p>
+      )}
+      {demoAvailable && <button type="button" className={styles.link} onClick={openDemo}>{t.gate.demo}</button>}
+      <p className={styles.fine}>{t.gate.privacyNote} <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">{t.gate.privacyLink}</a></p>
     </Gate>
   );
 }
 
-/** Ends this device's login (tells the Sheet when it can) and returns to the login screen. */
-export function logOutThisDevice(): void {
-  const connection = getConnection();
+/** Signed in, but the app doesn't know who yet: asks Google, then reopens this account's
+ * last Sheet on this device, if any. */
+export function AccountLoader({ sharedId }: { sharedId: string | null }) {
+  const { t, error } = useI18n();
+  const [problem, setProblem] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    whoAmI()
+      .then((account) => {
+        if (cancelled) return;
+        setAccount(account);
+        const last = lastSheetFor(account.email);
+        if (last && (!sharedId || sharedId === last.spreadsheetId)) setConnection(last, { email: account.email });
+      })
+      .catch((err: unknown) => !cancelled && setProblem(error(errorCode(err))));
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt, sharedId, error]);
+
+  return (
+    <Gate title={problem ? t.common.loadErrorTitle : t.gate.loadingAccount} text={problem ?? ""}>
+      {problem && (
+        <>
+          <Button variant="primary" block onClick={() => { setProblem(null); setAttempt((n) => n + 1); }}>{t.common.retry}</Button>
+          <button type="button" className={styles.link} onClick={signOutThisDevice}>{t.gate.useOtherAccount}</button>
+        </>
+      )}
+    </Gate>
+  );
+}
+
+/** Where the data lives: a new Sheet, one made before, or one a family member shared
+ * (`sharedId`, from their link). */
+export function ChooseSheetScreen({ sharedId }: { sharedId: string | null }) {
+  const { t, error } = useI18n();
+  const account = useAccount();
+  const [busy, setBusy] = useState<"create" | "open" | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  if (!account) return null;
+
+  const connect = (spreadsheetId: string, title: string) => {
+    setConnection({ spreadsheetId, title }, { email: account.email });
+    if (location.pathname.endsWith("/open")) history.replaceState(null, "", href({ name: "home" }));
+  };
+
+  const create = async () => {
+    setBusy("create");
+    setProblem(null);
+    try {
+      const title = t.gate.sheetName(account.name);
+      const id = await createSpreadsheet(title);
+      // The owner's name goes on bills and on the tenant form.
+      await callApi({ spreadsheetId: id, title }, { action: "saveProfile", profile: { ownerName: account.name } }).catch(() => undefined);
+      connect(id, title);
+    } catch (err) {
+      setProblem(error(errorCode(err)));
+      setBusy(null);
+    }
+  };
+
+  const open = async (fileId?: string) => {
+    setBusy("open");
+    setProblem(null);
+    try {
+      const picked = await pickSpreadsheet(t.gate.pickerTitle, fileId);
+      if (picked) connect(picked.id, picked.name);
+      else setBusy(null);
+    } catch (err) {
+      setProblem(error(errorCode(err)));
+      setBusy(null);
+    }
+  };
+
+  return (
+    <Gate title={sharedId ? t.gate.sharedTitle : t.gate.whereTitle} text={t.gate.signedInAs(account.email)}>
+      {problem && <p className={styles.error} role="alert">{problem}</p>}
+      <div className={styles.choices}>
+        {sharedId && (
+          <Choice icon={<FiUsers />} title={t.gate.openShared} text={t.gate.openSharedText} busy={busy === "open"} disabled={Boolean(busy)} onClick={() => open(sharedId)} primary />
+        )}
+        <Choice icon={<FiFilePlus />} title={t.gate.createNew} text={t.gate.createNewText} busy={busy === "create"} disabled={Boolean(busy)} onClick={create} primary={!sharedId} />
+        <Choice icon={<FiFolder />} title={t.gate.openExisting} text={t.gate.openExistingText} busy={busy === "open" && !sharedId} disabled={Boolean(busy)} onClick={() => open()} />
+      </div>
+      <button type="button" className={styles.link} onClick={signOutThisDevice}>{t.gate.useOtherAccount}</button>
+    </Gate>
+  );
+}
+
+function Choice({ icon, title, text, busy, disabled, primary, onClick }: {
+  icon: ReactNode; title: string; text: string; busy: boolean; disabled: boolean; primary?: boolean; onClick: () => void;
+}) {
+  return (
+    <button type="button" className={primary ? `${styles.choice} ${styles.choicePrimary}` : styles.choice} onClick={onClick} disabled={disabled}>
+      <span className={styles.choiceIcon} aria-hidden>{busy ? <span className={styles.spinner} /> : icon}</span>
+      <span className={styles.choiceText}>
+        <span className={styles.choiceTitle}>{title}</span>
+        <span className={styles.choiceSub}>{text}</span>
+      </span>
+      <FiArrowRight className={styles.choiceArrow} aria-hidden />
+    </button>
+  );
+}
+
+/** Signs out of Google on this device and forgets the Sheet, the cached data and the PIN.
+ * The data itself stays in the Google Sheet. */
+export function signOutThisDevice(): void {
   forgetPin();
+  clearCachedData();
   setConnection(null);
-  if (connection?.token) endSession(connection, { action: "logout" }).catch(() => undefined);
+  signOut();
 }
 
 /** Lock screen, shown only when a PIN has been turned on in Settings. */
@@ -163,7 +221,7 @@ export function PinScreen() {
         </div>
         <Button type="submit" variant="primary" block disabled={busy} className={styles.submit}>{t.gate.unlock}</Button>
       </form>
-      <button type="button" className={styles.link} onClick={logOutThisDevice}>{t.gate.forgotPin}</button>
+      <button type="button" className={styles.link} onClick={signOutThisDevice}>{t.gate.forgotPin}</button>
     </Gate>
   );
 }

@@ -1,5 +1,5 @@
-/* Records exactly as the Sheet stores them (column names are the keys), as returned by
- * apps-script/Code.gs. Derived bill columns (Units, Electric charge, Total) are not sent:
+/* Records exactly as the Sheet stores them (column names are the keys), as read by
+ * src/api/engine.ts. Derived bill columns (Units, Electric charge, Total) are not sent:
  * src/data/billing.ts computes them with the same rule as the Sheet formulas.
  */
 
@@ -43,10 +43,15 @@ export const TENANT_FIELDS = [
   "Name", "Phone", "Phone 2", "Email", "Aadhaar", "PAN", "Address", "City", "Purpose", "College",
   "Father name", "Father phone", "Father Aadhaar", "Father address",
   "Mother name", "Mother phone", "Mother Aadhaar", "Mother address",
+  "Guardian name", "Guardian relation", "Guardian phone", "Guardian address",
 ] as const;
 export type TenantField = (typeof TENANT_FIELDS)[number];
 
-export type Tenant = { TenantId: string; StayId: string; RoomId: string; Room: string; Person: number | null } & Record<TenantField, string> & Audit;
+export type Tenant = {
+  TenantId: string; StayId: string; RoomId: string; Room: string; Person: number | null;
+  /** "Tenant" when the person filled the form themselves (from a shared link). */
+  "Filled by"?: string;
+} & Record<TenantField, string> & Audit;
 
 export interface Bill extends Audit {
   BillId: string;
@@ -72,26 +77,32 @@ export interface RentalData {
   historyStays: Stay[];
   historyTenants: Tenant[];
   historyBills: Bill[];
+  /** The owner's details from the Settings tab: shown on bills and on the tenant form. */
+  profile: Profile;
 }
+
+export interface Profile {
+  /** "Sharma Niwas": the house, as named on bills. */
+  propertyName: string;
+  ownerName: string;
+  /** Where tenants send their filled-in forms (WhatsApp). */
+  ownerPhone: string;
+  /** "name@okbank": printed on bills with a QR code to pay. */
+  upiId: string;
+  address: string;
+  /** Public key that tenant forms are locked with (only this Sheet holds the matching secret). */
+  inviteKey: string;
+}
+
+export const EMPTY_PROFILE: Profile = { propertyName: "", ownerName: "", ownerPhone: "", upiId: "", address: "", inviteKey: "" };
 
 /** A tenant without ids, as typed into the "new tenants" form. */
 export type TenantDraft = Partial<Record<TenantField, string>>;
 
-/** A person who can log in (from the Users tab; the password never leaves the script). */
-export interface AppUser {
-  UserId: string;
-  Username: string;
-  Name: string;
-  Role: Role;
-  Active: string;
-  "Last login": string;
-}
-
-/** Who is using the app: a person, or the owner's master access key. */
+/** Who is using the app: their Google account, and what the Sheet lets them do.
+ * Owner: owns the Sheet (manages people). Editor: can change data. Viewer: reads only. */
 export interface Me {
-  UserId: string;
-  Username: string;
   Name: string;
+  Email: string;
   Role: Role;
-  viaKey?: boolean;
 }

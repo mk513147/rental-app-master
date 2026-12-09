@@ -141,7 +141,6 @@ export function HomePage() {
 
       {billFor?.view.active && (
         <BillSheet stayId={billFor.view.active.stay.StayId} room={billFor.view.room} stayBills={billFor.view.active.bills} bill={billFor.bill}
-          phone={billFor.view.active.tenants.find((p) => p.Phone)?.Phone}
           onClose={() => setBillFor(null)} />
       )}
     </div>
@@ -151,13 +150,16 @@ export function HomePage() {
 function OwesCard({ row }: { row: OwesRow }) {
   const { t, month } = useI18n();
   const canEdit = useCanEdit();
+  const { state } = useStore();
+  const upi = state.status === "ready" ? state.data.profile.upiId : "";
   const { markReceived, busyId } = useMarkReceived();
   const { view, amount, daysLate, dueBills, oldestMonth } = row;
   const tenants = view.active?.tenants ?? [];
   const contact = tenants.find((p) => p.Phone);
   const dueDay = view.active?.stay["Due day"];
   const firstName = contact?.Name.split(" ")[0] ?? "";
-  const whatsapp = contact ? whatsappHref(contact.Phone, t.home.reminder(firstName, formatMoney(amount), month(oldestMonth))) : null;
+  const reminder = t.home.reminder(firstName, formatMoney(amount), month(oldestMonth)) + (upi ? `\n${t.home.reminderUpi(upi)}` : "");
+  const whatsapp = contact ? whatsappHref(contact.Phone, reminder) : null;
   const key = view.active?.stay.StayId ?? view.room.RoomId;
 
   return (
