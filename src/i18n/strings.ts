@@ -117,6 +117,7 @@ export interface Strings {
     shareCaption: Fn<[string, string]>; heading: Text; receiptHeading: Text; room: Text; month: Text; rent: Text; electricity: Text;
     unitsLine: Fn<[number, number, number]>; readingPending: Text; billTotal: Text; earlier: Text; toPay: Text; dueBy: Fn<[string]>;
     payUpi: Text; scanToPay: Text; paidStamp: Text; paidInFull: Text; thanks: Text; madeWith: Text;
+    sendToTenant: Fn<[string]>; pasteInChat: Text; attachInChat: Text;
   };
   appearance: { title: Text; theme: Text; modes: Record<ThemeMode, Text>; accent: Text; accents: Record<Accent, Text> };
   income: {
@@ -385,6 +386,8 @@ export const en: Strings = {
     previewAlt: (room, month) => `Bill for ${room}, ${month}`, making: "Making the bill…",
     noUpi: "Add your UPI ID in Settings → Your details to put a pay QR code on bills.", download: "Save picture",
     saved: "Picture saved. Attach it in WhatsApp.", shareCaption: (room, month) => `Bill for ${room}, ${month}`,
+    sendToTenant: (name) => `Send picture to ${name} on WhatsApp`,
+    pasteInChat: "Picture copied. Paste it in the chat and send.", attachInChat: "Picture saved. Attach it in the chat and send.",
     heading: "Rent bill", receiptHeading: "Payment receipt", room: "Room", month: "Month", rent: "Rent", electricity: "Electricity",
     unitsLine: (units, prev, cur) => `${units} units (${prev} → ${cur})`, readingPending: "Meter reading to be added", billTotal: "Bill total",
     earlier: "Earlier due", toPay: "To pay", dueBy: (date) => `by ${date}`, payUpi: "Pay by UPI", scanToPay: "Scan with any UPI app (GPay, PhonePe, Paytm)",
@@ -661,6 +664,8 @@ export const hi: Strings = {
     previewAlt: (room, month) => `${room} का बिल, ${month}`, making: "बिल बन रहा है…",
     noUpi: "बिलों पर पैसे भेजने का QR कोड लगाने के लिए सेटिंग्स → आपकी जानकारी में UPI ID डालें।", download: "फ़ोटो सेव करें",
     saved: "फ़ोटो सेव हो गई। WhatsApp में लगाकर भेजें।", shareCaption: (room, month) => `${room} का बिल, ${month}`,
+    sendToTenant: (name) => `${name} को WhatsApp पर फ़ोटो भेजें`,
+    pasteInChat: "फ़ोटो कॉपी हो गई। चैट में पेस्ट करके भेजें।", attachInChat: "फ़ोटो सेव हो गई। चैट में लगाकर भेजें।",
     heading: "किराये का बिल", receiptHeading: "भुगतान की रसीद", room: "कमरा", month: "महीना", rent: "किराया", electricity: "बिजली",
     unitsLine: (units, prev, cur) => `${units} यूनिट (${prev} → ${cur})`, readingPending: "मीटर रीडिंग बाकी", billTotal: "बिल का कुल",
     earlier: "पिछला बाकी", toPay: "देना है", dueBy: (date) => `${date} तक`, payUpi: "UPI से भुगतान", scanToPay: "किसी भी UPI ऐप (GPay, PhonePe, Paytm) से स्कैन करें",

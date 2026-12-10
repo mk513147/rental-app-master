@@ -1,6 +1,9 @@
 /* "Send bill": the bill as a picture (with a UPI QR code to pay) and as a WhatsApp text.
  * The picture goes through the phone's share sheet (pick WhatsApp, then the tenant); where
- * sharing pictures isn't possible (most computers) it is saved to send by hand. */
+ * sharing pictures isn't possible (most computers) it is saved to send by hand.
+ * "Send to <tenant> on WhatsApp" opens that tenant's own chat straight away. A wa.me link
+ * can't carry a picture, so the picture is first copied (to paste in the chat) or, where
+ * copying pictures isn't possible, saved (to attach). */
 import { useEffect, useMemo, useState } from "react";
 import { FiDownload, FiImage, FiMessageSquare } from "react-icons/fi";
 import { currentMonth } from "../../data/months";
@@ -8,6 +11,7 @@ import { roomView } from "../../data/selectors";
 import { useStore } from "../../data/store";
 import { useI18n } from "../../i18n/language";
 import { whatsappHref } from "../../lib/contact";
+import { WhatsAppIcon } from "../common/WhatsAppIcon";
 import { Button } from "../../ui/Button";
 import { Sheet } from "../../ui/Sheet";
 import { useToast } from "../../ui/Toast";
@@ -30,6 +34,8 @@ export function BillShareSheet({ roomId, billId, onClose }: { roomId: string; bi
   );
   const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null);
   const phone = view?.active?.tenants.find((p) => p.Phone)?.Phone;
+  // Everyone on this bill with a phone WhatsApp can use, each with their own chat button.
+  const recipients = (view?.active?.tenants ?? []).filter((p) => p.Phone && whatsappHref(p.Phone, ""));
 
   useEffect(() => {
     if (!share) return;
@@ -73,6 +79,27 @@ export function BillShareSheet({ roomId, billId, onClose }: { roomId: string; bi
     a.click();
   };
 
+  /** Copies the picture for pasting; false where the browser can't copy pictures. */
+  const copyPicture = async () => {
+    if (!image || typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) return false;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": image.blob })]);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const sendToTenant = async (tenantPhone: string) => {
+    if (!image) return;
+    const href = whatsappHref(tenantPhone, t.billShare.shareCaption(share.room, share.month));
+    if (!href) return;
+    const copied = await copyPicture();
+    if (!copied) download();
+    window.open(href, "_blank", "noopener");
+    toast(copied ? t.billShare.pasteInChat : t.billShare.attachInChat);
+  };
+
   const textHref = (phone && whatsappHref(phone, text)) || `https://wa.me/?text=${encodeURIComponent(text)}`;
 
   return (
@@ -87,6 +114,11 @@ export function BillShareSheet({ roomId, billId, onClose }: { roomId: string; bi
         {image ? <img src={image.url} alt={t.billShare.previewAlt(share.room, share.month)} /> : <div className={styles.billPreviewLoading}>{t.billShare.making}</div>}
       </div>
       {!share.upiId && <p className={styles.hintWarn}>{t.billShare.noUpi}</p>}
+      {recipients.map((p) => (
+        <button key={p.Phone} type="button" className={styles.whatsappButton} disabled={!image} onClick={() => sendToTenant(p.Phone)}>
+          <WhatsAppIcon /> {t.billShare.sendToTenant(p.Name || share.room)}
+        </button>
+      ))}
       {image && (
         <button type="button" className={styles.disclosure} onClick={download}><FiDownload aria-hidden /> {t.billShare.download}</button>
       )}

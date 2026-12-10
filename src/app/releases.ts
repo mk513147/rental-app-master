@@ -19,6 +19,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.5.0",
+    date: "2026-12-10",
+    notes: {
+      en: [
+        "Send bill: a new green button sends the bill picture straight to that tenant's WhatsApp chat. The picture is copied (paste it in the chat) or saved (attach it) on its own.",
+      ],
+      hi: [
+        "बिल भेजें: नया हरा बटन बिल की फ़ोटो सीधे उसी किरायेदार की WhatsApp चैट पर ले जाता है। फ़ोटो अपने आप कॉपी (चैट में पेस्ट करें) या सेव (चैट में लगाएँ) हो जाती है।",
+      ],
+    },
+  },
+  {
     version: "2.4.0",
     date: "2026-12-10",
     notes: {

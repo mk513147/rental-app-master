@@ -236,6 +236,31 @@ button.row:active {
   color: var(--ink-3);
 }
 
+.whatsappButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  margin: 0 0 10px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--whatsapp);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.whatsappButton:disabled {
+  opacity: 0.5;
+}
+
+.whatsappButton svg {
+  width: 22px;
+  height: 22px;
+}
+
 .textButton {
   display: inline-flex;
   flex: none;
