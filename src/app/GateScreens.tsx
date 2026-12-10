@@ -1,19 +1,22 @@
 /* Full-screen steps before the app: sign in with Google, choose (or make) the RentBook
  * Sheet, then the PIN when one is turned on. */
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { FiArrowRight, FiFilePlus, FiFolder, FiLock, FiUsers } from "react-icons/fi";
+import { FiArrowRight, FiCheck, FiFilePlus, FiFileText, FiFolder, FiLock, FiSend, FiShield, FiTrendingUp, FiUsers } from "react-icons/fi";
 import { callApi, errorCode } from "../api/client";
 import { lastSheetFor, setConnection } from "../api/connection";
 import { pickSpreadsheet, whoAmI } from "../api/drive";
 import { lastSignInResult, setAccount, signInWithRedirect, signOut, useAccount } from "../api/google";
 import { createSpreadsheet } from "../api/sheetsBackend";
 import { clearCachedData } from "../data/cache";
+import type { PaymentStatus } from "../data/types";
 import { useI18n } from "../i18n/language";
+import { formatMoney } from "../lib/format";
 import { Button } from "../ui/Button";
 import { TextField } from "../ui/Field";
 import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { APP_NAME } from "./brand";
 import styles from "./gate.module.css";
+import w from "./welcome.module.css";
 import { demoAvailable, googleConfigured } from "./googleConfig";
 import { choosePin, forgetPin, isValidPin, PIN_LENGTH, unlockWithPin } from "./pinLock";
 import { href } from "./router";
@@ -47,33 +50,103 @@ function GoogleLogo() {
   );
 }
 
-/** First screen: what the app is, and "Sign in with Google". */
+/** First screen: what the app is, why it asks for Google, and "Sign in with Google".
+ * Google's app review reads this page: keep the description, the Google data note and the
+ * privacy link (index.html carries the same text for readers without JavaScript). */
 export function WelcomeScreen() {
   const { t } = useI18n();
   const [leaving, setLeaving] = useState(false);
   const result = lastSignInResult();
   const problem = result === "missingDrive" ? t.gate.missingDrive : result === "failed" ? t.gate.signInFailed : null;
+  const featureIcons = [<FiUsers />, <FiFileText />, <FiTrendingUp />, <FiSend />];
 
   const openDemo = () => setConnection({ spreadsheetId: "demo", title: "Demo", demo: true });
 
   return (
-    <Gate title={t.gate.welcomeTitle} text={t.gate.welcomeText}>
-      <ul className={styles.features}>
-        {t.gate.features.map((f) => <li key={f}>{f}</li>)}
+    <div className={w.page}>
+      <div className={styles.glow} aria-hidden />
+      <header className={w.top}>
+        <span className={w.brand}>
+          <img src={`${import.meta.env.BASE_URL}icons/icon.svg`} alt="" width={36} height={36} />
+          {APP_NAME}
+        </span>
+        <LanguageSwitch compact />
+      </header>
+
+      <main className={w.layout}>
+        <section className={w.intro}>
+          <h1 className={w.title}>{t.gate.welcomeTitle}</h1>
+          <p className={w.lead}>{t.gate.welcomeText}</p>
+        </section>
+
+        <section className={w.card} aria-label={t.gate.signIn}>
+          <ul className={w.features}>
+            {t.gate.features.map((f, i) => (
+              <li key={f} className={w.feature} style={{ animationDelay: `${120 + i * 60}ms` }}>
+                <span className={w.featureIcon} aria-hidden>{featureIcons[i] ?? <FiCheck />}</span>
+                <span>{f}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className={w.trust}>
+            <FiShield className={w.trustIcon} aria-hidden />
+            <div>
+              <p className={w.trustTitle}>{t.gate.googleUseTitle}</p>
+              <p className={w.trustText}>{t.gate.googleUse}</p>
+              <p className={w.trustText}>{t.gate.privacyNote}</p>
+            </div>
+          </div>
+
+          {problem && <p className={styles.error} role="alert">{problem}</p>}
+          {googleConfigured ? (
+            <Button variant="primary" block className={styles.submit} disabled={leaving} icon={<GoogleLogo />}
+              onClick={() => { setLeaving(true); signInWithRedirect({ chooseAccount: true }); }}>
+              {leaving ? t.gate.signingIn : t.gate.signIn}
+            </Button>
+          ) : (
+            <p className={styles.error}>{t.gate.notConfigured}</p>
+          )}
+          {demoAvailable && <button type="button" className={styles.link} onClick={openDemo}>{t.gate.demo}</button>}
+          <p className={styles.fine}>
+            <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">{t.gate.privacyLink}</a>
+          </p>
+        </section>
+
+        <div className={w.previewArea}><SamplePreview /></div>
+      </main>
+    </div>
+  );
+}
+
+/** A made-up month in the style of the Home screen, so people see what they'll get. */
+function SamplePreview() {
+  const { t } = useI18n();
+  const rooms: [string, PaymentStatus][] = [["101", "Paid"], ["102", "Due"], ["201", "Paid"]];
+  return (
+    <div className={w.preview} aria-hidden>
+      <div className={w.previewHead}>
+        <span className={w.previewLabel}>{t.home.monthTotal}</span>
+        <span className={w.sample}>{t.gate.example}</span>
+      </div>
+      <p className={w.previewTotal}>{formatMoney(42000)}</p>
+      <div className={w.progress}>
+        <div className={w.track}><div className={w.fill} /></div>
+        <span className={w.percent}>{t.home.percent(75)}</span>
+      </div>
+      <div className={w.tiles}>
+        <div className={w.tile}><span className={w.tileLabel}><i className={w.dotIn} />{t.home.collected}</span><span className={w.tileAmount}>{formatMoney(31500)}</span></div>
+        <div className={w.tile}><span className={w.tileLabel}><i className={w.dotLeft} />{t.home.left}</span><span className={w.tileAmount}>{formatMoney(10500)}</span></div>
+      </div>
+      <ul className={w.rooms}>
+        {rooms.map(([n, status]) => (
+          <li key={n} className={w.room}>
+            <span>{t.gate.sampleRoom(n)}</span>
+            <span className={status === "Paid" ? w.pillPaid : w.pillDue}>{t.payment[status]}</span>
+          </li>
+        ))}
       </ul>
-      <p className={styles.googleUse}>{t.gate.googleUse}</p>
-      {problem && <p className={styles.error} role="alert">{problem}</p>}
-      {googleConfigured ? (
-        <Button variant="primary" block className={styles.submit} disabled={leaving} icon={<GoogleLogo />}
-          onClick={() => { setLeaving(true); signInWithRedirect({ chooseAccount: true }); }}>
-          {leaving ? t.gate.signingIn : t.gate.signIn}
-        </Button>
-      ) : (
-        <p className={styles.error}>{t.gate.notConfigured}</p>
-      )}
-      {demoAvailable && <button type="button" className={styles.link} onClick={openDemo}>{t.gate.demo}</button>}
-      <p className={styles.fine}>{t.gate.privacyNote} <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">{t.gate.privacyLink}</a></p>
-    </Gate>
+    </div>
   );
 }
 

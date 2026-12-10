@@ -30,7 +30,7 @@ export interface Strings {
   };
   errors: Record<ErrorCode, Text>;
   gate: {
-    welcomeTitle: Text; welcomeText: Text; features: string[]; googleUse: Text; signIn: Text; signingIn: Text; notConfigured: Text; demo: Text; missingDrive: Text; signInFailed: Text;
+    welcomeTitle: Text; welcomeText: Text; features: string[]; googleUse: Text; googleUseTitle: Text; example: Text; sampleRoom: Fn<[string]>; signIn: Text; signingIn: Text; notConfigured: Text; demo: Text; missingDrive: Text; signInFailed: Text;
     privacyNote: Text; privacyLink: Text; loadingAccount: Text; useOtherAccount: Text;
     whereTitle: Text; sharedTitle: Text; signedInAs: Fn<[string]>; openShared: Text; openSharedText: Text; createNew: Text; createNewText: Text;
     openExisting: Text; openExistingText: Text; sheetName: Fn<[string]>; pickerTitle: Text;
@@ -194,8 +194,10 @@ export const en: Strings = {
       "Tenants of each room, with their contact and guardian details",
       "Monthly bills from rent and meter reading, sent on WhatsApp",
       "What's collected each month and what's still due",
+      "Tenants fill in their own details from a link you send",
     ],
-    googleUse: "Sign in with Google to keep everything in a Google Sheet in your own Drive. Only you, and people you share it with, can see it. It isn't sent to any other server.",
+    googleUseTitle: "Your data stays in your Google Drive", example: "Example", sampleRoom: (n) => `Room ${n}`,
+    googleUse: "Signing in with Google keeps everything in a Google Sheet in your own Drive. Only you, and people you share it with, can see it. It isn't sent to any other server.",
     signIn: "Sign in with Google", signingIn: "Opening Google…",
     notConfigured: "Google sign-in isn't set up for this copy of the app yet (see SETUP.md).",
     demo: "Try with sample data (developer mode)",
@@ -442,8 +444,10 @@ export const hi: Strings = {
       "हर कमरे के किरायेदार, उनके फ़ोन और अभिभावक की जानकारी के साथ",
       "किराया और मीटर रीडिंग से महीने का बिल, WhatsApp पर भेजें",
       "हर महीने कितना मिला और कितना बाकी है",
+      "किरायेदार आपके भेजे लिंक से अपनी जानकारी खुद भरें",
     ],
-    googleUse: "Google से साइन इन करें, सब कुछ आपकी अपनी Drive की Google शीट में रहेगा। सिर्फ़ आप और जिनके साथ आप शेयर करें, वही देख सकते हैं। किसी और सर्वर पर नहीं जाता।",
+    googleUseTitle: "आपकी जानकारी आपकी Google Drive में रहती है", example: "उदाहरण", sampleRoom: (n) => `कमरा ${n}`,
+    googleUse: "Google से साइन इन करने पर सब कुछ आपकी अपनी Drive की Google शीट में रहता है। सिर्फ़ आप और जिनके साथ आप शेयर करें, वही देख सकते हैं। किसी और सर्वर पर नहीं जाता।",
     signIn: "Google से साइन इन करें", signingIn: "Google खुल रहा है…",
     notConfigured: "ऐप की इस कॉपी में अभी Google साइन-इन सेट नहीं है (SETUP.md देखें)।",
     demo: "नमूना डेटा से आज़माएँ (डेवलपर मोड)",

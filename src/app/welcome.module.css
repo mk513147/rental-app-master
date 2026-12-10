@@ -1,0 +1,379 @@
+/* The welcome (sign-in) screen: brand bar, a title with a sample of the Home screen,
+ * and a card with what the app does, how it uses Google, and "Sign in with Google".
+ * One column on phones, two side by side on wide screens. */
+
+.page {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: calc(14px + var(--safe-top)) 18px calc(24px + var(--safe-bottom));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 780;
+  letter-spacing: -0.02em;
+}
+
+.brand img {
+  border-radius: 11px;
+  box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--accent) 80%, transparent);
+}
+
+.layout {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "intro" "card" "preview";
+  gap: 22px;
+  width: 100%;
+  max-width: 440px;
+  margin: 22px auto 0;
+  align-content: start;
+}
+
+/* Phones: title, then sign-in, then the sample. Wide screens: title over sample, sign-in beside. */
+.intro {
+  grid-area: intro;
+  animation: rise 0.5s var(--spring) both;
+}
+
+.previewArea {
+  grid-area: preview;
+  padding: 0 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(28px, 7.6vw, 44px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 12px 0 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* Sample month, built like the Home screen's accent card. */
+.preview {
+  position: relative;
+  padding: 16px 18px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  box-shadow: var(--shadow-hero);
+  overflow: hidden;
+  isolation: isolate;
+  transform: rotate(-1.2deg);
+  animation: tilt 0.7s var(--spring) 0.1s both;
+}
+
+.preview::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -70px;
+  top: -90px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.18), transparent);
+}
+
+.previewHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.previewLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hero-ink-2);
+}
+
+.sample {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--hero-line);
+  background: var(--hero-glass);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.previewTotal {
+  margin: 2px 0 0;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 14px;
+}
+
+.track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--hero-glass);
+  overflow: hidden;
+}
+
+.fill {
+  width: 75%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.75), #fff);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+  transform-origin: left center;
+  animation: growX 1s var(--spring) 0.35s both;
+}
+
+.percent {
+  flex: none;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--hero-glass);
+  border: 1px solid var(--hero-line);
+}
+
+.tileLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hero-ink-2);
+}
+
+.dotIn,
+.dotLeft {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.dotIn {
+  background: #6ee7a8;
+  box-shadow: 0 0 0 3px rgba(110, 231, 168, 0.22);
+}
+
+.dotLeft {
+  background: #fcd34d;
+  box-shadow: 0 0 0 3px rgba(252, 211, 77, 0.22);
+}
+
+.tileAmount {
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+
+.rooms {
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--hero-line);
+}
+
+.room {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.pillPaid,
+.pillDue {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pillPaid {
+  background: rgba(110, 231, 168, 0.2);
+  color: #d1fae5;
+}
+
+.pillDue {
+  background: rgba(252, 211, 77, 0.2);
+  color: #fef3c7;
+}
+
+/* What it does, how it uses Google, and the sign-in button. */
+.card {
+  grid-area: card;
+  padding: 20px 18px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  box-shadow: var(--shadow-raised);
+  animation: rise 0.55s var(--spring) 0.08s both;
+}
+
+.features {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  animation: rise 0.45s var(--spring) both;
+}
+
+.featureIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--primary-tint);
+  color: var(--primary);
+  font-size: 18px;
+}
+
+.trust {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 13px 14px;
+  border-radius: var(--radius);
+  background: var(--paid-bg);
+}
+
+.trustIcon {
+  flex: none;
+  margin-top: 1px;
+  font-size: 20px;
+  color: var(--paid);
+}
+
+.trustTitle {
+  margin: 0 0 3px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.trustText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.trustText + .trustText {
+  margin-top: 6px;
+}
+
+@media (min-width: 900px) {
+  .page {
+    padding-top: calc(22px + var(--safe-top));
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-areas: "intro card" "preview card";
+    align-content: center;
+    column-gap: 56px;
+    row-gap: 28px;
+    max-width: 1040px;
+    margin-top: 0;
+  }
+
+  .intro {
+    align-self: end;
+  }
+
+  .lead {
+    max-width: 480px;
+    font-size: 17px;
+  }
+
+  .previewArea {
+    align-self: start;
+    padding: 0;
+  }
+
+  .card {
+    align-self: center;
+  }
+
+  .preview {
+    max-width: 420px;
+  }
+
+  .card {
+    padding: 26px 24px 16px;
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes tilt {
+  from { opacity: 0; transform: translateY(18px) rotate(0deg) scale(0.97); }
+}
+
+@keyframes growX {
+  from { transform: scaleX(0); }
+}

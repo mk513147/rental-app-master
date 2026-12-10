@@ -19,6 +19,22 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.2.0",
+    date: "2026-12-10",
+    notes: {
+      en: [
+        "A new sign-in screen that shows what RentBook does and how your data stays in your own Google Drive.",
+        "Tenant form links are a little shorter.",
+        "The privacy page explains the tenant form lock in plain words.",
+      ],
+      hi: [
+        "नई साइन-इन स्क्रीन: RentBook क्या करता है और आपकी जानकारी आपकी अपनी Google Drive में कैसे रहती है, सब दिखता है।",
+        "किरायेदार फ़ॉर्म के लिंक थोड़े और छोटे हो गए।",
+        "प्राइवेसी पेज पर किरायेदार फ़ॉर्म का लॉक आसान शब्दों में समझाया गया है।",
+      ],
+    },
+  },
+  {
     version: "2.1.0",
     date: "2026-12-10",
     notes: {
