@@ -63,7 +63,10 @@ export function BillSheet(props: BillSheetProps) {
   const { t, month } = useI18n();
   const ask = useConfirm();
   const { save, busy } = useSave();
-  const [form, setForm] = useState(() => initialForm(props));
+  const [initial] = useState(() => initialForm(props));
+  const [form, setForm] = useState(initial);
+  // Unsaved edits: the bill in the Sheet is still the old one, so it can't be sent yet.
+  const edited = (Object.keys(initial) as (keyof typeof initial)[]).some((k) => form[k] !== initial[k]);
   const mixedStatuses = Boolean(bill) && bill!["Electric status"] !== "N/A" && bill!["Rent status"] !== bill!["Electric status"];
   const [showDetails, setShowDetails] = useState(mixedStatuses || Boolean(bill?.Note));
   const [tried, setTried] = useState(false);
@@ -123,10 +126,10 @@ export function BillSheet(props: BillSheetProps) {
       StayId: stayId, Month: form.Month, Rent: numbers.Rent, "Meter reading": numbers.reading, "Previous reading": numbers.previous,
       Rate: numbers.Rate, "Rent status": statuses.rentStatus, "Electric status": statuses.electricStatus, Note: form.Note,
     };
-    // A new bill offers "Send bill" in its toast; the id is known once the Sheet has it.
+    // The saved bill offers "Send bill" in its toast; the id is known once the Sheet has it.
     const sendId = sentBill.current;
     const saved = await save({ action: "saveBill", bill: next },
-      bill ? t.bill.saved : { message: t.bill.saved, action: { label: t.billShare.send, onClick: () => sendId.id && openBillShare(props.room.RoomId, sendId.id) } },
+      { message: t.bill.saved, action: { label: t.billShare.send, onClick: () => sendId.id && openBillShare(props.room.RoomId, sendId.id) } },
       (data) => withBill(data, next));
     sendId.id = savedBillId(saved, stayId, form.Month);
     if (saved) onClose();
@@ -144,7 +147,8 @@ export function BillSheet(props: BillSheetProps) {
         <>
           {bill && <IconButton label={t.common.delete} icon={<FiTrash2 />} className={styles.deleteButton} onClick={remove} />}
           {bill && !bill.BillId.startsWith("pending-") && (
-            <IconButton label={t.billShare.send} icon={<FiSend />} className={styles.sendButton} onClick={() => openBillShare(props.room.RoomId, bill.BillId)} />
+            <IconButton label={edited ? t.bill.saveBeforeSend : t.billShare.send} icon={<FiSend />} className={styles.sendButton} disabled={edited || busy}
+              onClick={() => openBillShare(props.room.RoomId, bill.BillId)} />
           )}
           <Button className={styles.saveButton} variant="primary" type="submit" form="bill-form" loading={busy}>
             {bill ? t.common.save : t.quickBill.generate}

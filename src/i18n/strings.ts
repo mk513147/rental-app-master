@@ -52,7 +52,7 @@ export interface Strings {
     markPaid: Text; markedPaid: Text;
   };
   bill: {
-    editTitle: Text; month: Text; rent: Text; meterReading: Text; meterHint: Text;
+    editTitle: Text; saveBeforeSend: Text; month: Text; rent: Text; meterReading: Text; meterHint: Text;
     rate: Text; rentStatus: Text; electricStatus: Text; note: Text; units: Text; charge: Text; total: Text;
     readingDownHint: Text; saved: Text; deleted: Text; deleteTitle: Text; deleteMessage: Text; firstMonthHint: Text;
     payment: Text; more: Text; rentHint: Text; unitsCount: Fn<[number]>; rateHint: Text; lastRent: Fn<[string]>;
@@ -95,7 +95,7 @@ export interface Strings {
   join: {
     brokenTitle: Text; brokenText: Text; title: Fn<[string]>; intro: Fn<[string, string]>; theOwner: Text;
     privacyTitle: Text; privacyLocked: Text; privacyOnlyOwner: Fn<[string]>; privacyNoServer: Text;
-    aboutYou: Text; collegeLabel: Text; guardianText: Text; parents: Text; consent: Fn<[string]>; fixErrors: Text; needConsent: Text;
+    aboutYou: Text; collegeLabel: Text; guardianText: Text; consent: Fn<[string]>; fixErrors: Text; needConsent: Text;
     phoneError: Text; aadhaarError: Text; submit: Text; locking: Text; message: Fn<[string, string, string]>;
     readyTitle: Text; readyText: Fn<[string]>; sendWhatsapp: Text; copy: Text; copied: Text; afterSend: Text;
   };
@@ -230,7 +230,7 @@ export const en: Strings = {
     person: (n) => `Person ${n}`, addTenant: "Add person", markPaid: "Mark paid", markedPaid: "Marked as paid",
   },
   bill: {
-    editTitle: "Edit bill", month: "Month", rent: "Rent", meterReading: "Meter reading", meterHint: "Leave empty if not read yet",
+    editTitle: "Edit bill", saveBeforeSend: "Save your changes first, then send the bill", month: "Month", rent: "Rent", meterReading: "Meter reading", meterHint: "Leave empty if not read yet",
     rate: "Electricity / unit", rentStatus: "Rent", electricStatus: "Electricity", note: "Note",
     units: "Units used", charge: "Electricity", total: "Total", readingDownHint: "This reading is lower than last month's, so no electricity is charged. Check it.",
     saved: "Bill saved", deleted: "Bill deleted", deleteTitle: "Delete this bill?", deleteMessage: "It will be removed from the Sheet. This can't be undone.",
@@ -319,7 +319,7 @@ export const en: Strings = {
     privacyOnlyOwner: (owner) => `Your Aadhaar number and other details are not shared with anyone except the owner of the house (${owner}). Only they can unlock them.`,
     privacyNoServer: "This app has no server: your details are not stored or kept anywhere else.",
     aboutYou: "About you", collegeLabel: "College / workplace",
-    guardianText: "Someone to call in an emergency: a parent, relative or local guardian.", parents: "Parents' details (optional)",
+    guardianText: "Someone to call in an emergency: a parent, relative or local guardian.",
     consent: (owner) => `I agree to share these details with ${owner} for my rental record.`,
     fixErrors: "Please check the fields marked above.", needConsent: "Please tick the box to agree.",
     phoneError: "Enter a 10-digit mobile number", aadhaarError: "Aadhaar has 12 digits",
@@ -472,7 +472,7 @@ export const hi: Strings = {
     person: (n) => `व्यक्ति ${n}`, addTenant: "व्यक्ति जोड़ें", markPaid: "जमा करें", markedPaid: "जमा हो गया",
   },
   bill: {
-    editTitle: "बिल बदलें", month: "महीना", rent: "किराया", meterReading: "मीटर रीडिंग", meterHint: "अभी रीडिंग नहीं ली तो खाली छोड़ें",
+    editTitle: "बिल बदलें", saveBeforeSend: "पहले बदलाव सेव करें, फिर बिल भेजें", month: "महीना", rent: "किराया", meterReading: "मीटर रीडिंग", meterHint: "अभी रीडिंग नहीं ली तो खाली छोड़ें",
     rate: "बिजली / यूनिट", rentStatus: "किराया", electricStatus: "बिजली", note: "नोट",
     units: "खर्च यूनिट", charge: "बिजली", total: "कुल", readingDownHint: "यह रीडिंग पिछले महीने से कम है, इसलिए बिजली नहीं जोड़ी गई। एक बार जाँच लें।",
     saved: "बिल सेव हो गया", deleted: "बिल हटा दिया", deleteTitle: "यह बिल हटाएँ?", deleteMessage: "यह शीट से हट जाएगा। इसे वापस नहीं ला सकते।",
@@ -561,7 +561,7 @@ export const hi: Strings = {
     privacyOnlyOwner: (owner) => `आपका आधार नंबर और बाकी जानकारी मकान मालिक (${owner}) के अलावा किसी के साथ शेयर नहीं होती। सिर्फ़ वही इसे खोल सकते हैं।`,
     privacyNoServer: "इस ऐप का कोई सर्वर नहीं है: आपकी जानकारी कहीं और न सेव होती है, न रखी जाती है।",
     aboutYou: "आपके बारे में", collegeLabel: "कॉलेज / काम की जगह",
-    guardianText: "आपात स्थिति में किसे फ़ोन करें: माता-पिता, रिश्तेदार या लोकल गार्जियन।", parents: "माता-पिता की जानकारी (ज़रूरी नहीं)",
+    guardianText: "आपात स्थिति में किसे फ़ोन करें: माता-पिता, रिश्तेदार या लोकल गार्जियन।",
     consent: (owner) => `मैं किराये के रिकॉर्ड के लिए यह जानकारी ${owner} के साथ शेयर करने के लिए सहमत हूँ।`,
     fixErrors: "ऊपर लाल निशान वाले खाने जाँच लें।", needConsent: "सहमति के लिए बॉक्स टिक करें।",
     phoneError: "10 अंकों का मोबाइल नंबर डालें", aadhaarError: "आधार में 12 अंक होते हैं",

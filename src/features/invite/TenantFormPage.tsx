@@ -3,7 +3,7 @@
  * key (src/lib/sealed.ts) and go to the owner as a WhatsApp link; nothing is stored on any
  * server, and only the owner's Sheet can open it. */
 import { useState, type FormEvent, type ReactNode } from "react";
-import { FiCheckCircle, FiChevronDown, FiChevronUp, FiCopy, FiLock, FiShield } from "react-icons/fi";
+import { FiCheckCircle, FiCopy, FiLock, FiShield } from "react-icons/fi";
 import type { NewTenant } from "../../api/actions";
 import { APP_NAME } from "../../app/brand";
 import type { TenantField } from "../../data/types";
@@ -20,7 +20,6 @@ import { filledFormLink, inviteFromHash } from "./inviteLinks";
 
 const ABOUT: TenantField[] = ["Name", "Phone", "Phone 2", "Email", "Aadhaar", "Address", "City", "Purpose", "College"];
 const GUARDIAN: TenantField[] = ["Guardian name", "Guardian relation", "Guardian phone", "Guardian address"];
-const PARENTS: TenantField[] = ["Father name", "Father phone", "Father address", "Mother name", "Mother phone", "Mother address"];
 const REQUIRED: TenantField[] = ["Name", "Phone"];
 
 const digits = (s: string) => s.replace(/\D/g, "");
@@ -29,7 +28,6 @@ export function TenantFormPage() {
   const { t } = useI18n();
   const [invite] = useState(() => inviteFromHash(location.hash));
   const [form, setForm] = useState<Partial<Record<TenantField, string>>>({});
-  const [showParents, setShowParents] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -48,7 +46,7 @@ export function TenantFormPage() {
   const phoneOk = (f: TenantField) => !value(f).trim() || digits(value(f)).length >= 10;
   const errors: Partial<Record<TenantField, string>> = {};
   REQUIRED.forEach((f) => { if (!value(f).trim()) errors[f] = t.validation.required; });
-  (["Phone", "Phone 2", "Guardian phone", "Father phone", "Mother phone"] as TenantField[]).forEach((f) => {
+  (["Phone", "Phone 2", "Guardian phone"] as TenantField[]).forEach((f) => {
     if (!errors[f] && !phoneOk(f)) errors[f] = t.join.phoneError;
   });
   if (value("Aadhaar").trim() && digits(value("Aadhaar")).length !== 12) errors.Aadhaar = t.join.aadhaarError;
@@ -61,7 +59,7 @@ export function TenantFormPage() {
     setBusy(true);
     try {
       const tenant: NewTenant = { "Filled by": "Tenant" };
-      [...ABOUT, ...GUARDIAN, ...PARENTS].forEach((f) => {
+      [...ABOUT, ...GUARDIAN].forEach((f) => {
         const v = value(f).trim();
         if (v) tenant[f] = v;
       });
@@ -117,10 +115,6 @@ export function TenantFormPage() {
         <h2 className={styles.section}>{t.tenant.sectionGuardian}</h2>
         <p className={styles.sectionText}>{t.join.guardianText}</p>
         {GUARDIAN.map(field)}
-        <button type="button" className={styles.disclosure} onClick={() => setShowParents((v) => !v)} aria-expanded={showParents}>
-          {t.join.parents} {showParents ? <FiChevronUp aria-hidden /> : <FiChevronDown aria-hidden />}
-        </button>
-        {showParents && PARENTS.map(field)}
         <label className={styles.consent}>
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
           <span>{t.join.consent(invite.owner || t.join.theOwner)}</span>

@@ -1,12 +1,13 @@
 /* The two links of the tenant form:
  *   join#…    the owner sends this to a tenant: which room, who to send the form back to,
  *             and the public key to lock it with. Opens the form, no sign-in needed.
+ *             Kept short: join#<key>/<roomId>/<whatsapp>/<room>/<owner>, the key compressed.
  *   import#d= the tenant's phone sends this back to the owner: the filled-in form, locked
  *             so only the owner's Sheet can open it.
  * Everything is in the #fragment, which browsers never send to any server. */
 import type { NewTenant } from "../../api/actions";
 import { whatsappNumber } from "../../lib/contact";
-import { seal, unseal } from "../../lib/sealed";
+import { seal, shortKey, unseal } from "../../lib/sealed";
 
 export interface Invite {
   /** The RentBook's public key. */
@@ -32,16 +33,27 @@ export interface FilledForm {
 const base = () => `${location.origin}${import.meta.env.BASE_URL}`;
 
 export function inviteLink(invite: Invite): string {
-  const params = new URLSearchParams({ k: invite.key, r: invite.roomId, n: invite.room, h: invite.property, o: invite.owner, w: whatsappNumber(invite.phone) ?? "" });
-  return `${base()}join#${params}`;
+  const parts = [shortKey(invite.key), invite.roomId, whatsappNumber(invite.phone) ?? "", invite.room, invite.owner];
+  return `${base()}join#${parts.map(encodeURIComponent).join("/")}`;
 }
 
 export function inviteFromHash(hash: string): Invite | null {
-  const p = new URLSearchParams(hash.replace(/^#/, ""));
-  const key = p.get("k");
-  const roomId = p.get("r");
-  if (!key || !roomId) return null;
-  return { key, roomId, room: p.get("n") ?? "", property: p.get("h") ?? "", owner: p.get("o") ?? "", phone: p.get("w") ?? "" };
+  const text = hash.replace(/^#/, "");
+  // Links sent before the short form: join#k=…&r=…&n=…&h=…&o=…&w=…
+  if (text.startsWith("k=")) {
+    const p = new URLSearchParams(text);
+    const key = p.get("k");
+    const roomId = p.get("r");
+    if (!key || !roomId) return null;
+    return { key, roomId, room: p.get("n") ?? "", property: p.get("h") ?? "", owner: p.get("o") ?? "", phone: p.get("w") ?? "" };
+  }
+  try {
+    const [key, roomId, phone = "", room = "", owner = ""] = text.split("/").map(decodeURIComponent);
+    if (!key || !roomId) return null;
+    return { key, roomId, room, property: "", owner, phone };
+  } catch {
+    return null;
+  }
 }
 
 export async function filledFormLink(invite: Invite, tenant: NewTenant): Promise<string> {

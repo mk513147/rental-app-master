@@ -44,9 +44,50 @@ async function transform(bytes: Uint8Array<ArrayBuffer>, stream: CompressionStre
   return new Uint8Array(await new Response(out).arrayBuffer());
 }
 
+/* P-256 public keys travel compressed (33 bytes, not 65) to keep the form link short.
+ * WebCrypto only imports the uncompressed form, so the y coordinate is worked out here. */
+const P = BigInt("0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff");
+const B = BigInt("0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b");
+
+const toBig = (bytes: Uint8Array) => BigInt("0x" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(""));
+const fromBig = (n: bigint) => Uint8Array.from(n.toString(16).padStart(64, "0").match(/../g)!, (h) => parseInt(h, 16));
+
+function powMod(base: bigint, exp: bigint, mod: bigint): bigint {
+  let result = 1n;
+  base %= mod;
+  for (; exp > 0n; exp >>= 1n, base = (base * base) % mod) if (exp & 1n) result = (result * base) % mod;
+  return result;
+}
+
+/** 65-byte uncompressed key → 33-byte compressed. */
+export function compressKey(raw: Uint8Array): Uint8Array {
+  if (raw.length !== PUBLIC_KEY_BYTES || raw[0] !== 4) return raw;
+  const out = new Uint8Array(33);
+  out[0] = 2 + (raw[64] & 1);
+  out.set(raw.subarray(1, 33), 1);
+  return out;
+}
+
+/** 33-byte compressed key → 65-byte uncompressed (anything else is returned as it is). */
+export function decompressKey(key: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
+  if (key.length !== 33 || (key[0] !== 2 && key[0] !== 3)) return key;
+  const x = toBig(key.subarray(1));
+  const ySquared = (((x * x) % P) * x - 3n * x + B) % P;
+  let y = powMod((ySquared + P) % P, (P + 1n) / 4n, P);
+  if (Number(y & 1n) !== (key[0] & 1)) y = P - y;
+  const out = new Uint8Array(PUBLIC_KEY_BYTES);
+  out[0] = 4;
+  out.set(key.subarray(1), 1);
+  out.set(fromBig(y), 33);
+  return out;
+}
+
+/** Shortens a stored public key (base64url) for a link. */
+export const shortKey = (publicKey: string): string => toBase64Url(compressKey(fromBase64Url(publicKey)));
+
 /** Locks `data` (anything JSON) with the owner's public key. */
 export async function seal(publicKey: string, data: unknown): Promise<string> {
-  const ownerKey = await crypto.subtle.importKey("raw", fromBase64Url(publicKey), CURVE, false, []);
+  const ownerKey = await crypto.subtle.importKey("raw", decompressKey(fromBase64Url(publicKey)), CURVE, false, []);
   const once = await crypto.subtle.generateKey(CURVE, true, ["deriveKey"]);
   const key = await aesKey(once.privateKey, ownerKey, "encrypt");
   const plain = new TextEncoder().encode(JSON.stringify(data));
