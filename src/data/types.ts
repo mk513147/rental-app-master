@@ -67,6 +67,11 @@ export interface Bill extends Audit {
   "Rent status": PaymentStatus;
   "Electric status": PaymentStatus;
   Note: string;
+  /** Money already received toward the parts still Due: a part payment, counted rent first.
+   * Empty when nothing was paid in part. (Added in 2.6; older Sheets get the column.) */
+  "Part paid"?: number | null;
+  /** When money for this bill last came in: "2026-12-05". */
+  "Paid on"?: string;
 }
 
 export interface RentalData {

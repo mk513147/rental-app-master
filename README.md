@@ -10,6 +10,9 @@ about 20 minutes, once).
 - **Rooms**: who lives where, this month's bill, and how much is still to collect.
 - **Monthly bills**: enter the meter reading; units, electricity and total are worked out
   (the Sheet holds the same formulas). Mark rent and electricity Paid / Due / N/A.
+- **Record payment**: type what the tenant actually paid. A part payment is kept on the bill
+  ("Part paid") and the rest stays due; money clears the oldest dues first, so late or
+  lump-sum payments land in the right months. The date it came in is saved ("Paid on").
 - **Send bill**: a bill picture with earlier dues, the due date and a UPI QR code, shared
   straight to the tenant's WhatsApp (or sent as text).
 - **Tenant form**: send a link or QR code to the tenants of a room. They fill in their own

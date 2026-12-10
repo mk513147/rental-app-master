@@ -1,7 +1,7 @@
 /* The Income screen's numbers: what was collected per month and per room in a year (Jan–Dec)
  * or an Indian financial year (Apr–Mar). Counted by bill month, current and past tenants
  * alike. Pure, for tests. */
-import { amountDue, billAmounts } from "./billing";
+import { amountDue, amountReceived, billAmounts } from "./billing";
 import { addMonths } from "./months";
 import type { Bill, MonthKey, RentalData } from "./types";
 
@@ -37,9 +37,9 @@ export interface IncomeReport {
 const zero = (): Amounts => ({ rent: 0, electricity: 0, collected: 0, billed: 0, due: 0 });
 
 function add(target: Amounts, bill: Bill): void {
-  const { charge, total } = billAmounts(bill);
-  const rent = bill["Rent status"] === "Paid" ? bill.Rent ?? 0 : 0;
-  const electricity = bill["Electric status"] === "Paid" ? charge ?? 0 : 0;
+  const { total } = billAmounts(bill);
+  // Paid parts, plus any part payment.
+  const { rent, electricity } = amountReceived(bill);
   target.rent += rent;
   target.electricity += electricity;
   target.collected += rent + electricity;

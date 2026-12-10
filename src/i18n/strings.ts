@@ -117,14 +117,19 @@ export interface Strings {
     shareCaption: Fn<[string, string]>; heading: Text; receiptHeading: Text; room: Text; month: Text; rent: Text; electricity: Text;
     unitsLine: Fn<[number, number, number]>; readingPending: Text; billTotal: Text; earlier: Text; toPay: Text; dueBy: Fn<[string]>;
     payUpi: Text; scanToPay: Text; paidStamp: Text; paidInFull: Text; thanks: Text; madeWith: Text;
-    sendToTenant: Fn<[string]>; pasteInChat: Text; attachInChat: Text;
+    sendToTenant: Fn<[string]>; pasteInChat: Text; attachInChat: Text; received: Text;
   };
   appearance: { title: Text; theme: Text; modes: Record<ThemeMode, Text>; accent: Text; accents: Record<Accent, Text> };
   income: {
     title: Text; calendar: Text; financial: Text; fy: Fn<[number]>; prevYear: Text; nextYear: Text; collected: Text; rent: Text; electricity: Text;
     stillDue: Text; average: Text; byMonth: Text; byRoom: Text; empty: Text; note: Text; ofExpected: Fn<[string]>;
   };
-  receipt: { send: Text; title: Text; total: Text; thanks: Text };
+  receipt: { send: Text; title: Text; total: Text; thanks: Text; date: Text; balance: Text };
+  recordPayment: {
+    title: Text; amount: Text; fullDue: Fn<[string]>; date: Text; amountNeeded: Text; tooMuch: Fn<[string]>; dateNeeded: Text;
+    goesTo: Text; part: Text; now: Text; stillDue: Text; save: Text; savedPart: Fn<[string, string]>;
+    receivedSoFar: Fn<[string]>; partPaid: Text; partPaidHint: Text;
+  };
   deposit: {
     label: Text; amount: Text; status: Record<"Held" | "Returned", Text>; none: Text; edit: Text; saved: Text; onLeave: Text; returned: Text; kept: Text; stayNote: Text;
   };
@@ -278,7 +283,7 @@ export const en: Strings = {
     units: "Units used", charge: "Electricity", total: "Total", readingDownHint: "This reading is lower than last month's, so no electricity is charged. Check it.",
     saved: "Bill saved", deleted: "Bill deleted", deleteTitle: "Delete this bill?", deleteMessage: "It will be removed from the Sheet. This can't be undone.",
     firstMonthHint: "First month: electricity starts from next month's reading.",
-    payment: "Payment", more: "Rent & electricity paid separately? Add a note", rentHint: "Monthly rent for this room", unitsCount: (n) => `${n} units`,
+    payment: "Payment", more: "Paid in part, or rent & electricity separately?", rentHint: "Monthly rent for this room", unitsCount: (n) => `${n} units`,
     rateHint: "Price of 1 unit, usually ₹5–15", lastRent: (amount) => `Last month: ${amount}`,
     duplicateMonth: (m) => `${m} already has a bill`, highUnits: (n) => `${n} units in one month is unusually high. Check the reading.`,
     previousReading: "Last month's reading", previousHint: "From your notebook. Empty for a new meter.",
@@ -388,6 +393,7 @@ export const en: Strings = {
     saved: "Picture saved. Attach it in WhatsApp.", shareCaption: (room, month) => `Bill for ${room}, ${month}`,
     sendToTenant: (name) => `Send picture to ${name} on WhatsApp`,
     pasteInChat: "Picture copied. Paste it in the chat and send.", attachInChat: "Picture saved. Attach it in the chat and send.",
+    received: "Received",
     heading: "Rent bill", receiptHeading: "Payment receipt", room: "Room", month: "Month", rent: "Rent", electricity: "Electricity",
     unitsLine: (units, prev, cur) => `${units} units (${prev} → ${cur})`, readingPending: "Meter reading to be added", billTotal: "Bill total",
     earlier: "Earlier due", toPay: "To pay", dueBy: (date) => `by ${date}`, payUpi: "Pay by UPI", scanToPay: "Scan with any UPI app (GPay, PhonePe, Paytm)",
@@ -403,7 +409,14 @@ export const en: Strings = {
     byMonth: "Month by month", byRoom: "By room", empty: "No bills in this period yet.",
     note: "Counted by bill month, including tenants who have left.", ofExpected: (a) => `of ${a} billed`,
   },
-  receipt: { send: "Send receipt", title: "Payment received", total: "Total received", thanks: "Thank you!" },
+  receipt: { send: "Send receipt", title: "Payment received", total: "Total received", thanks: "Thank you!", date: "Date", balance: "Still due" },
+  recordPayment: {
+    title: "Record payment", amount: "Amount received", fullDue: (a) => `Full amount due: ${a}`, date: "Received on",
+    amountNeeded: "Type the amount received", tooMuch: (a) => `That's more than what's due (${a})`, dateNeeded: "Pick the date",
+    goesTo: "Clears the oldest dues first", part: "part", now: "Received now", stillDue: "Still due after this",
+    save: "Save payment", savedPart: (paid, left) => `${paid} recorded · ${left} still due`,
+    receivedSoFar: (a) => `${a} received`, partPaid: "Part payment received", partPaidHint: "Money already received toward what's still due",
+  },
   deposit: {
     label: "Deposit", amount: "Security deposit", status: { Held: "Held", Returned: "Returned" }, none: "None", edit: "Stay details", saved: "Saved",
     onLeave: "Deposit", returned: "Returned", kept: "Not returned yet", stayNote: "Note",
@@ -556,7 +569,7 @@ export const hi: Strings = {
     units: "खर्च यूनिट", charge: "बिजली", total: "कुल", readingDownHint: "यह रीडिंग पिछले महीने से कम है, इसलिए बिजली नहीं जोड़ी गई। एक बार जाँच लें।",
     saved: "बिल सेव हो गया", deleted: "बिल हटा दिया", deleteTitle: "यह बिल हटाएँ?", deleteMessage: "यह शीट से हट जाएगा। इसे वापस नहीं ला सकते।",
     firstMonthHint: "पहला महीना: बिजली अगले महीने की रीडिंग से जुड़ेगी।",
-    payment: "भुगतान", more: "किराया और बिजली अलग से जमा? नोट जोड़ें", rentHint: "इस कमरे का मासिक किराया", unitsCount: (n) => `${n} यूनिट`,
+    payment: "भुगतान", more: "आंशिक भुगतान, या किराया और बिजली अलग से?", rentHint: "इस कमरे का मासिक किराया", unitsCount: (n) => `${n} यूनिट`,
     rateHint: "1 यूनिट का दाम, आमतौर पर ₹5–15", lastRent: (amount) => `पिछले महीने: ${amount}`,
     duplicateMonth: (m) => `${m} का बिल पहले से बना है`, highUnits: (n) => `एक महीने में ${n} यूनिट बहुत ज़्यादा है। रीडिंग जाँच लें।`,
     previousReading: "पिछले महीने की रीडिंग", previousHint: "अपनी कॉपी से। नया मीटर हो तो खाली छोड़ें।",
@@ -666,6 +679,7 @@ export const hi: Strings = {
     saved: "फ़ोटो सेव हो गई। WhatsApp में लगाकर भेजें।", shareCaption: (room, month) => `${room} का बिल, ${month}`,
     sendToTenant: (name) => `${name} को WhatsApp पर फ़ोटो भेजें`,
     pasteInChat: "फ़ोटो कॉपी हो गई। चैट में पेस्ट करके भेजें।", attachInChat: "फ़ोटो सेव हो गई। चैट में लगाकर भेजें।",
+    received: "मिल चुका",
     heading: "किराये का बिल", receiptHeading: "भुगतान की रसीद", room: "कमरा", month: "महीना", rent: "किराया", electricity: "बिजली",
     unitsLine: (units, prev, cur) => `${units} यूनिट (${prev} → ${cur})`, readingPending: "मीटर रीडिंग बाकी", billTotal: "बिल का कुल",
     earlier: "पिछला बाकी", toPay: "देना है", dueBy: (date) => `${date} तक`, payUpi: "UPI से भुगतान", scanToPay: "किसी भी UPI ऐप (GPay, PhonePe, Paytm) से स्कैन करें",
@@ -681,7 +695,14 @@ export const hi: Strings = {
     byMonth: "महीने के हिसाब से", byRoom: "कमरे के हिसाब से", empty: "इस समय के कोई बिल नहीं हैं।",
     note: "बिल के महीने के हिसाब से, गए हुए किरायेदारों समेत।", ofExpected: (a) => `${a} के बिल में से`,
   },
-  receipt: { send: "रसीद भेजें", title: "पैसा मिल गया", total: "कुल मिला", thanks: "धन्यवाद!" },
+  receipt: { send: "रसीद भेजें", title: "पैसा मिल गया", total: "कुल मिला", thanks: "धन्यवाद!", date: "तारीख", balance: "बाकी" },
+  recordPayment: {
+    title: "भुगतान दर्ज करें", amount: "मिली रकम", fullDue: (a) => `पूरा बकाया: ${a}`, date: "मिलने की तारीख",
+    amountNeeded: "मिली रकम डालें", tooMuch: (a) => `यह बकाया (${a}) से ज़्यादा है`, dateNeeded: "तारीख चुनें",
+    goesTo: "सबसे पुराना बकाया पहले चुकता होगा", part: "आंशिक", now: "अभी मिला", stillDue: "इसके बाद बाकी",
+    save: "भुगतान सेव करें", savedPart: (paid, left) => `${paid} दर्ज · ${left} बाकी`,
+    receivedSoFar: (a) => `${a} मिले`, partPaid: "आंशिक भुगतान मिला", partPaidHint: "बाकी रकम में से पहले ही मिला पैसा",
+  },
   deposit: {
     label: "जमानत", amount: "जमानत राशि", status: { Held: "रखी है", Returned: "लौटा दी" }, none: "नहीं", edit: "किराये की जानकारी", saved: "सेव हो गया",
     onLeave: "जमानत", returned: "लौटा दी", kept: "अभी नहीं लौटाई", stayNote: "नोट",

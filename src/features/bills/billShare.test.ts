@@ -29,6 +29,15 @@ describe("bill to send", () => {
     expect(text).toContain("Pay by UPI: sharma@okbank");
   });
 
+  it("shows a part payment and asks only for the balance", () => {
+    const b = bill("B2", "2026-12", { "Part paid": 4000 });
+    const share = billShare(b, { "Due day": 5 }, [b], tenants, profile, "Room A", i18n);
+    expect(share).toMatchObject({ billTotal: 6594, received: 4000, thisDue: 2594, toPay: 2594, paid: false });
+    const text = billText(share, i18n);
+    expect(text).toContain("Received: −₹4,000");
+    expect(text).toContain("*To pay: ₹2,594*");
+  });
+
   it("makes a receipt for a paid bill and no payment link", () => {
     const b = bill("B2", "2026-12", { "Rent status": "Paid", "Electric status": "Paid" });
     const share = billShare(b, { "Due day": 5 }, [b], tenants, profile, "Room A", i18n);

@@ -22,6 +22,12 @@ export function withBillsPaid(data: RentalData, bills: Bill[]): RentalData {
   return { ...data, bills: data.bills.map((b) => (ids.has(b.BillId) ? paidVersion(b) : b)) };
 }
 
+/** Replaces each given bill (same BillId) with the version given. */
+export function withBills(data: RentalData, bills: Bill[]): RentalData {
+  const byId = new Map(bills.map((b) => [b.BillId, b]));
+  return { ...data, bills: data.bills.map((b) => byId.get(b.BillId) ?? b) };
+}
+
 export function withoutBill(data: RentalData, billId: string): RentalData {
   return { ...data, bills: data.bills.filter((b) => b.BillId !== billId) };
 }

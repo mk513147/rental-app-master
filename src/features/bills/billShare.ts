@@ -1,6 +1,6 @@
 /* A bill as the tenant gets it: everything the picture and the WhatsApp text show, worked
  * out once. Pure, so it is tested without a browser. */
-import { amountDue, billAmounts, sortBills } from "../../data/billing";
+import { amountDue, amountReceived, billAmounts, sortBills } from "../../data/billing";
 import type { Bill, Profile, Stay, Tenant } from "../../data/types";
 import type { I18n } from "../../i18n/language";
 import { formatMoney } from "../../lib/format";
@@ -21,6 +21,9 @@ export interface BillShare {
   rate: number | null;
   charge: number | null;
   billTotal: number;
+  /** Already received on this bill while some of it is still owed (a part payment, or rent
+   * paid without the electricity); 0 otherwise. */
+  received: number;
   /** Still owed on this bill. */
   thisDue: number;
   /** Earlier months of the same stay still owed. */
@@ -59,6 +62,7 @@ export function billShare(bill: Bill, stay: Pick<Stay, "Due day">, stayBills: Bi
     rate: bill.Rate,
     charge,
     billTotal: total,
+    received: thisDue > 0 ? amountReceived(bill).total : 0,
     thisDue,
     earlier,
     toPay: thisDue + earlier.reduce((s, e) => s + e.amount, 0),
@@ -86,6 +90,7 @@ export function billText(share: BillShare, { t }: Pick<I18n, "t">): string {
     lines.push(`${s.electricity}: ${s.unitsLine(share.units, share.previous ?? 0, share.reading ?? 0)} × ${formatMoney(share.rate ?? 0)} = ${formatMoney(share.charge)}`);
   }
   lines.push(`${s.billTotal}: ${formatMoney(share.billTotal)}`);
+  if (share.received > 0) lines.push(`${s.received}: −${formatMoney(share.received)}`);
   share.earlier.forEach((e) => lines.push(`${s.earlier} (${e.month}): ${formatMoney(e.amount)}`));
   if (share.toPay > 0) {
     lines.push("", `*${s.toPay}: ${formatMoney(share.toPay)}*${share.dueDate && !share.paid ? ` · ${s.dueBy(share.dueDate)}` : ""}`);

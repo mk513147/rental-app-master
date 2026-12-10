@@ -4,6 +4,7 @@ import { sharedSheetFromHash, useConnection } from "../api/connection";
 import { useAccount, useSignedIn } from "../api/google";
 import { StoreProvider, useStore } from "../data/store";
 import { BillShareHost } from "../features/bills/billShareHost";
+import { PaymentHost } from "../features/common/PaymentSheet";
 import { HistoryPage, HistoryStayPage } from "../features/history/HistoryPages";
 import { HomePage } from "../features/home/HomePage";
 import { IncomePage } from "../features/income/IncomePage";
@@ -63,6 +64,7 @@ function Gates({ route }: { route: Route }) {
     <StoreProvider key={connection.spreadsheetId} connection={connection}>
       <Screen route={route.name === "connect" || route.name === "open" ? { name: "home" } : route} />
       <BillShareHost />
+      <PaymentHost />
     </StoreProvider>
   );
 }

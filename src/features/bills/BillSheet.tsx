@@ -6,16 +6,17 @@
  *   with it, the first month's electricity is charged like any other.
  *   Rent + electricity = total, worked out live with the same rule as the Sheet
  *   Payment: Not yet / Received
- * Separate rent/electricity statuses and a note sit behind one link.
+ * Separate rent/electricity statuses, a part payment and a note sit behind one link.
  * Number boxes take digits only. Slips a landlord can make are caught: the same month
  * twice and a per-unit rate that is really the rent (shown at once); no rent, or a reading
  * with no rate (on saving). A lower or unusually high reading only warns, since a replaced
  * meter or a heater-heavy month can be real. */
 import { useRef, useState, type FormEvent } from "react";
 import { FiChevronDown, FiChevronUp, FiSend, FiTrash2 } from "react-icons/fi";
-import { billAmounts, HIGH_UNITS, lastReading, MAX_RATE, nextBillDefaults, rateTooHigh, readingWentDown, sortBills } from "../../data/billing";
+import { amountReceived, billAmounts, HIGH_UNITS, lastReading, MAX_RATE, MONEY_EPSILON, nextBillDefaults, rateTooHigh, readingWentDown, sortBills, withHeld } from "../../data/billing";
 import { withBill, withoutBill } from "../../data/changes";
 import { compareMonths, isMonthKey } from "../../data/months";
+import { today } from "../../data/payments";
 import type { Bill, PaymentStatus, Room } from "../../data/types";
 import { useI18n } from "../../i18n/language";
 import { formatMoney, numberToInput, parseNumberInput } from "../../lib/format";
@@ -55,6 +56,7 @@ function initialForm({ bill, stayBills, room }: BillSheetProps) {
     rentStatus: source["Rent status"],
     electricStatus: source["Electric status"],
     Note: source.Note,
+    partPaid: numberToInput(bill?.["Part paid"]),
   };
 }
 
@@ -68,7 +70,7 @@ export function BillSheet(props: BillSheetProps) {
   // Unsaved edits: the bill in the Sheet is still the old one, so it can't be sent yet.
   const edited = (Object.keys(initial) as (keyof typeof initial)[]).some((k) => form[k] !== initial[k]);
   const mixedStatuses = Boolean(bill) && bill!["Electric status"] !== "N/A" && bill!["Rent status"] !== bill!["Electric status"];
-  const [showDetails, setShowDetails] = useState(mixedStatuses || Boolean(bill?.Note));
+  const [showDetails, setShowDetails] = useState(mixedStatuses || Boolean(bill?.Note) || Boolean(bill?.["Part paid"]));
   const [tried, setTried] = useState(false);
   const sentBill = useRef({ id: null as string | null });
   const set = <K extends keyof typeof form>(key: K) => (value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
@@ -121,10 +123,21 @@ export function BillSheet(props: BillSheetProps) {
     setTried(true);
     if (hasErrors) return;
     const statuses = showDetails ? { rentStatus: form.rentStatus, electricStatus: form.electricStatus } : quickStatuses();
+    // A part payment that covers a whole part marks it Paid; none is kept once nothing is due.
+    const held = showDetails ? parseNumberInput(form.partPaid) ?? 0 : bill?.["Part paid"] ?? 0;
+    const money = withHeld({
+      Rent: numbers.Rent, "Meter reading": numbers.reading, "Previous reading": numbers.previous, Rate: numbers.Rate,
+      "Rent status": statuses.rentStatus, "Electric status": statuses.electricStatus, "Part paid": null,
+    }, Number.isFinite(held) ? held : 0);
+    // Money came in with this change: that's the day it was paid.
+    const paymentChanged = !bill || bill["Rent status"] !== money["Rent status"] || bill["Electric status"] !== money["Electric status"]
+      || (bill["Part paid"] ?? null) !== money["Part paid"];
+    const before = bill ? amountReceived(bill).total : 0;
+    const after = amountReceived(money).total;
+    const paidOn = after <= MONEY_EPSILON ? "" : paymentChanged && after > before + MONEY_EPSILON ? today() : bill?.["Paid on"] ?? "";
     const next = {
       ...(bill ? { BillId: bill.BillId, "Entry date": bill["Entry date"] } : {}),
-      StayId: stayId, Month: form.Month, Rent: numbers.Rent, "Meter reading": numbers.reading, "Previous reading": numbers.previous,
-      Rate: numbers.Rate, "Rent status": statuses.rentStatus, "Electric status": statuses.electricStatus, Note: form.Note,
+      StayId: stayId, Month: form.Month, ...money, Note: form.Note, "Paid on": paidOn,
     };
     // The saved bill offers "Send bill" in its toast; the id is known once the Sheet has it.
     const sendId = sentBill.current;
@@ -215,6 +228,8 @@ export function BillSheet(props: BillSheetProps) {
               <span className={styles.statusLabel}>{t.bill.electricStatus}</span>
               <Segmented label={t.bill.electricStatus} options={statusOptions} value={form.electricStatus} onChange={set("electricStatus")} />
             </div>
+            <NumberField label={t.recordPayment.partPaid} prefix="₹" decimals={2} optional value={form.partPaid} onChange={set("partPaid")}
+              placeholder="0" hint={t.recordPayment.partPaidHint} />
             <TextAreaField label={t.bill.note} optional value={form.Note} onChange={set("Note")} />
           </div>
         )}

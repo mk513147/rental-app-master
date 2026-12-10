@@ -337,7 +337,7 @@ export class Book {
     bill.Room = stay.Room;
     if (!MONTH.test(String(bill.Month))) fail("invalid_month", "Month must look like 2026-12");
     requireNumber(bill.Rent, "Rent");
-    ["Meter reading", "Previous reading", "Rate"].forEach((name) => {
+    ["Meter reading", "Previous reading", "Rate", "Part paid"].forEach((name) => {
       if (!blank(bill[name])) requireNumber(bill[name], name);
     });
     ["Rent status", "Electric status"].forEach((name) => {

@@ -1,34 +1,32 @@
-/* Receipt lines ("Dec 2026 · Rent  ₹6,000") for the "Mark as received?" confirmation, and
- * the same receipt as a WhatsApp message for the tenant. */
+/* Receipt lines ("Dec 2026 · Rent  ₹6,000") for a payment being recorded, and the same
+ * receipt as a WhatsApp message for the tenant. */
 import { billAmounts } from "../../data/billing";
-import type { Bill, PaymentStatus } from "../../data/types";
+import type { PaymentPlan } from "../../data/payments";
 import type { I18n } from "../../i18n/language";
 import { whatsappHref } from "../../lib/contact";
-import { formatMoney } from "../../lib/format";
+import { formatDay, formatMoney } from "../../lib/format";
 import type { ConfirmLine } from "../../ui/Confirm";
 
-/** One line per part of each bill that is in `status` and has an amount. */
-export function receiptLines(bills: Bill[], status: PaymentStatus, { t, month }: Pick<I18n, "t" | "month">): ConfirmLine[] {
-  return bills.flatMap((bill) => {
-    const { units, charge } = billAmounts(bill);
-    const lines: ConfirmLine[] = [];
-    if (bill["Rent status"] === status) lines.push({ label: `${month(bill.Month)} · ${t.room.rent}`, value: formatMoney(bill.Rent ?? 0) });
-    if (bill["Electric status"] === status && charge !== null) {
-      lines.push({ label: `${month(bill.Month)} · ${t.room.electricity} (${t.room.units(units ?? 0)})`, value: formatMoney(charge) });
-    }
-    return lines;
+/** One line per part of a bill the payment goes to; "(part)" when it doesn't cover it all. */
+export function paymentLines(plan: Pick<PaymentPlan, "lines">, { t, month }: Pick<I18n, "t" | "month">): ConfirmLine[] {
+  return plan.lines.map(({ bill, part, amount, owed }) => {
+    const what = part === "rent" ? t.room.rent : `${t.room.electricity} (${t.room.units(billAmounts(bill).units ?? 0)})`;
+    const partial = amount < owed - 0.005 ? ` · ${t.recordPayment.part}` : "";
+    return { label: `${month(bill.Month)} · ${what}${partial}`, value: formatMoney(amount) };
   });
 }
 
 /** A wa.me link with the receipt, or null without a usable phone number. */
-export function receiptHref(phone: string | undefined, room: string, lines: ConfirmLine[], i18n: Pick<I18n, "t">): string | null {
+export function receiptHref(phone: string | undefined, room: string, plan: PaymentPlan, i18n: Pick<I18n, "t" | "month">): string | null {
+  const lines = paymentLines(plan, i18n);
   if (!phone || !lines.length) return null;
   const { t } = i18n;
-  const total = lines.reduce((sum, l) => sum + Number(l.value.replace(/[^\d.-]/g, "")), 0);
   const text = [
     `${t.receipt.title} · ${room}`,
+    `${t.receipt.date}: ${formatDay(plan.date, t.monthNames, true)}`,
     ...lines.map((l) => `${l.label}: ${l.value}`),
-    `${t.receipt.total}: ${formatMoney(total)}`,
+    `${t.receipt.total}: ${formatMoney(plan.applied)}`,
+    ...(plan.left > 0 ? [`${t.receipt.balance}: ${formatMoney(plan.left)}`] : []),
     t.receipt.thanks,
   ].join("\n");
   return whatsappHref(phone, text);

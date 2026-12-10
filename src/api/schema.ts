@@ -29,7 +29,9 @@ const TENANT_COLUMNS = ["TenantId", "StayId", "RoomId", "Room", "Person", "Name"
   // Added in 2.0 (after the audit columns, so older sheets just grow to the right).
   "Guardian name", "Guardian relation", "Guardian phone", "Guardian address", "Filled by"];
 const BILL_COLUMNS = ["BillId", "StayId", "RoomId", "Room", "Month", "Entry date", "Rent", "Meter reading",
-  "Previous reading", "Units", "Rate", "Electric charge", "Total", "Rent status", "Electric status", "Note", ...AUDIT_COLUMNS];
+  "Previous reading", "Units", "Rate", "Electric charge", "Total", "Rent status", "Electric status", "Note", ...AUDIT_COLUMNS,
+  // Added in 2.6 (part payments), after the audit columns.
+  "Part paid", "Paid on"];
 
 export const COLUMNS: Record<TabKey, string[]> = {
   rooms: ["RoomId", "Room", "Electric rate", "Due day", "Status", "Notes", ...AUDIT_COLUMNS],
@@ -49,8 +51,8 @@ export const ID_COLUMN: Record<TabKey, string> = {
 export const ID_PREFIX: Partial<Record<TabKey, string>> = { rooms: "R", stays: "S", tenants: "T", bills: "B" };
 export const HISTORY_OF: Partial<Record<TabKey, TabKey>> = { stays: "historyStays", tenants: "historyTenants", bills: "historyBills" };
 
-export const NUMBER_COLUMNS = new Set(["Electric rate", "Due day", "Person", "Rent", "Meter reading", "Previous reading", "Rate", "Deposit"]);
-export const DATE_COLUMNS = new Set(["Entry date"]);
+export const NUMBER_COLUMNS = new Set(["Electric rate", "Due day", "Person", "Rent", "Meter reading", "Previous reading", "Rate", "Deposit", "Part paid"]);
+export const DATE_COLUMNS = new Set(["Entry date", "Paid on"]);
 export const DATETIME_COLUMNS = new Set(["Updated at"]);
 /** Worked out by row formulas in the Sheet; never written as values, never read (the app
  * computes the same numbers in src/data/billing.ts). */

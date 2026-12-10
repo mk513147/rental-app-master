@@ -1,11 +1,11 @@
 /* Monthly bills, newest first, one calm row each. Used by a room (editable) and by History
  * (read only). One pill per row: "Paid" or "₹X due". */
 import { FiAlertTriangle, FiCheck } from "react-icons/fi";
-import { amountDue, billAmounts, readingPending, readingWentDown } from "../../data/billing";
+import { amountDue, billAmounts, partPaid, readingPending, readingWentDown } from "../../data/billing";
 import type { Bill } from "../../data/types";
 import { useI18n } from "../../i18n/language";
 import { cx } from "../../lib/cx";
-import { formatMoney } from "../../lib/format";
+import { formatDay, formatMoney } from "../../lib/format";
 import { Button } from "../../ui/Button";
 import styles from "./bills.module.css";
 
@@ -28,6 +28,9 @@ function BillRow({ bill, onOpen, onMarkPaid, busyId }: { bill: Bill } & Omit<Bil
   const { t, month } = useI18n();
   const { units, charge, total } = billAmounts(bill);
   const due = amountDue(bill);
+  const part = partPaid(bill);
+  const inPart = part.rent + part.electricity;
+  const paidOn = bill["Paid on"] ? formatDay(bill["Paid on"], t.monthNames) : "";
   const content = (
     <>
       <span className={styles.rowMain}>
@@ -36,6 +39,9 @@ function BillRow({ bill, onOpen, onMarkPaid, busyId }: { bill: Bill } & Omit<Bil
           {t.room.rent} {formatMoney(bill.Rent ?? 0)}
           {charge !== null && <> · {t.room.electricity} {formatMoney(charge)} ({t.room.units(units ?? 0)})</>}
         </span>
+        {inPart > 0 && (
+          <span className={styles.partPaid + " num"}>{t.recordPayment.receivedSoFar(formatMoney(inPart))}{paidOn && ` · ${paidOn}`}</span>
+        )}
         {readingWentDown(bill) && <span className={styles.warn}><FiAlertTriangle aria-hidden /> {t.room.readingWentDown}</span>}
       </span>
       <span className={styles.rowEnd}>
@@ -45,7 +51,7 @@ function BillRow({ bill, onOpen, onMarkPaid, busyId }: { bill: Bill } & Omit<Bil
         ) : readingPending(bill) ? (
           <span className={cx(styles.pill, styles.pillDue)}>{t.quickBill.readingPending}</span>
         ) : (
-          <span className={cx(styles.pill, styles.pillPaid)}><FiCheck aria-hidden /> {t.home.paidUp}</span>
+          <span className={cx(styles.pill, styles.pillPaid)}><FiCheck aria-hidden /> {t.home.paidUp}{paidOn && ` · ${paidOn}`}</span>
         )}
       </span>
     </>

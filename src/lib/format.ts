@@ -24,3 +24,10 @@ export function cleanNumberInput(text: string, decimals = 0, maxDigits = 9): str
 export function numberToInput(value: number | null | undefined): string {
   return value === null || value === undefined ? "" : String(value);
 }
+
+/** "2026-12-05" → "5 Dec" (or "5 Dec 2026"), with the language's month names. */
+export function formatDay(date: string, monthNames: string[], withYear = false): string {
+  const [y, m, d] = date.split("-").map(Number);
+  if (!y || !m || !d) return date;
+  return `${d} ${monthNames[m - 1]}${withYear ? ` ${y}` : ""}`;
+}

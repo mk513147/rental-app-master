@@ -19,6 +19,22 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.6.0",
+    date: "2026-12-10",
+    notes: {
+      en: [
+        "Record payment: tap Received and type what the tenant actually paid. Less than the full amount is saved as a part payment, and the rest stays due.",
+        "Money clears the oldest dues first, so electricity paid months late, or one payment for several months, is counted in the right place.",
+        "Bills and receipts show what was received and what's still due. The payment date is saved too.",
+      ],
+      hi: [
+        "भुगतान दर्ज करें: मिल गया दबाएँ और किरायेदार ने जितना दिया वह डालें। पूरे से कम रकम आंशिक भुगतान के रूप में सेव होगी, बाकी बकाया रहेगा।",
+        "पैसा सबसे पुराने बकाये में पहले जुड़ता है, इसलिए महीनों बाद दी गई बिजली या कई महीनों का एक साथ भुगतान सही जगह गिना जाता है।",
+        "बिल और रसीद में मिली रकम और बाकी बकाया दिखता है। भुगतान की तारीख भी सेव होती है।",
+      ],
+    },
+  },
+  {
     version: "2.5.0",
     date: "2026-12-10",
     notes: {

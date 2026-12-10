@@ -44,6 +44,7 @@ export async function billImage(share: BillShare, { t }: Pick<I18n, "t">): Promi
     rows.push({ label: s.electricity, sub: s.readingPending, value: "–" });
   }
   rows.push({ label: s.billTotal, value: formatMoney(share.billTotal), strong: true });
+  if (share.received > 0) rows.push({ label: s.received, value: `−${formatMoney(share.received)}` });
   share.earlier.forEach((e) => rows.push({ label: `${s.earlier} · ${e.month}`, value: formatMoney(e.amount) }));
 
   const upi = upiLink(share, `${s.heading} ${share.room} ${share.month}`);

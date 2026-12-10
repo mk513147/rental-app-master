@@ -169,6 +169,21 @@ describe("rooms, stays and bills", () => {
     expect(data.bills.map((b) => b["Rent status"])).toEqual(["Paid", "Paid"]);
   });
 
+  it("adds the part payment columns to an older Bills tab and keeps them on other saves", () => {
+    startRoomA();
+    const oldHeader = ["BillId", "StayId", "RoomId", "Room", "Month", "Entry date", "Rent", "Meter reading", "Previous reading", "Units", "Rate",
+      "Electric charge", "Total", "Rent status", "Electric status", "Note", "Updated by", "Updated at"];
+    sheet.tabs.bills = { sheetId: 4, rowCount: 1000, columnCount: 26, values: [oldHeader, ["B1", "S1", "R1", "Room A", "2026-11", "", 6000, 100, null, "", null, "", "", "Due", "N/A", ""]] };
+    expect(ok({ action: "load" }).bills[0]).toMatchObject({ BillId: "B1", "Part paid": null, "Paid on": "" });
+    expect(sheet.cells("bills")[0].slice(-2)).toEqual(["Part paid", "Paid on"]);
+
+    const data = ok({ action: "saveBill", bill: bill({ BillId: "B1", "Rent status": "Due", "Part paid": 4000, "Paid on": "2026-12-05" }) });
+    expect(data.bills[0]).toMatchObject({ "Part paid": 4000, "Paid on": "2026-12-05" });
+    // A save that doesn't mention them (an edit from an older app) leaves them as they are.
+    expect(ok({ action: "saveBill", bill: bill({ BillId: "B1", "Rent status": "Due", Note: "late" }) }).bills[0]).toMatchObject({ "Part paid": 4000, Note: "late" });
+    expect(code({ action: "saveBill", bill: bill({ BillId: "B1", "Part paid": -1 }) })).toBe("invalid_number");
+  });
+
   it("adds a new room without tenants as vacant, and stamps who and when", () => {
     const data = ok({ action: "saveRoom", room: { Room: "New Room", "Electric rate": 8, "Due day": 5, Notes: "" } }, { user: "Priya" });
     expect(data.rooms[0]).toMatchObject({ RoomId: "R1", Room: "New Room", Status: "Vacant", "Updated by": "Priya" });

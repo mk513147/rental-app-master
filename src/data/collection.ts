@@ -1,6 +1,6 @@
 /* The home screen's view of one month: how much was expected, how much came in, and
  * which rooms still owe, still need a bill, are paid up, or are empty. Pure, for tests. */
-import { amountDue, billAmounts, readingPending } from "./billing";
+import { amountDue, amountReceived, billAmounts, readingPending } from "./billing";
 import { roomViews, type RoomView } from "./selectors";
 import type { Bill, MonthKey, RentalData } from "./types";
 
@@ -43,9 +43,9 @@ export function daysLate(month: MonthKey, dueDay: number | null, today: Date): n
   return Math.max(0, Math.round((start.getTime() - dueDate(month, dueDay).getTime()) / DAY_MS));
 }
 
+/** Paid parts, plus any part payment. */
 function collectedOn(bill: Bill): number {
-  const { charge } = billAmounts(bill);
-  return (bill["Rent status"] === "Paid" ? bill.Rent ?? 0 : 0) + (bill["Electric status"] === "Paid" ? charge ?? 0 : 0);
+  return amountReceived(bill).total;
 }
 
 export function collection(data: RentalData, month: MonthKey, today: Date = new Date()): Collection {
