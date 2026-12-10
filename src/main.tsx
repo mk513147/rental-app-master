@@ -5,6 +5,7 @@ import { completeSignIn, renewIfNeeded } from "./api/google";
 import { App } from "./app/App";
 import { setUpInstall } from "./app/install";
 import { setUpTheme } from "./app/theme";
+import { isJoinPath } from "./app/routes";
 import { setUpUpdates } from "./app/update";
 import { rememberPendingForm } from "./features/invite/ImportPage";
 import { getLanguage } from "./i18n/language";
@@ -20,7 +21,7 @@ rememberPendingForm();
 if (signIn === "popupDone") {
   // A sign-in window that couldn't close itself.
   document.getElementById("root")!.textContent = "✓";
-} else if (!location.pathname.endsWith("/join") && renewIfNeeded()) {
+} else if (!isJoinPath(location.pathname) && renewIfNeeded()) {
   // Leaving for a moment to renew the Google sign-in; the app starts when it's back.
 } else {
   removeOldConnection();

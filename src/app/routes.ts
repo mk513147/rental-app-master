@@ -17,6 +17,11 @@ export type Route =
   | { name: "open" }
   | { name: "notFound" };
 
+/** The tenant form page (public, no sign-in), by its address. */
+export const isJoinPath = (pathname: string) => /\/(j|join)\/?$/.test(pathname);
+/** The page that opens a filled-in form, by its address. */
+export const isImportPath = (pathname: string) => /\/(i|import)\/?$/.test(pathname);
+
 export function parseRoute(pathname: string, base: string): Route {
   const path = (pathname.startsWith(base) ? pathname.slice(base.length) : pathname).replace(/^\/+|\/+$/g, "");
   const [first = "", second, ...rest] = path.split("/").map(decodeURIComponent);
@@ -27,8 +32,9 @@ export function parseRoute(pathname: string, base: string): Route {
   if (first === "income" && !second) return { name: "income" };
   if (first === "settings" && !second) return { name: "settings" };
   if (first === "connect" && !second) return { name: "connect" };
-  if (first === "join" && !second) return { name: "join" };
-  if (first === "import" && !second) return { name: "import" };
+  // j and i: the short paths tenant form links use; join and import: links sent before.
+  if ((first === "j" || first === "join") && !second) return { name: "join" };
+  if ((first === "i" || first === "import") && !second) return { name: "import" };
   if (first === "open" && !second) return { name: "open" };
   return { name: "notFound" };
 }
@@ -42,8 +48,8 @@ export function routePath(route: Route): string {
     case "historyStay": return `history/${encodeURIComponent(route.id)}`;
     case "settings": return "settings";
     case "connect": return "connect";
-    case "join": return "join";
-    case "import": return "import";
+    case "join": return "j";
+    case "import": return "i";
     case "open": return "open";
     default: return "";
   }

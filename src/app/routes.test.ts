@@ -12,6 +12,8 @@ describe("routes", () => {
     ["/connect", { name: "connect" }],
     ["/join", { name: "join" }],
     ["/import", { name: "import" }],
+    ["/j", { name: "join" }],
+    ["/i", { name: "import" }],
     ["/open", { name: "open" }],
     ["/rooms/R1/extra", { name: "notFound" }],
   ])("%s", (path, route) => {

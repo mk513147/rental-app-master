@@ -1,8 +1,8 @@
-/* The two links of the tenant form:
- *   join#…    the owner sends this to a tenant: which room, who to send the form back to,
+/* The two links of the tenant form (short paths j and i; join and import still open):
+ *   j#…       the owner sends this to a tenant: which room, who to send the form back to,
  *             and the public key to lock it with. Opens the form, no sign-in needed.
- *             Kept short: join#<key>/<roomId>/<whatsapp>/<room>/<owner>, the key compressed.
- *   import#…  the tenant's phone sends this back to the owner: the filled-in form, locked
+ *             Kept short: j#<key>/<roomId>/<whatsapp>/<room>/<owner>, the key compressed.
+ *   i#…       the tenant's phone sends this back to the owner: the filled-in form, locked
  *             so only the owner's Sheet can open it. Kept short: the answers go as a list
  *             in FORM_FIELDS order, not as named fields.
  * Everything is in the #fragment, which browsers never send to any server. */
@@ -42,7 +42,7 @@ const base = () => `${location.origin}${import.meta.env.BASE_URL}`;
 
 export function inviteLink(invite: Invite): string {
   const parts = [shortKey(invite.key), invite.roomId, whatsappNumber(invite.phone) ?? "", invite.room, invite.owner];
-  return `${base()}join#${parts.map(encodeURIComponent).join("/")}`;
+  return `${base()}j#${parts.map(encodeURIComponent).join("/")}`;
 }
 
 export function inviteFromHash(hash: string): Invite | null {
@@ -69,7 +69,7 @@ export async function filledFormLink(invite: Invite, tenant: NewTenant): Promise
   const answers = FORM_FIELDS.map((f) => tenant[f] ?? "");
   while (answers.length && !answers[answers.length - 1]) answers.pop();
   const sentAt = Math.floor(Date.now() / 60000).toString(36);
-  return `${base()}import#${await seal(invite.key, [invite.roomId, sentAt, ...answers])}`;
+  return `${base()}i#${await seal(invite.key, [invite.roomId, sentAt, ...answers])}`;
 }
 
 export function sealedFromHash(hash: string): string | null {

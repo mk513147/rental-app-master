@@ -7,6 +7,7 @@ import type { NewTenant } from "../../api/actions";
 import { readInviteSecret } from "../../api/client";
 import { useConnection } from "../../api/connection";
 import { navigate } from "../../app/router";
+import { isImportPath } from "../../app/routes";
 import { currentMonth } from "../../data/months";
 import { roomView } from "../../data/selectors";
 import { useCanEdit, useStore } from "../../data/store";
@@ -24,7 +25,7 @@ const PENDING_KEY = "rentbook_pending_form_v1";
 
 /** Keeps a form link that arrived before sign-in, so it survives the trip to Google. */
 export function rememberPendingForm(): void {
-  const sealed = location.pathname.endsWith("/import") ? sealedFromHash(location.hash) : null;
+  const sealed = isImportPath(location.pathname) ? sealedFromHash(location.hash) : null;
   try {
     if (sealed) sessionStorage.setItem(PENDING_KEY, sealed);
   } catch {
