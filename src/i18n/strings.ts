@@ -30,12 +30,20 @@ export interface Strings {
   };
   errors: Record<ErrorCode, Text>;
   gate: {
-    welcomeTitle: Text; welcomeText: Text; features: string[]; googleUse: Text; googleUseTitle: Text; example: Text; sampleRoom: Fn<[string]>; signIn: Text; signingIn: Text; notConfigured: Text; demo: Text; missingDrive: Text; signInFailed: Text;
+    signIn: Text; signingIn: Text; notConfigured: Text; demo: Text; missingDrive: Text; signInFailed: Text;
     privacyNote: Text; privacyLink: Text; loadingAccount: Text; useOtherAccount: Text;
     whereTitle: Text; sharedTitle: Text; signedInAs: Fn<[string]>; openShared: Text; openSharedText: Text; createNew: Text; createNewText: Text;
     openExisting: Text; openExistingText: Text; sheetName: Fn<[string]>; pickerTitle: Text;
     chooseTitle: Text; enterTitle: Text; enterText: Text; pinLabel: Text; pinAgain: Text;
     pinDigits: Fn<[number]>; pinMismatch: Text; wrongPin: Text; savePin: Text; unlock: Text; forgotPin: Text;
+  };
+  landing: {
+    badge: Text; titleStart: Text; titleAccent: Text; lead: Text; how: Text; perks: string[]; signInShort: Text;
+    example: Text; sampleTenants: string[]; sampleRoom: Fn<[string]>; billSent: Fn<[string]>; billSentSub: Text; received: Fn<[string]>; receivedSub: Text;
+    featuresEyebrow: Text; featuresTitle: Text; featuresLead: Text; featureTitles: string[]; featureTexts: string[]; locked: Text;
+    stepsEyebrow: Text; stepsTitle: Text; stepTitles: string[]; stepTexts: string[];
+    privacyEyebrow: Text; privacyTitle: Text; privacyLead: Text; privacyPoints: string[]; privacyRead: Text;
+    ctaTitle: Text; ctaText: Text; footer: Text;
   };
   reauth: { title: Text; text: Text; blocked: Text; continueAs: Fn<[string]>; continue: Text; redirect: Text; notNow: Text };
   payment: Record<PaymentStatus, Text>;
@@ -188,16 +196,6 @@ export const en: Strings = {
     api_disabled: "The Google Sheets or Drive API isn't turned on for this app yet (see SETUP.md).",
   },
   gate: {
-    welcomeTitle: "Rent, bills and tenants, sorted",
-    welcomeText: "RentBook helps house owners keep track of their rooms, tenants, monthly rent and electricity bills.",
-    features: [
-      "Tenants of each room, with their contact and guardian details",
-      "Monthly bills from rent and meter reading, sent on WhatsApp",
-      "What's collected each month and what's still due",
-      "Tenants fill in their own details from a link you send",
-    ],
-    googleUseTitle: "Your data stays in your Google Drive", example: "Example", sampleRoom: (n) => `Room ${n}`,
-    googleUse: "Signing in with Google keeps everything in a Google Sheet in your own Drive. Only you, and people you share it with, can see it. It isn't sent to any other server.",
     signIn: "Sign in with Google", signingIn: "Opening Google…",
     notConfigured: "Google sign-in isn't set up for this copy of the app yet (see SETUP.md).",
     demo: "Try with sample data (developer mode)",
@@ -214,6 +212,42 @@ export const en: Strings = {
     enterTitle: "Enter your PIN", enterText: "Tenant details are locked.", pinLabel: "PIN", pinAgain: "PIN again",
     pinDigits: (n) => `Enter ${n} digits`, pinMismatch: "The two PINs don't match", wrongPin: "Wrong PIN", savePin: "Save PIN", unlock: "Unlock",
     forgotPin: "Forgot PIN? Sign in again",
+  },
+  landing: {
+    badge: "New: tenants fill in their own details by link",
+    titleStart: "Rent, bills and tenants,", titleAccent: "sorted.",
+    lead: "RentBook is the simple rent register for house owners. Keep every room and tenant in one place, make electricity bills in seconds and send them on WhatsApp. Everything is saved in a Google Sheet in your own Drive.",
+    how: "See how it works", perks: ["Free to use", "Works on any phone", "English and हिन्दी"], signInShort: "Sign in",
+    example: "Example", sampleTenants: ["Amit Sharma", "Priya Verma", "Rohan Gupta", "Neha Singh"], sampleRoom: (n) => `Room ${n}`,
+    billSent: (room) => `Bill sent to ${room}`, billSentSub: "on WhatsApp", received: (amount) => `${amount} received`, receivedSub: "Marked as paid",
+    featuresEyebrow: "Features", featuresTitle: "Everything you need to run your rooms",
+    featuresLead: "No more notebooks and calculators. RentBook keeps the record straight, month after month.",
+    featureTitles: ["Rooms and tenants", "Bills in seconds", "Know who has paid", "Tenant forms by link"],
+    featureTexts: [
+      "Each room with its tenants, phone numbers, Aadhaar and guardian details, ready when you need them.",
+      "Type the meter reading and rent plus electricity is worked out for you. The bill goes out on WhatsApp with a UPI QR code.",
+      "See what's collected this month, what's still due and who is late, with a reminder one tap away.",
+      "Send a link and the tenant fills in their own details. They arrive locked, so only you can open them.",
+    ],
+    locked: "Locked",
+    stepsEyebrow: "How it works", stepsTitle: "Start in two minutes",
+    stepTitles: ["Sign in with Google", "Add your rooms", "Make bills and collect"],
+    stepTexts: [
+      "RentBook makes a Google Sheet in your own Drive to keep everything.",
+      "Add each room with its rent and electricity rate, then the tenants staying in it.",
+      "Each month, type the meter reading, send the bill and mark it received when paid.",
+    ],
+    privacyEyebrow: "Privacy", privacyTitle: "Your data stays in your Google Drive",
+    privacyLead: "RentBook has no server of its own. Your records live in a Google Sheet that you own, and you decide who else can see it.",
+    privacyPoints: [
+      "Saved only in a Google Sheet in your own Google Drive.",
+      "RentBook can open only the Sheet it creates or one you pick (Google's drive.file permission). It can't see the rest of your Drive, your email or your contacts.",
+      "Your data is never sold, shared, used for advertising or used to train AI.",
+      "Share with family through Google Drive, and remove access at any time.",
+    ],
+    privacyRead: "Read the privacy policy",
+    ctaTitle: "Ready to sort out your rent?", ctaText: "Sign in with Google and set up your first room in a couple of minutes. It's free.",
+    footer: "Made for house owners who rent out rooms.",
   },
   reauth: {
     title: "Continue with Google", text: "Google asks you to confirm it's you every hour. Anything you typed is kept.",
@@ -438,16 +472,6 @@ export const hi: Strings = {
     api_disabled: "इस ऐप के लिए Google Sheets या Drive API अभी चालू नहीं है (SETUP.md देखें)।",
   },
   gate: {
-    welcomeTitle: "किराया, बिल और किरायेदार, सब एक जगह",
-    welcomeText: "RentBook मकान मालिकों के लिए: कमरे, किरायेदार, महीने का किराया और बिजली का बिल, सब का हिसाब।",
-    features: [
-      "हर कमरे के किरायेदार, उनके फ़ोन और अभिभावक की जानकारी के साथ",
-      "किराया और मीटर रीडिंग से महीने का बिल, WhatsApp पर भेजें",
-      "हर महीने कितना मिला और कितना बाकी है",
-      "किरायेदार आपके भेजे लिंक से अपनी जानकारी खुद भरें",
-    ],
-    googleUseTitle: "आपकी जानकारी आपकी Google Drive में रहती है", example: "उदाहरण", sampleRoom: (n) => `कमरा ${n}`,
-    googleUse: "Google से साइन इन करने पर सब कुछ आपकी अपनी Drive की Google शीट में रहता है। सिर्फ़ आप और जिनके साथ आप शेयर करें, वही देख सकते हैं। किसी और सर्वर पर नहीं जाता।",
     signIn: "Google से साइन इन करें", signingIn: "Google खुल रहा है…",
     notConfigured: "ऐप की इस कॉपी में अभी Google साइन-इन सेट नहीं है (SETUP.md देखें)।",
     demo: "नमूना डेटा से आज़माएँ (डेवलपर मोड)",
@@ -464,6 +488,42 @@ export const hi: Strings = {
     enterTitle: "अपना PIN डालें", enterText: "किरायेदारों की जानकारी लॉक है।", pinLabel: "PIN", pinAgain: "PIN दोबारा",
     pinDigits: (n) => `${n} अंक डालें`, pinMismatch: "दोनों PIN एक जैसे नहीं हैं", wrongPin: "गलत PIN", savePin: "PIN सेव करें", unlock: "खोलें",
     forgotPin: "PIN भूल गए? फिर से साइन इन करें",
+  },
+  landing: {
+    badge: "नया: किरायेदार लिंक से अपनी जानकारी खुद भरें",
+    titleStart: "किराया, बिल और किरायेदार,", titleAccent: "सब एक जगह।",
+    lead: "RentBook मकान मालिकों का आसान किराया रजिस्टर है। हर कमरा और किरायेदार एक जगह रखें, बिजली का बिल सेकंडों में बनाएँ और WhatsApp पर भेजें। सब कुछ आपकी अपनी Drive की Google शीट में सेव होता है।",
+    how: "देखें कैसे काम करता है", perks: ["मुफ़्त", "हर फ़ोन पर चलता है", "हिन्दी और English"], signInShort: "साइन इन",
+    example: "उदाहरण", sampleTenants: ["अमित शर्मा", "प्रिया वर्मा", "रोहन गुप्ता", "नेहा सिंह"], sampleRoom: (n) => `कमरा ${n}`,
+    billSent: (room) => `${room} को बिल भेजा`, billSentSub: "WhatsApp पर", received: (amount) => `${amount} मिल गए`, receivedSub: "भुगतान दर्ज हुआ",
+    featuresEyebrow: "सुविधाएँ", featuresTitle: "कमरे चलाने के लिए सब कुछ",
+    featuresLead: "अब कॉपी और कैलकुलेटर की ज़रूरत नहीं। RentBook हर महीने का हिसाब ठीक रखता है।",
+    featureTitles: ["कमरे और किरायेदार", "सेकंडों में बिल", "किसने दिया, किसका बाकी", "लिंक से किरायेदार फ़ॉर्म"],
+    featureTexts: [
+      "हर कमरा, उसके किरायेदार, फ़ोन नंबर, आधार और अभिभावक की जानकारी, ज़रूरत पड़ने पर तैयार।",
+      "मीटर रीडिंग डालें, किराया और बिजली अपने आप जुड़ जाते हैं। बिल UPI QR कोड के साथ WhatsApp पर चला जाता है।",
+      "इस महीने कितना आया, कितना बाकी है और किसकी देरी है, सब दिखता है। याद दिलाना बस एक टैप दूर।",
+      "लिंक भेजें, किरायेदार अपनी जानकारी खुद भरेंगे। जानकारी लॉक होकर आती है, सिर्फ़ आप खोल सकते हैं।",
+    ],
+    locked: "लॉक",
+    stepsEyebrow: "कैसे काम करता है", stepsTitle: "दो मिनट में शुरू करें",
+    stepTitles: ["Google से साइन इन करें", "अपने कमरे जोड़ें", "बिल बनाएँ, किराया लें"],
+    stepTexts: [
+      "RentBook सब कुछ रखने के लिए आपकी अपनी Drive में एक Google शीट बनाता है।",
+      "हर कमरा उसके किराये और बिजली की दर के साथ जोड़ें, फिर उसमें रहने वाले किरायेदार।",
+      "हर महीने मीटर रीडिंग डालें, बिल भेजें और पैसे मिलने पर उसे मिला हुआ दर्ज करें।",
+    ],
+    privacyEyebrow: "प्राइवेसी", privacyTitle: "आपकी जानकारी आपकी Google Drive में रहती है",
+    privacyLead: "RentBook का अपना कोई सर्वर नहीं है। आपका रिकॉर्ड आपकी अपनी Google शीट में रहता है, और उसे और कौन देखे, यह आप तय करते हैं।",
+    privacyPoints: [
+      "सिर्फ़ आपकी अपनी Google Drive की Google शीट में सेव होता है।",
+      "RentBook सिर्फ़ वही शीट खोल सकता है जो उसने बनाई या आपने चुनी (Google की drive.file अनुमति)। आपकी बाकी Drive, ईमेल या कॉन्टैक्ट वह नहीं देख सकता।",
+      "आपकी जानकारी कभी बेची, शेयर, विज्ञापन या AI ट्रेनिंग के लिए इस्तेमाल नहीं की जाती।",
+      "Google Drive से परिवार के साथ शेयर करें, और जब चाहें एक्सेस हटा दें।",
+    ],
+    privacyRead: "प्राइवेसी पॉलिसी पढ़ें",
+    ctaTitle: "किराये का हिसाब आसान बनाएँ?", ctaText: "Google से साइन इन करें और कुछ ही मिनटों में अपना पहला कमरा जोड़ें। यह मुफ़्त है।",
+    footer: "कमरे किराये पर देने वाले मकान मालिकों के लिए।",
   },
   reauth: {
     title: "Google के साथ जारी रखें", text: "Google हर घंटे पूछता है कि यह आप ही हैं। आपने जो भरा है, वह बना रहेगा।",

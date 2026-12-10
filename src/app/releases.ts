@@ -19,6 +19,22 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.3.0",
+    date: "2026-12-10",
+    notes: {
+      en: [
+        "A brand-new welcome page: see what RentBook does, with a live preview of the app, before you sign in.",
+        "Clear sections on features, how to get started, and how your data stays in your own Google Drive.",
+        "Smooth animations throughout, and a sign-in button that stays within reach on phones.",
+      ],
+      hi: [
+        "बिल्कुल नया वेलकम पेज: साइन इन से पहले ही ऐप की लाइव झलक के साथ देखें कि RentBook क्या करता है।",
+        "सुविधाएँ, शुरू कैसे करें, और आपकी जानकारी आपकी अपनी Google Drive में कैसे रहती है, सब साफ़ हिस्सों में।",
+        "हर जगह स्मूद एनिमेशन, और फ़ोन पर साइन-इन बटन हमेशा पास में।",
+      ],
+    },
+  },
+  {
     version: "2.2.0",
     date: "2026-12-10",
     notes: {
