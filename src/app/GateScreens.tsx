@@ -58,6 +58,10 @@ export function WelcomeScreen() {
 
   return (
     <Gate title={t.gate.welcomeTitle} text={t.gate.welcomeText}>
+      <ul className={styles.features}>
+        {t.gate.features.map((f) => <li key={f}>{f}</li>)}
+      </ul>
+      <p className={styles.googleUse}>{t.gate.googleUse}</p>
       {problem && <p className={styles.error} role="alert">{problem}</p>}
       {googleConfigured ? (
         <Button variant="primary" block className={styles.submit} disabled={leaving} icon={<GoogleLogo />}

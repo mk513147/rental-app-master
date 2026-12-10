@@ -18,7 +18,10 @@ describe("translations", () => {
   it("no translation is empty, and functions give text", () => {
     for (const [path, value] of Object.entries(hiLeaves)) {
       const text = typeof value === "function" ? (value as (...a: unknown[]) => string)(2, 5) : value;
-      if (Array.isArray(text)) expect(text).toHaveLength(12);
+      if (Array.isArray(text)) {
+        expect(text, path).toHaveLength((enLeaves[path] as unknown[]).length);
+        text.forEach((item) => expect(String(item).trim(), path).not.toBe(""));
+      }
       else expect(String(text).trim(), path).not.toBe("");
     }
   });

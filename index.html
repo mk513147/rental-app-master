@@ -30,11 +30,32 @@
         r.dataset.theme = dark ? "dark" : "light";
         r.dataset.accent = s.accent || "indigo";
         r.style.colorScheme = dark ? "dark" : "light";
+        r.classList.add("js");
       } catch (e) {}
     </script>
+    <style>
+      /* The plain description below is for visitors and checkers without JavaScript; the app replaces it. */
+      .js .static-home { display: none; }
+      .static-home { max-width: 640px; margin: 0 auto; padding: 32px 20px; font: 16px/1.6 system-ui, sans-serif; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="static-home">
+        <h1>%APP_NAME%: rent, bills and tenants for house owners</h1>
+        <p>%APP_NAME% is a free app for people who rent out rooms. It helps the owner keep track of each room's tenants, monthly rent and electricity bills, and see what has been collected and what is still due.</p>
+        <h2>What it does</h2>
+        <ul>
+          <li>Keeps a record of rooms and the tenants staying in them, with their contact and guardian details.</li>
+          <li>Makes the monthly bill from the rent and the electricity meter reading, and lets the owner send it to the tenant on WhatsApp.</li>
+          <li>Shows the rent collected each month and any payments still due.</li>
+          <li>Lets a tenant fill in their own details from a link the owner sends.</li>
+        </ul>
+        <h2>How it uses your Google account</h2>
+        <p>The owner signs in with Google so that %APP_NAME% can save their records in a Google Sheet in the owner's own Google Drive. %APP_NAME% asks only for access to the files it creates or that the owner picks (the <code>drive.file</code> permission); it cannot see the rest of the Drive. The data is not sent to any other server, is not sold or shared, and is not used for advertising or to train AI models.</p>
+        <p><a href="%BASE_URL%privacy.html">Privacy policy</a></p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

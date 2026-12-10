@@ -78,6 +78,26 @@
   color: var(--ink-2);
 }
 
+/* Welcome: what the app does and why it asks for Google. */
+.features {
+  margin: -8px 0 16px;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.features li + li {
+  margin-top: 4px;
+}
+
+.googleUse {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
 .form {
   display: flex;
   flex-direction: column;
