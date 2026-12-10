@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fromBase64Url, makeInviteKeys, seal, toBase64Url, unseal } from "./sealed";
+import { compressKey, decompressKey, fromBase64Url, makeInviteKeys, seal, toBase64Url, unseal } from "./sealed";
 
 describe("tenant form locking", () => {
   it("opens with the owner's secret and gives back the same details", async () => {
@@ -24,5 +24,26 @@ describe("tenant form locking", () => {
     const keys = await makeInviteKeys();
     const long = Object.fromEntries(Array.from({ length: 26 }, (_, i) => [`Field ${i}`, "Some typical value 12345"]));
     expect((await seal(keys.publicKey, long)).length).toBeLessThan(2500);
+  });
+
+  it("still opens forms locked the old way (version 1)", async () => {
+    const keys = await makeInviteKeys();
+    const curve = { name: "ECDH", namedCurve: "P-256" } as const;
+    const owner = await crypto.subtle.importKey("raw", fromBase64Url(keys.publicKey), curve, false, []);
+    const once = await crypto.subtle.generateKey(curve, true, ["deriveKey"]);
+    const aes = await crypto.subtle.deriveKey({ name: "ECDH", public: owner }, once.privateKey, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, new TextEncoder().encode(JSON.stringify({ Name: "Old" }))));
+    const raw = new Uint8Array(await crypto.subtle.exportKey("raw", once.publicKey));
+    const packed = new Uint8Array([1, 0, ...raw, ...iv, ...cipher]);
+    expect(await unseal(keys.secret, toBase64Url(packed))).toEqual({ Name: "Old" });
+  });
+
+  it("round-trips compressed public keys", async () => {
+    for (let i = 0; i < 5; i++) {
+      const { publicKey } = await makeInviteKeys();
+      const raw = fromBase64Url(publicKey);
+      expect(decompressKey(compressKey(raw) as Uint8Array<ArrayBuffer>)).toEqual(raw);
+    }
   });
 });

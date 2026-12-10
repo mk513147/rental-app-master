@@ -19,6 +19,22 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.1.0",
+    date: "2026-12-10",
+    notes: {
+      en: [
+        "Shorter tenant form links, both the one you send and the one the tenant sends back.",
+        "The tenant form is simpler: their own details and a guardian, no separate parents' section.",
+        "While you're changing a bill, Send is turned off until you save, so the old bill can't go out by mistake. After saving, tap Send bill in the message.",
+      ],
+      hi: [
+        "किरायेदार फ़ॉर्म के लिंक छोटे हो गए: आपका भेजा लिंक भी और किरायेदार का लौटाया लिंक भी।",
+        "किरायेदार फ़ॉर्म आसान: उनकी अपनी जानकारी और एक अभिभावक, माता-पिता का अलग हिस्सा नहीं।",
+        "बिल बदलते समय सेव करने तक भेजें बंद रहता है, ताकि पुराना बिल गलती से न जाए। सेव के बाद संदेश में बिल भेजें दबाएँ।",
+      ],
+    },
+  },
+  {
     version: "2.0.0",
     date: "2026-12-09",
     notes: {

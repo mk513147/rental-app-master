@@ -6,13 +6,20 @@
  * AES-256-GCM, so the link it sends back can be read only with the owner's secret. Nothing
  * is stored on any server: the locked form travels inside the link (#fragment) on WhatsApp.
  *
- * Packed as: version (1) · compressed? (1) · one-time public key (65) · iv (12) · ciphertext.
+ * Packed (version 2, kept short for WhatsApp):
+ *   kind (1: 2 = deflated, 3 = plain) · one-time public key, compressed (33) · ciphertext.
+ * The AES key comes from a one-time key pair, so it locks exactly one message and the
+ * GCM nonce can safely be all zeros instead of 12 more bytes in the link.
+ * Version 1 links (still opened): 1 · compressed? (1) · public key (65) · iv (12) · ciphertext.
  */
 
 const CURVE = { name: "ECDH", namedCurve: "P-256" } as const;
-const VERSION = 1;
 const PUBLIC_KEY_BYTES = 65;
+const SHORT_KEY_BYTES = 33;
 const IV_BYTES = 12;
+const TAG_BYTES = 16;
+const DEFLATED = 2;
+const PLAIN = 3;
 
 export function toBase64Url(bytes: Uint8Array): string {
   let binary = "";
@@ -91,16 +98,14 @@ export async function seal(publicKey: string, data: unknown): Promise<string> {
   const once = await crypto.subtle.generateKey(CURVE, true, ["deriveKey"]);
   const key = await aesKey(once.privateKey, ownerKey, "encrypt");
   const plain = new TextEncoder().encode(JSON.stringify(data));
-  const compressed = typeof CompressionStream === "function";
-  const body = compressed ? await transform(plain, new CompressionStream("deflate-raw")) : plain;
-  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
-  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, body));
-  const oncePublic = new Uint8Array(await crypto.subtle.exportKey("raw", once.publicKey));
-  const packed = new Uint8Array(2 + PUBLIC_KEY_BYTES + IV_BYTES + cipher.length);
-  packed.set([VERSION, compressed ? 1 : 0]);
-  packed.set(oncePublic, 2);
-  packed.set(iv, 2 + PUBLIC_KEY_BYTES);
-  packed.set(cipher, 2 + PUBLIC_KEY_BYTES + IV_BYTES);
+  const deflate = typeof CompressionStream === "function";
+  const body = deflate ? await transform(plain, new CompressionStream("deflate-raw")) : plain;
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: new Uint8Array(IV_BYTES) }, key, body));
+  const oncePublic = compressKey(new Uint8Array(await crypto.subtle.exportKey("raw", once.publicKey)));
+  const packed = new Uint8Array(1 + SHORT_KEY_BYTES + cipher.length);
+  packed[0] = deflate ? DEFLATED : PLAIN;
+  packed.set(oncePublic, 1);
+  packed.set(cipher, 1 + SHORT_KEY_BYTES);
   return toBase64Url(packed);
 }
 
@@ -108,12 +113,25 @@ export async function seal(publicKey: string, data: unknown): Promise<string> {
  * RentBook or changed on the way. */
 export async function unseal(secret: string, sealed: string): Promise<unknown> {
   const packed = fromBase64Url(sealed);
-  if (packed[0] !== VERSION || packed.length < 2 + PUBLIC_KEY_BYTES + IV_BYTES + 16) throw new Error("bad_form");
+  let publicKey: Uint8Array<ArrayBuffer>, iv: Uint8Array<ArrayBuffer>, cipher: Uint8Array<ArrayBuffer>, deflated: boolean;
+  if (packed[0] === DEFLATED || packed[0] === PLAIN) {
+    if (packed.length < 1 + SHORT_KEY_BYTES + TAG_BYTES) throw new Error("bad_form");
+    publicKey = decompressKey(packed.slice(1, 1 + SHORT_KEY_BYTES));
+    iv = new Uint8Array(IV_BYTES);
+    cipher = packed.slice(1 + SHORT_KEY_BYTES);
+    deflated = packed[0] === DEFLATED;
+  } else if (packed[0] === 1 && packed.length >= 2 + PUBLIC_KEY_BYTES + IV_BYTES + TAG_BYTES) {
+    publicKey = packed.slice(2, 2 + PUBLIC_KEY_BYTES);
+    iv = packed.slice(2 + PUBLIC_KEY_BYTES, 2 + PUBLIC_KEY_BYTES + IV_BYTES);
+    cipher = packed.slice(2 + PUBLIC_KEY_BYTES + IV_BYTES);
+    deflated = packed[1] === 1;
+  } else {
+    throw new Error("bad_form");
+  }
   const privateKey = await crypto.subtle.importKey("jwk", JSON.parse(secret) as JsonWebKey, CURVE, false, ["deriveKey"]);
-  const oncePublic = await crypto.subtle.importKey("raw", packed.slice(2, 2 + PUBLIC_KEY_BYTES), CURVE, false, []);
+  const oncePublic = await crypto.subtle.importKey("raw", publicKey, CURVE, false, []);
   const key = await aesKey(privateKey, oncePublic, "decrypt");
-  const iv = packed.slice(2 + PUBLIC_KEY_BYTES, 2 + PUBLIC_KEY_BYTES + IV_BYTES);
-  const body = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, packed.slice(2 + PUBLIC_KEY_BYTES + IV_BYTES)));
-  const plain = packed[1] === 1 ? await transform(body, new DecompressionStream("deflate-raw")) : body;
+  const body = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher));
+  const plain = deflated ? await transform(body, new DecompressionStream("deflate-raw")) : body;
   return JSON.parse(new TextDecoder().decode(plain));
 }
