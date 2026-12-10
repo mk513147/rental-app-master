@@ -19,6 +19,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.4.0",
+    date: "2026-12-10",
+    notes: {
+      en: [
+        "Fewer \"Continue with Google\" prompts: RentBook now renews your Google sign-in by itself when you tap, instead of asking every hour. A small Google window may flash open and close on its own.",
+      ],
+      hi: [
+        "\"Google के साथ जारी रखें\" अब कम बार पूछा जाएगा: हर घंटे पूछने के बजाय RentBook आपके टैप करने पर Google साइन-इन अपने आप नया कर लेता है। Google की एक छोटी विंडो पल भर के लिए खुलकर अपने आप बंद हो सकती है।",
+      ],
+    },
+  },
+  {
     version: "2.3.0",
     date: "2026-12-10",
     notes: {

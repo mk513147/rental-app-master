@@ -6,11 +6,15 @@
  * the app see only the spreadsheets it created or that the person picked, never the rest
  * of their Drive.
  *
- * Staying signed in: when the app opens with a token about to run out, it quietly asks
- * Google for a new one (a short trip to Google and back, no screen when the Google account
- * is still signed in). If the hour runs out while the app is open, the next call waits and
- * shows "Continue" (src/app/ReauthPrompt.tsx), which signs in again in a small window so
- * nothing typed into an open form is lost.
+ * Staying signed in (Google gives browser apps one-hour tokens; that can't be changed
+ * without a server):
+ * - When the app opens with a token about to run out, it quietly asks Google for a new one
+ *   (a short trip to Google and back, no screen when the Google account is still signed in).
+ * - While the app is open, the person's next tap in the last 15 minutes of the hour (or
+ *   after it) renews it in a small window that opens and closes by itself (prompt=none; a
+ *   window opened from a tap isn't blocked). A save started by that same tap waits for it.
+ * - Only if that fails (signed out of Google, window blocked) does the next call show
+ *   "Continue" (src/app/ReauthPrompt.tsx), which signs in again so nothing typed is lost.
  */
 import { useSyncExternalStore } from "react";
 import { GOOGLE_CLIENT_ID } from "../app/googleConfig";
@@ -23,6 +27,12 @@ const SILENT_TRIED_KEY = "rentbook_silent_signin_v1";
 const TIMEOUT_MS = 30000;
 /** A token this close to running out is renewed before the app starts. */
 const RENEW_BEFORE_MS = 10 * 60 * 1000;
+/** While the app is open, a tap this close to the end renews the token by itself. */
+const TAP_RENEW_BEFORE_MS = 15 * 60 * 1000;
+/** After a quiet renewal didn't work, wait this long before trying it on a tap again. */
+const TAP_RETRY_MS = 3 * 60 * 1000;
+/** How long a quiet renewal window may take before the app asks instead. */
+const QUIET_TIMEOUT_MS = 20 * 1000;
 
 export interface Account {
   email: string;
@@ -229,6 +239,9 @@ interface Waiter {
 let waiters: Waiter[] = [];
 const reauthListeners = new Set<() => void>();
 let reauthNeeded = false;
+/** A quiet renewal window is open: calls wait for it instead of asking. */
+let renewing = false;
+let lastQuietTry = 0;
 
 function setReauthNeeded(value: boolean): void {
   reauthNeeded = value;
@@ -249,7 +262,7 @@ export function getToken(): Promise<string> {
   if (token) return Promise.resolve(token);
   return new Promise((resolve, reject) => {
     waiters.push({ resolve, reject });
-    setReauthNeeded(true);
+    if (!renewing) setReauthNeeded(true);
   });
 }
 
@@ -263,11 +276,20 @@ function settleWaiters(token: string | null): void {
 /** "Continue" on the prompt: signs in again in a small window and lets waiting calls go on.
  * Resolves false when the window was blocked or closed without signing in. */
 export function reauthInPopup(): Promise<boolean> {
+  return signInWindow(false);
+}
+
+/** Signs in in a small window; `quiet` asks Google not to show anything (prompt=none), so
+ * the window closes by itself, with a token or, if Google needs the person, without one. */
+function signInWindow(quiet: boolean): Promise<boolean> {
   const state = randomId();
   remember(state, { returnTo: "/", popup: true });
   const before = readStored()?.token;
-  const popup = window.open(authUrl(state, { email: getAccount()?.email }), "rentbook-signin", "width=480,height=640");
+  const popup = window.open(authUrl(state, { email: getAccount()?.email, prompt: quiet ? "none" : undefined }), "rentbook-signin",
+    quiet ? "width=420,height=520" : "width=480,height=640");
   if (!popup) return Promise.resolve(false);
+  /** A quiet window that hasn't closed by then is stuck: close it and ask instead. */
+  const giveUpAt = quiet ? Date.now() + QUIET_TIMEOUT_MS : Infinity;
   return new Promise((resolve) => {
     const timer = window.setInterval(() => {
       const token = validToken();
@@ -275,12 +297,30 @@ export function reauthInPopup(): Promise<boolean> {
         window.clearInterval(timer);
         settleWaiters(token);
         resolve(true);
-      } else if (popup.closed) {
+      } else if (popup.closed || Date.now() > giveUpAt) {
         window.clearInterval(timer);
+        if (!popup.closed) popup.close();
         resolve(false);
       }
     }, 400);
   });
+}
+
+/** Run once at startup: renews the token on the person's next tap near the end of the hour,
+ * so the "Continue" prompt is rarely needed. Listens in the capture phase, so the renewal
+ * has started before the tapped button's own handler asks for a token. */
+export function setUpQuietRenewal(): void {
+  document.addEventListener("click", () => {
+    const stored = readStored();
+    if (!stored?.account || renewing || reauthNeeded || !navigator.onLine) return;
+    if (stored.expiresAt - Date.now() > TAP_RENEW_BEFORE_MS || Date.now() - lastQuietTry < TAP_RETRY_MS) return;
+    lastQuietTry = Date.now();
+    renewing = true;
+    void signInWindow(true).then((ok) => {
+      renewing = false;
+      if (!ok && waiters.length) setReauthNeeded(true); // Google needs the person: ask
+    });
+  }, true);
 }
 
 /** "Not now" on the prompt: the waiting calls fail with "signed out". */

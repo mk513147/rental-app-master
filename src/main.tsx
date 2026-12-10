@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { removeOldConnection } from "./api/connection";
-import { completeSignIn, renewIfNeeded } from "./api/google";
+import { completeSignIn, renewIfNeeded, setUpQuietRenewal } from "./api/google";
 import { App } from "./app/App";
 import { setUpInstall } from "./app/install";
 import { setUpTheme } from "./app/theme";
@@ -27,6 +27,7 @@ if (signIn === "popupDone") {
   removeOldConnection();
   setUpInstall();
   setUpUpdates();
+  setUpQuietRenewal();
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <App />

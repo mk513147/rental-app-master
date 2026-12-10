@@ -1,4 +1,5 @@
-/* Google sign-ins last an hour. When a call needs a new one, this asks to continue: a small
+/* Google sign-ins last an hour. Usually the next tap renews it by itself (src/api/google.ts,
+ * setUpQuietRenewal); when that can't work, a call that needs one asks to continue: a small
  * Google window opens and closes by itself, and the waiting save goes on, so nothing typed
  * is lost. If the window is blocked, "Sign in again" goes to Google and back instead. */
 import { useState } from "react";
