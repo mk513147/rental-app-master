@@ -44,7 +44,7 @@
     <h2>Tenant forms</h2>
     <ul>
       <li>A tenant can fill in their details on their own phone from a link the owner sends. No sign-in is needed.</li>
-      <li>Before sending, the details are encrypted on the tenant's phone with the owner's key (ECDH P-256 + AES-256-GCM). The locked details travel inside a link that the tenant sends to the owner on WhatsApp.</li>
+      <li>Before sending, the details are locked on the tenant's phone. The lock can only be opened by the owner's RentBook: not by WhatsApp, not by this app's makers, not by anyone who sees the link. The locked details travel inside a link that the tenant sends to the owner on WhatsApp.</li>
       <li>Only the owner's RentBook holds the key that can open them. They are not stored on any server, and are not shared with anyone except the owner of the house.</li>
       <li>After the owner adds them, they are kept in the owner's Google Sheet for the rental record.</li>
     </ul>
