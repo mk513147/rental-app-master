@@ -485,3 +485,20 @@
   color: var(--ink);
   word-break: break-word;
 }
+
+.shareQr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0 8px;
+}
+
+.shareLink {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  text-align: center;
+  word-break: break-all;
+  user-select: all;
+}

@@ -27,6 +27,7 @@ import { useToast } from "../../ui/Toast";
 import { InstallCard } from "../common/InstallCard";
 import { useSave } from "../common/useSave";
 import { PersonSheet, SharePersonSheet, usePeople } from "./PeopleSheets";
+import { ShareAppCard } from "./ShareAppCard";
 import styles from "./settings.module.css";
 
 export function SettingsPage() {
@@ -45,6 +46,7 @@ export function SettingsPage() {
       <Card title={t.settings.language}><LanguageSwitch /></Card>
       <PinCard />
       <DataCard />
+      <ShareAppCard />
       <InstallCard />
       <p className={styles.version}>
         {APP_NAME} v{__APP_VERSION__} · <button type="button" className={styles.versionLink} onClick={showWhatsNew}>{t.update.whatsNew}</button>

@@ -23,6 +23,7 @@ export interface Strings {
   roomsList: { subtitle: Fn<[number, number]>; perMonth: Fn<[string]> };
   newRoom: { add: Text; title: Text; added: Text };
   install: { title: Fn<[string]>; text: Text; button: Text; iosSteps: Text; installed: Text; installedText: Text; notNow: Text };
+  shareApp: { title: Fn<[string]>; text: Text; share: Text; copy: Text; copied: Text; qr: Text; qrTitle: Text; qrText: Text; message: Fn<[string]> };
   quickBill: {
     lastReading: Fn<[number]>;
     notYet: Text; received: Text; hideDetails: Text;
@@ -169,6 +170,11 @@ export const en: Strings = {
   install: {
     title: (name) => `Install ${name}`, text: "Opens from your home screen like an app, full screen.", button: "Install",
     iosSteps: "In Safari, tap Share, then 'Add to Home Screen'.", installed: "App installed", installedText: "You're using the installed app.", notNow: "Not now",
+  },
+  shareApp: {
+    title: (name) => `Share ${name}`, text: "Send the app link to another landlord, or to family who help with the rooms.",
+    share: "Share link", copy: "Copy link", copied: "Link copied", qr: "QR code", qrTitle: "Scan to open the app", qrText: "Point the phone camera at this code.",
+    message: (name) => `${name}: keep rent, electricity bills and tenants of your rooms in your own Google Sheet. Free to use:`,
   },
   quickBill: {
     lastReading: (n) => `Last month: ${n}`,
@@ -455,6 +461,11 @@ export const hi: Strings = {
   install: {
     title: (name) => `${name} इंस्टॉल करें`, text: "होम स्क्रीन से ऐप की तरह, पूरी स्क्रीन पर खुलेगा।", button: "इंस्टॉल",
     iosSteps: "Safari में Share दबाएँ, फिर 'Add to Home Screen'।", installed: "ऐप इंस्टॉल है", installedText: "आप इंस्टॉल किया हुआ ऐप चला रहे हैं।", notNow: "अभी नहीं",
+  },
+  shareApp: {
+    title: (name) => `${name} शेयर करें`, text: "ऐप का लिंक किसी दूसरे मकान मालिक या कमरों में मदद करने वाले परिवार को भेजें।",
+    share: "लिंक शेयर करें", copy: "लिंक कॉपी करें", copied: "लिंक कॉपी हो गया", qr: "QR कोड", qrTitle: "ऐप खोलने के लिए स्कैन करें", qrText: "फ़ोन का कैमरा इस कोड पर रखें।",
+    message: (name) => `${name}: कमरों का किराया, बिजली बिल और किरायेदार अपनी Google शीट में रखें। मुफ़्त:`,
   },
   quickBill: {
     lastReading: (n) => `पिछले महीने: ${n}`,
