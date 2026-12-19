@@ -34,7 +34,8 @@ const BILL_COLUMNS = ["BillId", "StayId", "RoomId", "Room", "Month", "Entry date
   "Part paid", "Paid on"];
 
 export const COLUMNS: Record<TabKey, string[]> = {
-  rooms: ["RoomId", "Room", "Electric rate", "Due day", "Status", "Notes", ...AUDIT_COLUMNS],
+  // "Building" added in 2.7 (building or floor, to group rooms), after the audit columns.
+  rooms: ["RoomId", "Room", "Electric rate", "Due day", "Status", "Notes", ...AUDIT_COLUMNS, "Building"],
   stays: STAY_COLUMNS,
   tenants: TENANT_COLUMNS,
   bills: BILL_COLUMNS,

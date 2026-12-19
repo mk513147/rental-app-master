@@ -1,10 +1,12 @@
 /* Full-screen steps before the app, after signing in (the welcome page is Welcome.tsx):
- * choose (or make) the RentBook Sheet, then the PIN when one is turned on. */
+ * open the account's RentBook Sheet (found in Drive, made when there is none, or the one a
+ * family member shared), then the PIN when one is turned on. One Google account has one
+ * RentBook. */
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { FiArrowRight, FiFilePlus, FiFolder, FiLock, FiUsers } from "react-icons/fi";
+import { FiArrowRight, FiFilePlus, FiLock, FiUsers } from "react-icons/fi";
 import { callApi, errorCode } from "../api/client";
 import { lastSheetFor, setConnection } from "../api/connection";
-import { pickSpreadsheet, whoAmI } from "../api/drive";
+import { findRentBook, markRentBook, pickSpreadsheet, whoAmI } from "../api/drive";
 import { setAccount, signOut, useAccount } from "../api/google";
 import { createSpreadsheet } from "../api/sheetsBackend";
 import { clearCachedData } from "../data/cache";
@@ -49,7 +51,11 @@ export function AccountLoader({ sharedId }: { sharedId: string | null }) {
         if (cancelled) return;
         setAccount(account);
         const last = lastSheetFor(account.email);
-        if (last && (!sharedId || sharedId === last.spreadsheetId)) setConnection(last, { email: account.email });
+        if (last && (!sharedId || sharedId === last.spreadsheetId)) {
+          setConnection(last, { email: account.email });
+          // Sheets opened before 2.7 get the tag, so the account's other devices find this one.
+          markRentBook(last.spreadsheetId).catch(() => undefined);
+        }
       })
       .catch((err: unknown) => !cancelled && setProblem(error(errorCode(err))));
     return () => {
@@ -69,26 +75,69 @@ export function AccountLoader({ sharedId }: { sharedId: string | null }) {
   );
 }
 
-/** Where the data lives: a new Sheet, one made before, or one a family member shared
- * (`sharedId`, from their link). */
+/** Opens the account's RentBook: looks for it in Drive and opens it, or offers to start one
+ * when there is none. With `sharedId` (a family member's link) it opens that shared one. */
 export function ChooseSheetScreen({ sharedId }: { sharedId: string | null }) {
   const { t, error } = useI18n();
   const account = useAccount();
+  const [looking, setLooking] = useState(!sharedId);
+  const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState<"create" | "open" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  if (!account) return null;
+  const [lookupFailed, setLookupFailed] = useState<string | null>(null);
+  const email = account?.email;
 
   const connect = (spreadsheetId: string, title: string) => {
-    setConnection({ spreadsheetId, title }, { email: account.email });
+    if (!email) return;
+    setConnection({ spreadsheetId, title }, { email });
     if (location.pathname.endsWith("/open")) history.replaceState(null, "", href({ name: "home" }));
   };
+
+  useEffect(() => {
+    if (sharedId || !email) return;
+    let cancelled = false;
+    setLooking(true);
+    setLookupFailed(null);
+    findRentBook()
+      .then((found) => {
+        if (cancelled) return;
+        if (found) setConnection({ spreadsheetId: found.id, title: found.name }, { email });
+        else setLooking(false);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setLookupFailed(error(errorCode(err)));
+        setLooking(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sharedId, email, attempt, error]);
+
+  if (!account) return null;
+
+  if (looking) return <Gate title={t.gate.findingSheet} text={t.gate.signedInAs(account.email)}>{null}</Gate>;
+
+  // Couldn't look in Drive: try again rather than make a second RentBook.
+  if (lookupFailed) {
+    return (
+      <Gate title={t.common.loadErrorTitle} text={lookupFailed}>
+        <Button variant="primary" block onClick={() => setAttempt((n) => n + 1)}>{t.common.retry}</Button>
+        <button type="button" className={styles.link} onClick={signOutThisDevice}>{t.gate.useOtherAccount}</button>
+      </Gate>
+    );
+  }
 
   const create = async () => {
     setBusy("create");
     setProblem(null);
     try {
+      // Looked once more, so two taps or two devices never make two RentBooks.
+      const existing = await findRentBook();
+      if (existing) return connect(existing.id, existing.name);
       const title = t.gate.sheetName(account.name);
       const id = await createSpreadsheet(title);
+      await markRentBook(id).catch(() => undefined);
       // The owner's name goes on bills and on the tenant form.
       await callApi({ spreadsheetId: id, title }, { action: "saveProfile", profile: { ownerName: account.name } }).catch(() => undefined);
       connect(id, title);
@@ -98,12 +147,17 @@ export function ChooseSheetScreen({ sharedId }: { sharedId: string | null }) {
     }
   };
 
-  const open = async (fileId?: string) => {
+  /** A family member's shared Sheet: Google's picker, showing only that file, gives the app
+   * access to it. */
+  const openShared = async (fileId: string) => {
     setBusy("open");
     setProblem(null);
     try {
       const picked = await pickSpreadsheet(t.gate.pickerTitle, fileId);
-      if (picked) connect(picked.id, picked.name);
+      if (picked) {
+        markRentBook(picked.id).catch(() => undefined); // so this account's other devices find it
+        connect(picked.id, picked.name);
+      }
       else setBusy(null);
     } catch (err) {
       setProblem(error(errorCode(err)));
@@ -115,12 +169,13 @@ export function ChooseSheetScreen({ sharedId }: { sharedId: string | null }) {
     <Gate title={sharedId ? t.gate.sharedTitle : t.gate.whereTitle} text={t.gate.signedInAs(account.email)}>
       {problem && <p className={styles.error} role="alert">{problem}</p>}
       <div className={styles.choices}>
-        {sharedId && (
-          <Choice icon={<FiUsers />} title={t.gate.openShared} text={t.gate.openSharedText} busy={busy === "open"} disabled={Boolean(busy)} onClick={() => open(sharedId)} primary />
+        {sharedId ? (
+          <Choice icon={<FiUsers />} title={t.gate.openShared} text={t.gate.openSharedText} busy={busy === "open"} disabled={Boolean(busy)} onClick={() => openShared(sharedId)} primary />
+        ) : (
+          <Choice icon={<FiFilePlus />} title={t.gate.createNew} text={t.gate.createNewText} busy={busy === "create"} disabled={Boolean(busy)} onClick={create} primary />
         )}
-        <Choice icon={<FiFilePlus />} title={t.gate.createNew} text={t.gate.createNewText} busy={busy === "create"} disabled={Boolean(busy)} onClick={create} primary={!sharedId} />
-        <Choice icon={<FiFolder />} title={t.gate.openExisting} text={t.gate.openExistingText} busy={busy === "open" && !sharedId} disabled={Boolean(busy)} onClick={() => open()} />
       </div>
+      {!sharedId && <p className={styles.note}>{t.gate.familyHint}</p>}
       <button type="button" className={styles.link} onClick={signOutThisDevice}>{t.gate.useOtherAccount}</button>
     </Gate>
   );

@@ -19,6 +19,22 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.7.0",
+    date: "2026-12-19",
+    notes: {
+      en: [
+        "Buildings and floors: give a room a building or floor (like \"Block A\" or \"1st floor\") and the Rooms list shows each one under its own heading. Tap a name you used before to fill it in; a new room starts in the same one as the room you added last.",
+        "One RentBook per Google account: after signing in, RentBook finds your Sheet by itself on every phone. \"Open an existing Sheet\" and \"Use another Sheet\" are gone.",
+        "Share RentBook: Settings has a new card to send the app link on WhatsApp, copy it, or show a QR code to scan.",
+      ],
+      hi: [
+        "बिल्डिंग और मंज़िल: कमरे को बिल्डिंग या मंज़िल दें (जैसे \"ब्लॉक A\" या \"पहली मंज़िल\") और कमरों की लिस्ट में हर एक अपने शीर्षक के नीचे दिखेगी। पहले डाला नाम दबाकर भरें; नया कमरा उसी में शुरू होता है जिसमें पिछला कमरा जोड़ा था।",
+        "एक Google खाते का एक RentBook: साइन इन के बाद RentBook हर फ़ोन पर आपकी शीट अपने आप ढूँढ लेता है। \"पहले की शीट खोलें\" और \"दूसरी शीट इस्तेमाल करें\" हटा दिए गए हैं।",
+        "RentBook शेयर करें: सेटिंग में नया कार्ड है, जिससे ऐप का लिंक WhatsApp पर भेजें, कॉपी करें या स्कैन के लिए QR कोड दिखाएँ।",
+      ],
+    },
+  },
+  {
     version: "2.6.0",
     date: "2026-12-10",
     notes: {

@@ -29,6 +29,50 @@ export async function sheetFile(id: string): Promise<SheetFile> {
   return { id: file.id, name: file.name, role: file.ownedByMe ? "Owner" : file.capabilities?.canEdit ? "Editor" : "Viewer" };
 }
 
+/* ---------- the account's one RentBook ---------- */
+
+/** Drive appProperty on the app's spreadsheets: "main" for the RentBook, "backup" for copies.
+ * Only this app sees it. */
+const TAG = "rentbook";
+const SHEET_MIME = "application/vnd.google-apps.spreadsheet";
+/** Backup copies made before 2.7 carry no tag, only their name: "RentBook (backup 2026-12-09)". */
+const BACKUP_NAME = /\((backup|बैकअप) \d{4}-\d{2}-\d{2}\)\s*$/;
+
+interface FoundFile {
+  id: string;
+  name: string;
+  ownedByMe?: boolean;
+  appProperties?: Record<string, string>;
+}
+
+async function listSheets(q: string): Promise<FoundFile[]> {
+  const params = new URLSearchParams({
+    q: `mimeType='${SHEET_MIME}' and trashed=false and ${q}`, orderBy: "modifiedTime desc", pageSize: "50",
+    fields: "files(id,name,ownedByMe,appProperties)", spaces: "drive",
+  });
+  return (await googleFetch<{ files?: FoundFile[] }>(`${DRIVE}/files?${params}`)).files ?? [];
+}
+
+/** This account's RentBook, found in Drive (null when there is none yet), so every device
+ * opens the same one. The app can only see spreadsheets it made or was given (drive.file):
+ * first the one tagged as the RentBook, preferring the account's own over one shared with
+ * it; else, for Sheets made before the tag, the most recently changed one the account owns
+ * that isn't a backup copy (that one is then tagged). */
+export async function findRentBook(): Promise<{ id: string; name: string } | null> {
+  const tagged = await listSheets(`appProperties has { key='${TAG}' and value='main' }`);
+  const pick = tagged.find((f) => f.ownedByMe) ?? tagged[0];
+  if (pick) return { id: pick.id, name: pick.name };
+  const legacy = (await listSheets("'me' in owners")).find((f) => !f.appProperties?.[TAG] && !BACKUP_NAME.test(f.name));
+  if (!legacy) return null;
+  await markRentBook(legacy.id).catch(() => undefined);
+  return { id: legacy.id, name: legacy.name };
+}
+
+/** Tags a spreadsheet as this account's RentBook. */
+export async function markRentBook(id: string): Promise<void> {
+  await googleFetch(`${DRIVE}/files/${id}?supportsAllDrives=true`, { method: "PATCH", body: JSON.stringify({ appProperties: { [TAG]: "main" } }) });
+}
+
 export const sheetUrl = (id: string) => `https://docs.google.com/spreadsheets/d/${id}/edit`;
 
 /* ---------- people (who the Sheet is shared with) ---------- */
@@ -66,7 +110,10 @@ export async function removePerson(id: string, permissionId: string): Promise<vo
 
 /** A copy of the whole spreadsheet in the person's Drive. Returns the copy's id. */
 export async function backupCopy(id: string, name: string): Promise<string> {
-  const copy = await googleFetch<{ id: string }>(`${DRIVE}/files/${id}/copy?supportsAllDrives=true`, { method: "POST", body: JSON.stringify({ name }) });
+  // Tagged as a backup, so it is never taken for the RentBook itself.
+  const copy = await googleFetch<{ id: string }>(`${DRIVE}/files/${id}/copy?supportsAllDrives=true`, {
+    method: "POST", body: JSON.stringify({ name, appProperties: { [TAG]: "backup" } }),
+  });
   return copy.id;
 }
 

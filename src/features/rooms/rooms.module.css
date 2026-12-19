@@ -77,3 +77,27 @@
   flex: none;
   color: var(--ink-3);
 }
+
+.section {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 16px 8px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface-sunken);
+}
+
+.sectionName {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+}
+
+.sectionCount {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}

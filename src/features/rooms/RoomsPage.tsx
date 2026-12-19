@@ -1,9 +1,10 @@
-/* All rooms in one calm list: who lives there and the monthly rent, or that it's empty. */
+/* All rooms in one calm list: who lives there and the monthly rent, or that it's empty.
+ * Rooms given a building or floor are listed under it; the rest come last. */
 import { useState } from "react";
 import { FiChevronRight, FiHome, FiPlus } from "react-icons/fi";
 import { href } from "../../app/router";
 import { currentMonth } from "../../data/months";
-import { roomViews, summary, tenantNames } from "../../data/selectors";
+import { buildingNames, buildingOf, roomViews, summary, tenantNames, type RoomView } from "../../data/selectors";
 import { useCanEdit, useStore } from "../../data/store";
 import { useI18n } from "../../i18n/language";
 import { cx } from "../../lib/cx";
@@ -31,11 +32,20 @@ export function RoomsPage() {
 
   const views = roomViews(state.data, currentMonth());
   const s = summary(views);
+  const sections = bySection(views, buildingNames(state.data.rooms), t.roomsList.otherRooms);
   return (
     <>
     <Group className="enter" title={t.roomsList.subtitle(s.occupied, views.length)} action={addButton}>
+      {sections.map((section) => (
+      <div key={section.title}>
+      {section.title && (
+        <h3 className={styles.section}>
+          <span className={styles.sectionName}>{section.title}</span>
+          <span className={styles.sectionCount}>{t.roomsList.subtitle(section.views.filter((v) => v.active).length, section.views.length)}</span>
+        </h3>
+      )}
       <ul className={styles.list}>
-        {views.map(({ room, active }) => {
+        {section.views.map(({ room, active }) => {
           const rent = active?.bills[active.bills.length - 1]?.Rent;
           return (
             <li key={room.RoomId}>
@@ -56,8 +66,19 @@ export function RoomsPage() {
           );
         })}
       </ul>
+      </div>
+      ))}
     </Group>
     {addSheet}
     </>
   );
+}
+
+/** One untitled section while no room has a building; else one per building, in the order
+ * they were first used, then the rooms without one. */
+function bySection(views: RoomView[], buildings: string[], otherTitle: string): { title: string; views: RoomView[] }[] {
+  if (!buildings.length) return [{ title: "", views }];
+  const sections = buildings.map((title) => ({ title, views: views.filter((v) => buildingOf(v.room).toLowerCase() === title.toLowerCase()) }));
+  const other = views.filter((v) => !buildingOf(v.room));
+  return other.length ? [...sections, { title: otherTitle, views: other }] : sections;
 }

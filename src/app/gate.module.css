@@ -237,3 +237,10 @@
   flex: none;
   color: var(--ink-3);
 }
+
+.note {
+  margin: 14px 2px 0;
+  font-size: 13px;
+  color: var(--ink-3);
+  text-align: center;
+}

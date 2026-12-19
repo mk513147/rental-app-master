@@ -4,10 +4,12 @@ import { useState, type FormEvent } from "react";
 import { FiArchive, FiChevronDown, FiChevronUp, FiPlus, FiX } from "react-icons/fi";
 import { MAX_RATE, rateTooHigh } from "../../data/billing";
 import { addMonths, currentMonth, isMonthKey } from "../../data/months";
-import { tenantNames, type StayView } from "../../data/selectors";
+import { buildingNames, buildingOf, tenantNames, type StayView } from "../../data/selectors";
+import { useStore } from "../../data/store";
 import type { NewTenant } from "../../api/actions";
 import type { DepositStatus, Room, Stay, TenantField } from "../../data/types";
 import { useI18n } from "../../i18n/language";
+import { cx } from "../../lib/cx";
 import { formatMoney, numberToInput, parseNumberInput } from "../../lib/format";
 import { Button } from "../../ui/Button";
 import { NumberField, TextAreaField, TextField } from "../../ui/Field";
@@ -163,6 +165,12 @@ export function RoomSettingsSheet({ room, onClose, onMoveToHistory }: { room?: R
   const [rate, setRate] = useState(numberToInput(room?.["Electric rate"]));
   const [dueDay, setDueDay] = useState(numberToInput(room?.["Due day"]));
   const [notes, setNotes] = useState(room?.Notes ?? "");
+  const { state } = useStore();
+  const rooms = state.status === "ready" ? state.data.rooms : [];
+  const buildings = buildingNames(rooms);
+  // A new room starts in the building of the room added last, so adding a floor's rooms
+  // one after another needs no extra taps.
+  const [building, setBuilding] = useState(room ? buildingOf(room) : rooms.length ? buildingOf(rooms[rooms.length - 1]) : "");
   const [tried, setTried] = useState(false);
 
   const rateValue = parseNumberInput(rate);
@@ -176,7 +184,7 @@ export function RoomSettingsSheet({ room, onClose, onMoveToHistory }: { room?: R
     e.preventDefault();
     setTried(true);
     if (Object.values(errors).some(Boolean)) return;
-    const fields = { Room: name, "Electric rate": rateValue, "Due day": parseNumberInput(dueDay), Notes: notes };
+    const fields = { Room: name, Building: building.trim(), "Electric rate": rateValue, "Due day": parseNumberInput(dueDay), Notes: notes };
     const ok = room
       ? await save({ action: "saveRoom", room: { ...fields, RoomId: room.RoomId, Status: room.Status } }, t.roomSettings.saved)
       : await save({ action: "saveRoom", room: { ...fields, Status: "Vacant" } }, t.newRoom.added);
@@ -188,6 +196,19 @@ export function RoomSettingsSheet({ room, onClose, onMoveToHistory }: { room?: R
       footer={<Button variant="primary" block type="submit" form="room-form" disabled={busy}>{busy ? t.common.saving : t.common.save}</Button>}>
       <form id="room-form" onSubmit={submit} noValidate>
         <TextField label={t.roomSettings.roomName} value={name} onChange={setName} error={tried ? errors.name : undefined} />
+        <TextField label={t.roomSettings.building} optional value={building} onChange={setBuilding} hint={buildings.length ? undefined : t.roomSettings.buildingHint} />
+        {buildings.length > 0 && (
+          <div className={styles.buildingChips}>
+            {buildings.map((b) => {
+              const on = b.toLowerCase() === building.trim().toLowerCase();
+              return (
+                <button key={b} type="button" aria-pressed={on} className={cx(styles.buildingChip, on && styles.buildingChipOn)} onClick={() => setBuilding(on ? "" : b)}>
+                  {b}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className={styles.grid2}>
           {/* A rent typed here (₹2800 a unit) is shown at once: it would be charged on every bill. */}
           <NumberField label={t.roomSettings.electricRate} prefix="₹" decimals={2} maxDigits={4} value={rate} onChange={setRate} placeholder="0"

@@ -56,7 +56,7 @@ describe("a new or existing spreadsheet", () => {
   it("creates every tab on first use and loads empty data", () => {
     const data = ok({ action: "load" });
     expect(data).toMatchObject({ rooms: [], stays: [], tenants: [], bills: [], historyStays: [], historyTenants: [], historyBills: [] });
-    expect(sheet.cells("rooms")[0]).toEqual(["RoomId", "Room", "Electric rate", "Due day", "Status", "Notes", "Updated by", "Updated at"]);
+    expect(sheet.cells("rooms")[0]).toEqual(["RoomId", "Room", "Electric rate", "Due day", "Status", "Notes", "Updated by", "Updated at", "Building"]);
     expect(sheet.cells("settings")[0]).toEqual(["Key", "Value", "Updated by", "Updated at"]);
   });
 
@@ -80,9 +80,17 @@ describe("a new or existing spreadsheet", () => {
     });
     const data = ok({ action: "load" });
     expect(data.rooms[0]).toMatchObject({ RoomId: "R1", Room: "Old Room", Notes: "keep me", "Updated by": "", "Updated at": "" });
-    expect(sheet.cells("rooms")[0]).toEqual(["RoomId", "Room", "Electric rate", "Due day", "Status", "Notes", "Updated by", "Updated at"]);
-    expect(sheet.tabs.rooms!.columnCount).toBe(8);
+    expect(sheet.cells("rooms")[0]).toEqual(["RoomId", "Room", "Electric rate", "Due day", "Status", "Notes", "Updated by", "Updated at", "Building"]);
+    expect(sheet.tabs.rooms!.columnCount).toBe(9);
     expect(ok({ action: "saveRoom", room: { ...room, RoomId: "R1", Room: "Renamed" } }, { user: "Rahul" }).rooms[0]).toMatchObject({ Room: "Renamed", "Updated by": "Rahul" });
+  });
+
+  it("keeps a room's building through edits and stays", () => {
+    ok({ action: "saveRoom", room: { ...room, Building: "  Block A " } });
+    expect(ok({ action: "saveRoom", room: { ...room, RoomId: "R1", Room: "A-101" } }).rooms[0]).toMatchObject({ Room: "A-101", Building: "Block A" });
+    const data = ok({ action: "startStay", stay: { RoomId: "R1", "Due day": 5, "Start month": "2026-11" }, tenants: [{ Name: "Tenant A" }] });
+    expect(data.rooms[0]).toMatchObject({ Status: "Occupied", Building: "Block A" });
+    expect(ok({ action: "saveRoom", room: { ...room, RoomId: "R1", Room: "A-101", Building: "" } }).rooms[0].Building).toBe("");
   });
 
   it("adds the guardian columns to a Tenants tab from the old version", () => {

@@ -92,7 +92,7 @@ Your app's address will be **`https://YOURNAME.github.io/REPO/`**.
 
 ### Step 5. Create the file-picker key (API key)
 
-This key is used for **Open an existing Sheet** and for family sharing.
+This key is used to open a shared Sheet (family sharing, and moving a Sheet from the old version).
 
 1. In **APIs & Services → Credentials**, click **Create credentials → API key**, then copy the
    key.
@@ -140,8 +140,11 @@ RentBook**. A Sheet called "RentBook – Your Name" appears in your Google Drive
 Your existing Google Sheet keeps working as it is. Nothing needs to be copied.
 
 1. Open the app and sign in with **the Google account that owns your current Sheet**.
-2. Tap **Open an existing Sheet** and pick it. The app adds the new columns it needs (guardian
-   details, a Settings tab) on the right. Your rows are not touched.
+2. Copy your Sheet's id: the long part of its address between `/d/` and `/edit`. Then open
+   `https://<your app address>/open#s=<the id>`, tap **Open the RentBook shared with me** and
+   pick it. The app adds the new columns it needs (guardian details, a Settings tab) on the
+   right. Your rows are not touched. From then on it is this account's RentBook: each Google
+   account has one, and every device opens it by itself.
 3. Go to **Settings → Your details** and add your house name, your WhatsApp number and your
    UPI ID. They appear on bills and on the tenant form.
 4. Family members: go to **Settings → People → Share with someone**, enter their Gmail and
@@ -208,7 +211,7 @@ npm test
 | `Error 400: redirect_uri_mismatch` | The redirect URI in Step 4 must be exactly `https://YOURNAME.github.io/REPO/`, including the slash at the end. Changes can take a few minutes to apply. |
 | "Access blocked: RentBook has not completed the Google verification process" | That person isn't a test user. Add them in **Audience → Test users**, or publish the app. |
 | "RentBook needs the Google Drive permission…" | On Google's screen they unticked the Drive box. Sign in again and leave it ticked. |
-| **Open an existing Sheet** shows a blank or error box | Check that the Picker API is enabled (Step 2), the API key allows your site (Step 5), and the `GOOGLE_API_KEY` and `GOOGLE_APP_ID` variables are set (Step 7). Then redeploy. |
+| **Open the RentBook shared with me** shows a blank or error box | Check that the Picker API is enabled (Step 2), the API key allows your site (Step 5), and the `GOOGLE_API_KEY` and `GOOGLE_APP_ID` variables are set (Step 7). Then redeploy. |
 | "The Google Sheets or Drive API isn't turned on" | Enable the APIs in Step 2 for **the same project** as the client ID. |
 | "Column names in the Sheet were changed" | Someone renamed a header in the Sheet. Put the original name back. New columns are fine on the far right. |
 | "Google sign-in isn't set up for this copy" | The three GitHub variables are missing, or the site was built before you added them. Run the deploy workflow again. |

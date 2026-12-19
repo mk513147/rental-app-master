@@ -36,6 +36,20 @@ export function roomViews(data: RentalData, month: MonthKey): RoomView[] {
   });
 }
 
+/** A room's building or floor, tidied ("" when not used). */
+export const buildingOf = (room: Room): string => (room.Building ?? "").trim();
+
+/** The buildings/floors in use, in the order they first appear, each spelled as first typed
+ * ("block a" and "Block A" are one building). */
+export function buildingNames(rooms: Room[]): string[] {
+  const seen = new Map<string, string>();
+  rooms.forEach((room) => {
+    const name = buildingOf(room);
+    if (name && !seen.has(name.toLowerCase())) seen.set(name.toLowerCase(), name);
+  });
+  return [...seen.values()];
+}
+
 export function roomView(data: RentalData, roomId: string, month: MonthKey): RoomView | null {
   return roomViews(data, month).find((v) => v.room.RoomId === roomId) ?? null;
 }

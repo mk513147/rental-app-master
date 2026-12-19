@@ -2,12 +2,11 @@
  * details for bills and tenant forms, appearance, language, PIN lock and the data. */
 import { useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import {
-  FiCheck, FiCopy, FiDownloadCloud, FiEdit2, FiExternalLink, FiLock, FiLogOut, FiMoon, FiRefreshCw, FiRepeat, FiSmartphone, FiSun, FiUnlock, FiUserPlus,
+  FiCheck, FiCopy, FiDownloadCloud, FiEdit2, FiExternalLink, FiLock, FiLogOut, FiMoon, FiRefreshCw, FiSmartphone, FiSun, FiUnlock, FiUserPlus,
 } from "react-icons/fi";
 import { errorCode } from "../../api/client";
-import { forgetSheet, useConnection } from "../../api/connection";
+import { useConnection } from "../../api/connection";
 import { backupCopy, sheetUrl, type Person } from "../../api/drive";
-import { useAccount } from "../../api/google";
 import { APP_NAME } from "../../app/brand";
 import { ChoosePinForm, signOutThisDevice } from "../../app/GateScreens";
 import { forgetPin, lock, usePinState } from "../../app/pinLock";
@@ -75,14 +74,10 @@ export function Avatar({ name, size = "md", muted }: { name: string; size?: "md"
 function AccountCard({ me }: { me: Me }) {
   const { t } = useI18n();
   const ask = useConfirm();
-  const account = useAccount();
   const connection = useConnection();
 
   const signOut = async () => {
     if (await ask({ title: t.account.logoutTitle, message: t.account.logoutMessage, confirmLabel: t.account.logout, danger: true })) signOutThisDevice();
-  };
-  const switchSheet = async () => {
-    if (await ask({ title: t.account.switchTitle, message: t.account.switchMessage, confirmLabel: t.account.switchSheet })) forgetSheet(account?.email);
   };
 
   return (
@@ -102,7 +97,6 @@ function AccountCard({ me }: { me: Me }) {
         </a>
       )}
       <div className={styles.actions}>
-        <Button icon={<FiRepeat />} onClick={switchSheet}>{t.account.switchSheet}</Button>
         <Button variant="danger" icon={<FiLogOut />} onClick={signOut}>{t.account.logout}</Button>
       </div>
     </section>

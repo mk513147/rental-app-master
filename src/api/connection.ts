@@ -73,7 +73,8 @@ export function lastSheetFor(email: string): Connection | null {
   }
 }
 
-/** "Choose another Sheet": forgets the Sheet (and the account's memory of it), stays signed in. */
+/** Forgets the Sheet (and the account's memory of it), staying signed in, so the app looks
+ * for the account's RentBook again: used when the Sheet was deleted or unshared. */
 export function forgetSheet(email?: string): void {
   try {
     if (email) localStorage.removeItem(LAST_SHEET_PREFIX + email.toLowerCase());

@@ -22,8 +22,8 @@ export function LoadError({ code, onRetry }: { code: string; onRetry: () => void
       action={
         <div className={styles.actions}>
           <Button variant="primary" onClick={onRetry}>{t.common.retry}</Button>
-          {/* The Sheet was deleted or is no longer shared: pick or make another one. */}
-          {code === "sheet_missing" && <Button onClick={() => forgetSheet(getAccount()?.email)}>{t.account.switchSheet}</Button>}
+          {/* The Sheet was deleted or is no longer shared: look for the account's RentBook again (or start one). */}
+          {code === "sheet_missing" && <Button onClick={() => forgetSheet(getAccount()?.email)}>{t.account.findSheet}</Button>}
         </div>
       } />
   );

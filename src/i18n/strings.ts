@@ -20,7 +20,7 @@ export interface Strings {
     reminder: Fn<[string, string, string]>; reminderUpi: Fn<[string]>; confirmTitle: Text; confirmYes: Text; received: Text;
     paidUp: Text; noPhone: Text; viewOnly: Text; greeting: Fn<[string]>;
   };
-  roomsList: { subtitle: Fn<[number, number]>; perMonth: Fn<[string]> };
+  roomsList: { subtitle: Fn<[number, number]>; perMonth: Fn<[string]>; otherRooms: Text };
   newRoom: { add: Text; title: Text; added: Text };
   install: { title: Fn<[string]>; text: Text; button: Text; iosSteps: Text; installed: Text; installedText: Text; notNow: Text };
   shareApp: { title: Fn<[string]>; text: Text; share: Text; copy: Text; copied: Text; qr: Text; qrTitle: Text; qrText: Text; message: Fn<[string]> };
@@ -34,7 +34,7 @@ export interface Strings {
     signIn: Text; signingIn: Text; notConfigured: Text; demo: Text; missingDrive: Text; signInFailed: Text;
     privacyNote: Text; privacyLink: Text; loadingAccount: Text; useOtherAccount: Text;
     whereTitle: Text; sharedTitle: Text; signedInAs: Fn<[string]>; openShared: Text; openSharedText: Text; createNew: Text; createNewText: Text;
-    openExisting: Text; openExistingText: Text; sheetName: Fn<[string]>; pickerTitle: Text;
+    findingSheet: Text; familyHint: Text; sheetName: Fn<[string]>; pickerTitle: Text;
     chooseTitle: Text; enterTitle: Text; enterText: Text; pinLabel: Text; pinAgain: Text;
     pinDigits: Fn<[number]>; pinMismatch: Text; wrongPin: Text; savePin: Text; unlock: Text; forgotPin: Text;
   };
@@ -77,7 +77,7 @@ export interface Strings {
     title: Text; startMonth: Text; dueDay: Text; tenantN: Fn<[number]>; addPerson: Text; removePerson: Text; started: Text; needOne: Text; sendForm: Text;
   };
   move: { title: Text; endMonth: Text; message: Fn<[string]>; confirm: Text; moved: Text };
-  roomSettings: { title: Text; roomName: Text; electricRate: Text; dueDay: Text; notes: Text; saved: Text };
+  roomSettings: { title: Text; roomName: Text; electricRate: Text; dueDay: Text; notes: Text; saved: Text; building: Text; buildingHint: Text };
   history: { emptyTitle: Text; emptyText: Text; range: Fn<[string, string]>; billsCount: Fn<[number]>; notFound: Text; readOnly: Text };
   settings: {
     language: Text; security: Text; lockNow: Text; pinOffText: Text; pinOnText: Text; setPin: Text; removePin: Text; pinSet: Text; pinRemoved: Text;
@@ -86,7 +86,7 @@ export interface Strings {
   };
   account: {
     roles: Record<Role, Text>; roleText: Record<Role, Text>;
-    logout: Text; logoutTitle: Text; logoutMessage: Text; switchSheet: Text; switchTitle: Text; switchMessage: Text; openSheet: Text;
+    logout: Text; logoutTitle: Text; logoutMessage: Text; findSheet: Text; openSheet: Text;
   };
   people: {
     title: Text; text: Text; add: Text; share: Text; email: Text; emailHint: Text; emailError: Text; access: Text; canEdit: Text; canView: Text;
@@ -165,7 +165,7 @@ export const en: Strings = {
     received: "Marked as received", paidUp: "Paid", noPhone: "No phone number saved",
     viewOnly: "View only: you can see everything but not change it", greeting: (name) => `Hello, ${name}`,
   },
-  roomsList: { subtitle: (o, t) => `${o} of ${t} occupied`, perMonth: (a) => `${a} / month` },
+  roomsList: { subtitle: (o, t) => `${o} of ${t} occupied`, perMonth: (a) => `${a} / month`, otherRooms: "Other rooms" },
   newRoom: { add: "Add room", title: "New room", added: "Room added" },
   install: {
     title: (name) => `Install ${name}`, text: "Opens from your home screen like an app, full screen.", button: "Install",
@@ -215,10 +215,10 @@ export const en: Strings = {
     signInFailed: "Google sign-in didn't finish. Try again.",
     privacyNote: "RentBook only sees the Sheets it makes or you pick, never the rest of your Drive.", privacyLink: "Privacy",
     loadingAccount: "Signing in…", useOtherAccount: "Use another Google account",
-    whereTitle: "Where should RentBook keep your data?", sharedTitle: "Open the shared RentBook", signedInAs: (email) => `Signed in as ${email}.`,
+    whereTitle: "Start your RentBook", sharedTitle: "Open the shared RentBook", signedInAs: (email) => `Signed in as ${email}.`,
     openShared: "Open the RentBook shared with me", openSharedText: "Pick it once; after that it opens straight away.",
     createNew: "Start a new RentBook", createNewText: "Makes a Google Sheet in your Drive.",
-    openExisting: "Open an existing Sheet", openExistingText: "One you made before, or one someone shared with you.",
+    findingSheet: "Looking for your RentBook…", familyHint: "Helping someone else with their rooms? Open the link they sent you instead.",
     sheetName: (name) => `RentBook – ${name}`, pickerTitle: "Choose your RentBook Sheet",
     chooseTitle: "Choose a PIN",
     enterTitle: "Enter your PIN", enterText: "Tenant details are locked.", pinLabel: "PIN", pinAgain: "PIN again",
@@ -317,7 +317,8 @@ export const en: Strings = {
     title: "Move to History", endMonth: "Last month of stay", confirm: "Move to History", moved: "Moved to History. The room is now empty.",
     message: (names) => `${names} and all their bills will move to History. The room will show as empty.`,
   },
-  roomSettings: { title: "Room settings", roomName: "Room name", electricRate: "Electricity rate / unit", dueDay: "Rent due day", notes: "Notes", saved: "Room saved" },
+  roomSettings: { title: "Room settings", roomName: "Room name", electricRate: "Electricity rate / unit", dueDay: "Rent due day", notes: "Notes", saved: "Room saved",
+    building: "Building / floor", buildingHint: "Groups rooms in the list, like \"Block A\" or \"1st floor\". Leave empty if you have one building." },
   history: {
     emptyTitle: "No past tenants", emptyText: "When tenants leave, use Move to History on their room. They will show up here.",
     range: (a, b) => `${a} – ${b}`, billsCount: (n) => (n === 1 ? "1 bill" : `${n} bills`), notFound: "This stay isn't in History.", readOnly: "Past stay: read only",
@@ -333,7 +334,7 @@ export const en: Strings = {
     roles: { Owner: "Owner", Editor: "Editor", Viewer: "Viewer" },
     roleText: { Owner: "Owns this RentBook: can change everything and share it", Editor: "Can add bills, tenants and rooms", Viewer: "Can see everything but not change it" },
     logout: "Sign out", logoutTitle: "Sign out on this device?", logoutMessage: "Your data stays in your Google Sheet. Sign in with Google again any time.",
-    switchSheet: "Use another Sheet", switchTitle: "Use another Sheet?", switchMessage: "This one stays in your Drive. You can open it again later.",
+    findSheet: "Find my RentBook",
     openSheet: "Open in Google Sheets",
   },
   people: {
@@ -456,7 +457,7 @@ export const hi: Strings = {
     received: "जमा हो गया", paidUp: "जमा", noPhone: "फ़ोन नंबर सेव नहीं है",
     viewOnly: "सिर्फ़ देखने के लिए: आप सब देख सकते हैं, बदल नहीं सकते", greeting: (name) => `नमस्ते, ${name}`,
   },
-  roomsList: { subtitle: (o, t) => `${t} में से ${o} भरे हैं`, perMonth: (a) => `${a} / महीना` },
+  roomsList: { subtitle: (o, t) => `${t} में से ${o} भरे हैं`, perMonth: (a) => `${a} / महीना`, otherRooms: "बाकी कमरे" },
   newRoom: { add: "कमरा जोड़ें", title: "नया कमरा", added: "कमरा जुड़ गया" },
   install: {
     title: (name) => `${name} इंस्टॉल करें`, text: "होम स्क्रीन से ऐप की तरह, पूरी स्क्रीन पर खुलेगा।", button: "इंस्टॉल",
@@ -506,10 +507,10 @@ export const hi: Strings = {
     signInFailed: "Google साइन-इन पूरा नहीं हुआ। फिर कोशिश करें।",
     privacyNote: "RentBook सिर्फ़ वही शीट देखता है जो उसने बनाई या आपने चुनी, आपकी बाकी Drive कभी नहीं।", privacyLink: "प्राइवेसी",
     loadingAccount: "साइन इन हो रहा है…", useOtherAccount: "दूसरा Google खाता इस्तेमाल करें",
-    whereTitle: "RentBook आपका डेटा कहाँ रखे?", sharedTitle: "शेयर किया गया RentBook खोलें", signedInAs: (email) => `${email} से साइन इन है।`,
+    whereTitle: "अपना RentBook शुरू करें", sharedTitle: "शेयर किया गया RentBook खोलें", signedInAs: (email) => `${email} से साइन इन है।`,
     openShared: "मेरे साथ शेयर किया गया RentBook खोलें", openSharedText: "एक बार चुन लें; फिर यह सीधे खुलेगा।",
     createNew: "नया RentBook शुरू करें", createNewText: "आपकी Drive में एक Google शीट बनेगी।",
-    openExisting: "पहले की शीट खोलें", openExistingText: "जो आपने पहले बनाई थी, या किसी ने आपके साथ शेयर की।",
+    findingSheet: "आपका RentBook ढूँढ रहे हैं…", familyHint: "किसी और के कमरों में मदद कर रहे हैं? उनका भेजा हुआ लिंक खोलें।",
     sheetName: (name) => `RentBook – ${name}`, pickerTitle: "अपनी RentBook शीट चुनें",
     chooseTitle: "PIN चुनें",
     enterTitle: "अपना PIN डालें", enterText: "किरायेदारों की जानकारी लॉक है।", pinLabel: "PIN", pinAgain: "PIN दोबारा",
@@ -608,7 +609,8 @@ export const hi: Strings = {
     title: "पुराने किरायेदारों में भेजें", endMonth: "रहने का आखिरी महीना", confirm: "भेजें", moved: "पुराने किरायेदारों में भेज दिया। कमरा अब खाली है।",
     message: (names) => `${names} और उनके सारे बिल पुराने किरायेदारों में चले जाएँगे। कमरा खाली दिखेगा।`,
   },
-  roomSettings: { title: "कमरे की सेटिंग", roomName: "कमरे का नाम", electricRate: "बिजली रेट / यूनिट", dueDay: "किराये की तारीख", notes: "नोट", saved: "कमरा सेव हो गया" },
+  roomSettings: { title: "कमरे की सेटिंग", roomName: "कमरे का नाम", electricRate: "बिजली रेट / यूनिट", dueDay: "किराये की तारीख", notes: "नोट", saved: "कमरा सेव हो गया",
+    building: "बिल्डिंग / मंज़िल", buildingHint: "लिस्ट में कमरों को समूह में दिखाता है, जैसे \"ब्लॉक A\" या \"पहली मंज़िल\"। एक ही बिल्डिंग हो तो खाली छोड़ें।" },
   history: {
     emptyTitle: "कोई पुराना किरायेदार नहीं", emptyText: "किरायेदार जाने पर उनके कमरे में 'पुराने किरायेदारों में भेजें' दबाएँ। वे यहाँ दिखेंगे।",
     range: (a, b) => `${a} – ${b}`, billsCount: (n) => `${n} बिल`, notFound: "यह रिकॉर्ड पुराने किरायेदारों में नहीं है।", readOnly: "पुराना रिकॉर्ड: सिर्फ़ देखने के लिए",
@@ -624,7 +626,7 @@ export const hi: Strings = {
     roles: { Owner: "मालिक", Editor: "एडिटर", Viewer: "व्यूअर" },
     roleText: { Owner: "यह RentBook इनका है: सब कुछ बदल सकते हैं और शेयर कर सकते हैं", Editor: "बिल, किरायेदार और कमरे जोड़ सकते हैं", Viewer: "सब देख सकते हैं, बदल नहीं सकते" },
     logout: "साइन आउट", logoutTitle: "इस फ़ोन से साइन आउट करें?", logoutMessage: "आपका डेटा आपकी Google शीट में ही रहेगा। कभी भी Google से फिर साइन इन करें।",
-    switchSheet: "दूसरी शीट इस्तेमाल करें", switchTitle: "दूसरी शीट इस्तेमाल करें?", switchMessage: "यह शीट आपकी Drive में रहेगी। बाद में फिर खोल सकते हैं।",
+    findSheet: "मेरा RentBook ढूँढें",
     openSheet: "Google Sheets में खोलें",
   },
   people: {

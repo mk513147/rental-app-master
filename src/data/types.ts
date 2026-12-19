@@ -24,6 +24,8 @@ export interface Room extends Audit {
   "Due day": number | null;
   Status: RoomStatus;
   Notes: string;
+  /** "Block A", "2nd floor": groups rooms in the list. Empty when not used. (Added in 2.7.) */
+  Building?: string;
 }
 
 export interface Stay extends Audit {
